@@ -1,36 +1,103 @@
 /**
- * CaseState.ts — shared case state (plain data, no scene access).
- * Owns: beam on/off, mode, tube angle, the running step timer.
- * M2: a single fluoro step. M3 adds the fluoro -> LAO -> RAO cine timeline.
+ * CaseState.ts — shared case state + the case timeline (plain data, no scene access).
+ * Timeline: Fluoro (LAO 15, fluoro) -> LAO (LAO 30, cine) -> RAO cine (RAO 30, cine).
+ * A step with a countdown first swings the C-arm, then fires its beam.
+ * Owns: beam on/off, mode, tube angle, step index, phase timers, shields list.
  */
-import { BeamMode, DoseState } from "./Dose"
+import { BeamMode, DoseState, ShieldSegment } from "./Dose"
+
+export interface CaseStep {
+  label: string // pedal label: "Next: <label>"
+  angleDeg: number // + LAO, - RAO
+  mode: BeamMode
+  beamSeconds: number
+  countdownSeconds: number // 0 = fire immediately
+}
+
+export const CASE_STEPS: CaseStep[] = [
+  { label: "Fluoro", angleDeg: 15, mode: "fluoro", beamSeconds: 6, countdownSeconds: 0 },
+  { label: "LAO", angleDeg: 30, mode: "cine", beamSeconds: 6, countdownSeconds: 0 },
+  { label: "RAO cine", angleDeg: -30, mode: "cine", beamSeconds: 6, countdownSeconds: 3 },
+]
+
+export type Phase = "ready" | "countdown" | "beam" | "done"
 
 export class CaseState implements DoseState {
   beamOn: boolean = false
   mode: BeamMode = "fluoro"
-  tubeAngleDeg: number = 30
+  tubeAngleDeg: number = CASE_STEPS[0].angleDeg
+  shields: ShieldSegment[] = []
+  phase: Phase = "ready"
+  /** Index of the step the pedal will run next (or is running). */
+  stepIndex: number = 0
   /** Seconds since the current beam started (0 when off). */
   beamElapsed: number = 0
-  private beamDuration: number = 0
+  /** Seconds left in the countdown phase. */
+  countdownLeft: number = 0
 
-  /** Start a beam run for `seconds`. Ignored while a beam is already running. */
-  startBeam(seconds: number): boolean {
-    if (this.beamOn) return false
-    this.beamOn = true
-    this.beamElapsed = 0
-    this.beamDuration = seconds
+  get step(): CaseStep {
+    return CASE_STEPS[Math.min(this.stepIndex, CASE_STEPS.length - 1)]
+  }
+
+  get pedalReady(): boolean {
+    return this.phase === "ready"
+  }
+
+  /** Pedal tap. Returns true if the step started (countdown or beam). */
+  pressPedal(): boolean {
+    if (this.phase !== "ready") return false
+    const s = this.step
+    if (s.countdownSeconds > 0) {
+      this.phase = "countdown"
+      this.countdownLeft = s.countdownSeconds
+    } else {
+      this.fire()
+    }
     return true
   }
 
-  /** Advance time. Returns true on the frame the beam stops. */
-  tick(dt: number): boolean {
-    if (!this.beamOn) return false
-    this.beamElapsed += dt
-    if (this.beamElapsed >= this.beamDuration) {
-      this.beamOn = false
-      this.beamElapsed = 0
-      return true
+  private fire(): void {
+    const s = this.step
+    this.phase = "beam"
+    this.beamOn = true
+    this.mode = s.mode
+    this.tubeAngleDeg = s.angleDeg
+    this.beamElapsed = 0
+  }
+
+  /** Advance time. Returns the event that happened this frame, if any. */
+  tick(dt: number): "beamStart" | "beamEnd" | "caseEnd" | null {
+    if (this.phase === "countdown") {
+      this.countdownLeft -= dt
+      if (this.countdownLeft <= 0) {
+        this.countdownLeft = 0
+        this.fire()
+        return "beamStart"
+      }
+      return null
     }
-    return false
+    if (this.phase === "beam") {
+      this.beamElapsed += dt
+      if (this.beamElapsed >= this.step.beamSeconds) {
+        this.beamOn = false
+        this.beamElapsed = 0
+        this.stepIndex++
+        this.phase = this.stepIndex >= CASE_STEPS.length ? "done" : "ready"
+        return this.phase === "done" ? "caseEnd" : "beamEnd"
+      }
+    }
+    return null
+  }
+
+  /** Back to step 1 (Retry, M4). Shields stay where they are. */
+  reset(): void {
+    this.beamOn = false
+    this.phase = "ready"
+    this.stepIndex = 0
+    this.beamElapsed = 0
+    this.countdownLeft = 0
+    this.mode = CASE_STEPS[0].mode
+    this.tubeAngleDeg = CASE_STEPS[0].angleDeg
   }
 }
+

@@ -1,14 +1,24 @@
 /**
- * UmbraMain.ts — entry point. Builds the world root (room, floor field, ring,
- * pedal) and runs the case loop. Reads like an orchestration table.
- * Inputs: cameraObject (the Specs camera), vertexMaterial (vertexBaseColorMaterial).
+ * UmbraMain.ts — entry point. Builds the world root and runs the case:
+ * pedal -> timeline (Fluoro -> LAO -> RAO cine) -> field / ring / ticks;
+ * patient asks at LAO, hand can be taken, shield casts its shadow via dose().
+ * Inputs: cameraObject, vertexMaterial; optional patient voice clips.
  * Must not: compute dose (Dose.ts) or move the camera (move worldRoot instead).
  */
-import { CaseState } from "./CaseState"
+import { CASE_STEPS, CaseState } from "./CaseState"
+import { CueArrow } from "./CueArrow"
+import { ISO_X, ISO_Z, doseLevel } from "./Dose"
 import { FloorField } from "./FloorField"
 import { FootRing } from "./FootRing"
+import { PatientHand } from "./PatientHand"
 import { Pedal } from "./Pedal"
 import { Room } from "./Room"
+import { Shield } from "./Shield"
+import { UmbraAudio } from "./UmbraAudio"
+import { UmbraHudUI } from "./UmbraHudUI"
+
+const PATIENT_ASKS_AT_STEP = 1 // LAO
+const TOAST_TEXT = "2× the distance ≈ ¼ the dose"
 
 @component
 export class UmbraMain extends BaseScriptComponent {
@@ -25,12 +35,14 @@ export class UmbraMain extends BaseScriptComponent {
   floorY: number = -160
 
   @input
-  @hint("Seconds the beam runs per pedal press")
-  stepSeconds: number = 6
+  @allowUndefined
+  @hint("Patient line: Can you stay with me?")
+  voiceStayClip!: AudioTrackAsset
 
   @input
-  @hint("C-arm angle for the fluoro step, degrees (+ = LAO)")
-  fluoroAngleDeg: number = 30
+  @allowUndefined
+  @hint("Patient line: Thank you")
+  voiceThanksClip!: AudioTrackAsset
 
   @input
   debugColliders: boolean = false
@@ -41,7 +53,19 @@ export class UmbraMain extends BaseScriptComponent {
   field!: FloorField
   ring!: FootRing
   pedal!: Pedal
+  shield!: Shield
+  hand!: PatientHand
+  arrow!: CueArrow
+  hud!: UmbraHudUI
+  audio!: UmbraAudio
+  /** True once the "2× ≈ ¼" toast has been shown this run. */
+  toastShown: boolean = false
+  private beamMinDist: number = 1e9
   private ready: boolean = false
+
+  get holdingHand(): boolean {
+    return this.hand ? this.hand.holding : false
+  }
 
   onAwake(): void {
     if (!this.cameraObject || !this.vertexMaterial) {
@@ -56,12 +80,19 @@ export class UmbraMain extends BaseScriptComponent {
     additive.mainPass.depthWrite = false
 
     const f = this.floorY
-    this.room = new Room(this.worldRoot, this.vertexMaterial, f)
+    const mat = this.vertexMaterial
+    const pedalPos = new vec3(45, f + 95, -105)
+    this.room = new Room(this.worldRoot, mat, f)
     this.field = new FloorField(this.worldRoot, additive, f)
-    this.ring = new FootRing(this.worldRoot, this.vertexMaterial, f)
-    this.pedal = new Pedal(this.worldRoot, this.vertexMaterial, new vec3(45, f + 95, -105), () => this.onPedal())
+    this.ring = new FootRing(this.worldRoot, mat, f)
+    this.pedal = new Pedal(this.worldRoot, mat, pedalPos, () => this.onPedal())
+    this.shield = new Shield(this.worldRoot, mat, f, 95, -60)
+    this.hand = new PatientHand(this.worldRoot, mat, f, () => this.onHandTaken(), () => {})
+    this.arrow = new CueArrow(this.worldRoot, mat)
+    this.hud = new UmbraHudUI(this.worldRoot, f, pedalPos, new vec3(-85, f + 150, ISO_Z + 10), new vec3(ISO_X, f + 185, -125))
+    this.audio = new UmbraAudio(this.worldRoot, this.room.cArmPivot, this.voiceStayClip || null, this.voiceThanksClip || null)
 
-    this.state.tubeAngleDeg = this.fluoroAngleDeg
+    this.state.shields = [this.shield.segment]
     this.room.setTubeAngle(this.state.tubeAngleDeg)
 
     if (this.debugColliders) this.setColliderDebugAll(this.worldRoot)
@@ -73,11 +104,41 @@ export class UmbraMain extends BaseScriptComponent {
   private onStart(): void {
     if (!this.ready) return
     this.pedal.bind()
+    this.hand.bind()
+    this.refreshPedal()
   }
 
-  /** Pedal tap: start the current step's beam (ignored while one runs). */
+  /** Pedal tap: run the next step (ignored unless ready). */
   onPedal(): void {
-    if (this.state.startBeam(this.stepSeconds)) this.pedal.setReady(false)
+    if (!this.state.pressPedal()) return
+    this.room.swingTo(this.state.step.angleDeg)
+    if (this.state.phase === "countdown") this.audio.playServo()
+    else this.onBeamStart()
+    this.refreshPedal()
+  }
+
+  private onBeamStart(): void {
+    this.beamMinDist = 1e9
+    if (this.state.stepIndex === PATIENT_ASKS_AT_STEP) {
+      this.hud.showCaption("“Can you stay with me?”", 4)
+      this.audio.playStay()
+      this.hand.activate()
+    }
+  }
+
+  private onHandTaken(): void {
+    this.hud.showCaption("“Thank you.”", 2.5)
+    this.audio.playThanks()
+  }
+
+  private refreshPedal(): void {
+    if (this.state.phase === "done") {
+      this.hud.setPedal("Case complete", false)
+    } else {
+      const next = this.state.phase === "ready" ? this.state.step : CASE_STEPS[Math.min(this.state.stepIndex + 1, CASE_STEPS.length - 1)]
+      this.hud.setPedal("Next: " + next.label, this.state.pedalReady)
+    }
+    this.pedal.setReady(this.state.pedalReady)
   }
 
   /** User head position in the world-root frame. */
@@ -89,9 +150,37 @@ export class UmbraMain extends BaseScriptComponent {
   private onUpdate(): void {
     if (!this.ready) return
     const dt = getDeltaTime()
-    if (this.state.tick(dt)) this.pedal.setReady(true)
+    const ev = this.state.tick(dt)
+    if (ev === "beamStart") this.onBeamStart()
+    if (ev === "beamEnd") this.audio.playChime()
+    if (ev) this.refreshPedal()
+
+    this.room.update(dt)
+    this.shield.update()
+    const user = this.userLocalPosition()
+    this.hand.update(user)
     this.field.update(dt, this.state, this.state.beamElapsed)
-    this.ring.update(this.userLocalPosition(), this.state)
+    this.ring.update(user, this.state)
+    this.audio.setDoseLevel(doseLevel(this.ring.currentDose), this.state.beamOn)
+
+    const counting = this.state.phase === "countdown"
+    this.hud.setCountdown(counting ? this.state.countdownLeft : 0, this.state.step.label)
+    this.arrow.update(counting || this.room.isSwinging, this.cameraObject, this.room.cArmPivot.getTransform().getWorldPosition())
+    this.updateToast(user)
+
+    const ct = this.cameraObject.getTransform()
+    this.hud.update(ct.getWorldPosition(), ct.getWorldRotation().multiplyVec3(new vec3(0, 0, -1)))
+  }
+
+  /** First time the user doubles their distance from the patient during a beam. */
+  private updateToast(user: vec3): void {
+    if (this.toastShown || !this.state.beamOn) return
+    const d = Math.sqrt((user.x - ISO_X) * (user.x - ISO_X) + (user.z - ISO_Z) * (user.z - ISO_Z))
+    this.beamMinDist = Math.min(this.beamMinDist, d)
+    if (this.beamMinDist <= 120 && d >= 2 * this.beamMinDist) {
+      this.toastShown = true
+      this.hud.showToast(TOAST_TEXT, 3)
+    }
   }
 
   private setColliderDebugAll(root: SceneObject): void {
@@ -100,3 +189,4 @@ export class UmbraMain extends BaseScriptComponent {
     for (let i = 0; i < root.getChildrenCount(); i++) this.setColliderDebugAll(root.getChild(i))
   }
 }
+

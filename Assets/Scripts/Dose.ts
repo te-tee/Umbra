@@ -6,7 +6,7 @@
  *  Rule 1: tube (entrance) side up to ~10x hotter than the detector side; the
  *          hot lobe follows the tube (LAO -> operator side, RAO -> nurse side).
  *  Rule 2: inverse square from the patient (exact beyond R_MIN); cine = several x fluoro.
- *  Rule 3 (M3): shields only work in their shadow — hook reserved in DoseState.
+ *  Rule 3: shields only work in their shadow (2D segment test on the floor, x0.1 inside).
  *
  * Floor coordinates: x/z in cm, in the world-root frame. Operator side = -z
  * (far side of the table), nurse side = +z (user's side).
@@ -14,11 +14,21 @@
 
 export type BeamMode = "fluoro" | "cine"
 
+/** A shield's footprint on the floor: a line segment from (ax,az) to (bx,bz), cm. */
+export interface ShieldSegment {
+  ax: number
+  az: number
+  bx: number
+  bz: number
+}
+
 export interface DoseState {
   beamOn: boolean
   mode: BeamMode
   /** C-arm angle in degrees. + = LAO (tube swings to operator side, -z), - = RAO (tube to nurse side, +z). */
   tubeAngleDeg: number
+  /** Rule 3: shields only work in their shadow. Optional; none = unshielded. */
+  shields?: ShieldSegment[]
 }
 
 /** Scatter source on the floor plane: the patient's chest under the beam. */
@@ -58,7 +68,36 @@ export function dose(x: number, z: number, state: DoseState): number {
   const dz = z - ISO_Z
   const r = Math.max(Math.sqrt(dx * dx + dz * dz), R_MIN_CM)
   const modeFactor = state.mode === "cine" ? CINE_FACTOR : 1
-  return (NORM * lobeFactor(x, z, state.tubeAngleDeg) * modeFactor) / (r * r)
+  const shield = inShadow(x, z, state.shields) ? SHIELD_TRANSMISSION : 1
+  return (NORM * lobeFactor(x, z, state.tubeAngleDeg) * modeFactor * shield) / (r * r)
+}
+
+/** Fraction of scatter that gets through a shield (0.1 = 90% cut; rule 3 needs >= 80%). */
+export const SHIELD_TRANSMISSION = 0.1
+
+/** True when the straight line from the scatter source to (x, z) crosses any shield (2D, floor plane). */
+export function inShadow(x: number, z: number, shields?: ShieldSegment[]): boolean {
+  if (!shields) return false
+  for (const s of shields) {
+    if (segmentsCross(ISO_X, ISO_Z, x, z, s.ax, s.az, s.bx, s.bz)) return true
+  }
+  return false
+}
+
+function cross(ax: number, az: number, bx: number, bz: number, cx: number, cz: number): number {
+  return (bx - ax) * (cz - az) - (bz - az) * (cx - ax)
+}
+
+/** Proper segment intersection (touching endpoints count as crossing). */
+export function segmentsCross(
+  p1x: number, p1z: number, p2x: number, p2z: number,
+  q1x: number, q1z: number, q2x: number, q2z: number,
+): boolean {
+  const d1 = cross(q1x, q1z, q2x, q2z, p1x, p1z)
+  const d2 = cross(q1x, q1z, q2x, q2z, p2x, p2z)
+  const d3 = cross(p1x, p1z, p2x, p2z, q1x, q1z)
+  const d4 = cross(p1x, p1z, p2x, p2z, q2x, q2z)
+  return d1 * d2 <= 0 && d3 * d4 <= 0 && !(d1 === 0 && d2 === 0)
 }
 
 /** Display mapping: relative dose -> 0..1 level on a log scale (shared by field + ring). */
@@ -69,3 +108,4 @@ export function doseLevel(d: number): number {
   const t = Math.log(d / LEVEL_LOW) / Math.log(LEVEL_HIGH / LEVEL_LOW)
   return Math.min(1, Math.max(0, t))
 }
+

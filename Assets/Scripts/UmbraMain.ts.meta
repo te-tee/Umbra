@@ -32,9 +32,9 @@
     cameraObject: false
     debugColliders: false
     floorY: false
-    fluoroAngleDeg: false
-    stepSeconds: false
     vertexMaterial: false
+    voiceStayClip: false
+    voiceThanksClip: false
   ScriptTypesHidden:
     {}
   ReadMe: !<reference> 00000000-0000-0000-0000-000000000000
@@ -47,8 +47,8 @@
     - cameraObject: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
       vertexMaterial: !<reference.Material> 00000000-0000-0000-0000-000000000000
       floorY: !<float> -160.000000
-      stepSeconds: !<float> 6.000000
-      fluoroAngleDeg: !<float> 30.000000
+      voiceStayClip: !<reference.AudioTrackAsset> 00000000-0000-0000-0000-000000000000
+      voiceThanksClip: !<reference.AudioTrackAsset> 00000000-0000-0000-0000-000000000000
       debugColliders: false
   ScriptTypes:
     -
@@ -57,6 +57,6 @@
     - '// @input SceneObject cameraObject {"hint":"The Specs camera (Camera Object)"}'
     - '// @input Asset.Material vertexMaterial {"hint":"Vertex-colour material (vertexBaseColorMaterial)"}'
     - '// @input float floorY = -160 {"hint":"Floor height relative to the head at start, cm"}'
-    - '// @input float stepSeconds = 6 {"hint":"Seconds the beam runs per pedal press"}'
-    - '// @input float fluoroAngleDeg = 30 {"hint":"C-arm angle for the fluoro step, degrees (+ = LAO)"}'
+    - '// @input Asset.AudioTrackAsset voiceStayClip {"hint":"Patient line: Can you stay with me?"}'
+    - '// @input Asset.AudioTrackAsset voiceThanksClip {"hint":"Patient line: Thank you"}'
     - // @input bool debugColliders
