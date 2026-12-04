@@ -70,7 +70,7 @@ export class FloorField {
     this.sinceRefresh = 0
 
     // While fading, keep showing the last beam's field, dimmed.
-    const shown: DoseState = { beamOn: true, mode: this.lastMode, tubeAngleDeg: this.lastAngle }
+    const shown: DoseState = { beamOn: true, mode: this.lastMode, tubeAngleDeg: this.lastAngle, shields: state.shields }
     const bloomR = state.beamOn ? beamElapsed * BLOOM_SPEED_CM_S : 1e9
     for (let k = 0; k < this.xs.length; k++) {
       const x = this.xs[k]
@@ -85,3 +85,4 @@ export class FloorField {
     this.mesh.commit()
   }
 }
+

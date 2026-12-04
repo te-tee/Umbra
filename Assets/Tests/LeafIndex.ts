@@ -3,6 +3,11 @@ import { ScenarioMetadata } from "Leaf.lspkg/Scenarios/scenario/ScenarioMetadata
 import { Rule1TubeSideHotterScenario } from "./Rule1TubeSideHotterScenario"
 import { Rule2InverseSquareScenario } from "./Rule2InverseSquareScenario"
 import { M2PedalBloomsFieldScenario } from "./M2PedalBloomsFieldScenario"
+import { Rule3ShieldShadowScenario } from "./Rule3ShieldShadowScenario"
+import { LobeFollowsTubeScenario } from "./LobeFollowsTubeScenario"
+import { HandTakeReleaseScenario } from "./HandTakeReleaseScenario"
+import { ShieldDragCastsShadowScenario } from "./ShieldDragCastsShadowScenario"
+import { ToastOnceScenario } from "./ToastOnceScenario"
 
 @component
 export class LeafIndex extends BaseScriptComponent {
@@ -11,5 +16,10 @@ export class LeafIndex extends BaseScriptComponent {
     { id: "rule1_tube_side_hotter", typename: Rule1TubeSideHotterScenario.getTypeName() },
     { id: "rule2_inverse_square", typename: Rule2InverseSquareScenario.getTypeName() },
     { id: "m2_pedal_blooms_field", typename: M2PedalBloomsFieldScenario.getTypeName() },
+    { id: "rule3_shield_shadow", typename: Rule3ShieldShadowScenario.getTypeName() },
+    { id: "lobe_follows_tube", typename: LobeFollowsTubeScenario.getTypeName() },
+    { id: "hand_take_release", typename: HandTakeReleaseScenario.getTypeName() },
+    { id: "shield_drag_casts_shadow", typename: ShieldDragCastsShadowScenario.getTypeName() },
+    { id: "toast_once", typename: ToastOnceScenario.getTypeName() },
   ]
 }

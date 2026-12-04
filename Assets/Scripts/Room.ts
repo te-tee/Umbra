@@ -55,8 +55,36 @@ export class Room {
     arm.build(pivot, "CArm", material)
   }
 
-  /** + = LAO (tube toward operator side, -z), - = RAO. Rotation about +X maps -Y toward -Z. */
+  private shownAngle: number = 0
+  private targetAngle: number = 0
+
+  /** Snap the C-arm. + = LAO (tube toward operator side, -z), - = RAO. Rotation about +X maps -Y toward -Z. */
   setTubeAngle(deg: number): void {
-    this.cArmPivot.getTransform().setLocalRotation(quat.angleAxis((deg * Math.PI) / 180, vec3.right()))
+    this.shownAngle = deg
+    this.targetAngle = deg
+    this.applyAngle()
+  }
+
+  /** Start an animated swing toward `deg` (driven by update). */
+  swingTo(deg: number): void {
+    this.targetAngle = deg
+  }
+
+  get isSwinging(): boolean {
+    return Math.abs(this.targetAngle - this.shownAngle) > 0.01
+  }
+
+  /** Degrees per second; 60° swing ≈ 2 s. */
+  update(dt: number): void {
+    if (!this.isSwinging) return
+    const step = 30 * dt
+    const d = this.targetAngle - this.shownAngle
+    this.shownAngle = Math.abs(d) <= step ? this.targetAngle : this.shownAngle + Math.sign(d) * step
+    this.applyAngle()
+  }
+
+  private applyAngle(): void {
+    this.cArmPivot.getTransform().setLocalRotation(quat.angleAxis((this.shownAngle * Math.PI) / 180, vec3.right()))
   }
 }
+
