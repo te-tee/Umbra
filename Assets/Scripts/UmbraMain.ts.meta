@@ -1,0 +1,62 @@
+- !<AssetImportMetadata/113ebcaa-955d-46b3-825a-031ef2021c40>
+  ImportedAssetIds:
+    TypeScriptAsset: !<reference> 73e22ece-a7ce-440d-b6b9-b8bb0cbe074d
+  ImporterName: TypeScriptAssetImporter
+  PrimaryAsset: !<reference> 73e22ece-a7ce-440d-b6b9-b8bb0cbe074d
+  PackageType: NotAPackage
+  LegacyPackagePolicy: ~
+  ExtraData:
+    {}
+  AssetDataMap:
+    TypeScriptAsset: !<own> bcc1e020-1671-4ce9-a5e4-b10f124dabcc
+  DependentFiles:
+    []
+  ImporterSettings: !<AssetImporterSettings>
+    {}
+  CompressionSettings: !<own> 00000000-0000-0000-0000-000000000000
+- !<TypeScriptAssetData/bcc1e020-1671-4ce9-a5e4-b10f124dabcc>
+  SvgIcon: ""
+  SetupScript:
+    code: ""
+  Description: ""
+  VersionMajor: 0
+  VersionMinor: 0
+  VersionPatch: 0
+  VersionPrerelease: ""
+  UpdateOrder: 0
+  RunInEditor: false
+  ComponentUid: 45733b10-255c-43f0-b810-3022dc1bb8d1
+  ExportUid: 00000000-0000-0000-0000-000000000000
+  PackagePolicy: CanBeUnpacked
+  ScriptInputsHidden:
+    cameraObject: false
+    debugColliders: false
+    floorY: false
+    fluoroAngleDeg: false
+    stepSeconds: false
+    vertexMaterial: false
+  ScriptTypesHidden:
+    {}
+  ReadMe: !<reference> 00000000-0000-0000-0000-000000000000
+  DeclarationFile: !<reference> 00000000-0000-0000-0000-000000000000
+  Tags:
+    []
+  Attachments:
+    []
+  DefaultScriptInputs:
+    - cameraObject: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
+      vertexMaterial: !<reference.Material> 00000000-0000-0000-0000-000000000000
+      floorY: !<float> -160.000000
+      stepSeconds: !<float> 6.000000
+      fluoroAngleDeg: !<float> 30.000000
+      debugColliders: false
+  ScriptTypes:
+    -
+      {}
+  InputLines:
+    - '// @input SceneObject cameraObject {"hint":"The Specs camera (Camera Object)"}'
+    - '// @input Asset.Material vertexMaterial {"hint":"Vertex-colour material (vertexBaseColorMaterial)"}'
+    - '// @input float floorY = -160 {"hint":"Floor height relative to the head at start, cm"}'
+    - '// @input float stepSeconds = 6 {"hint":"Seconds the beam runs per pedal press"}'
+    - '// @input float fluoroAngleDeg = 30 {"hint":"C-arm angle for the fluoro step, degrees (+ = LAO)"}'
+    - // @input bool debugColliders
