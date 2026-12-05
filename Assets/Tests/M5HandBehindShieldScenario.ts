@@ -22,6 +22,7 @@ export class M5HandBehindShieldScenario extends Scenario {
   async run(): Promise<void> {
     await sleep(1500)
     const main: UmbraMain = getMain()
+    main.autoRun = false
     main.startCase()
     const hand = main.hand
     const rootT = main.worldRoot.getTransform()

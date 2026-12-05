@@ -15,6 +15,8 @@ import { M5IsodoseScenario } from "./M5IsodoseScenario"
 import { M5HandBehindShieldScenario } from "./M5HandBehindShieldScenario"
 import { M6HandDebriefScenario } from "./M6HandDebriefScenario"
 import { M6ShadowEdgeScenario } from "./M6ShadowEdgeScenario"
+import { R1DoctorRunsCaseScenario } from "./R1DoctorRunsCaseScenario"
+import { R1CoachWarnsScenario } from "./R1CoachWarnsScenario"
 
 @component
 export class LeafIndex extends BaseScriptComponent {
@@ -35,5 +37,7 @@ export class LeafIndex extends BaseScriptComponent {
     { id: "m5_hand_behind_shield", typename: M5HandBehindShieldScenario.getTypeName() },
     { id: "m6_hand_debrief", typename: M6HandDebriefScenario.getTypeName() },
     { id: "m6_shadow_edge", typename: M6ShadowEdgeScenario.getTypeName() },
+    { id: "r1_doctor_runs_case", typename: R1DoctorRunsCaseScenario.getTypeName() },
+    { id: "r1_coach_warns", typename: R1CoachWarnsScenario.getTypeName() },
   ]
 }

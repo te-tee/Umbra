@@ -17,6 +17,7 @@ export class HandTakeReleaseScenario extends Scenario {
   async run(): Promise<void> {
     await sleep(1500)
     const main = getMain()
+    main.autoRun = false
     main.startCase()
     const hand = main.hand
     const rootT = main.worldRoot.getTransform()
@@ -25,8 +26,6 @@ export class HandTakeReleaseScenario extends Scenario {
     try {
       const handI = findInteractableByName("PatientHand", undefined, true)
       expect(handI, "PatientHand interactable").toBeTruthy()
-      const pedalI = findInteractableByName("PedalButton", undefined, true)
-      expect(pedalI, "PedalButton interactable").toBeTruthy()
 
       // In the spot, before the patient asks: pinch does nothing.
       let u = await placeUserAt(main, hand.spotX, hand.spotZ)
@@ -38,8 +37,8 @@ export class HandTakeReleaseScenario extends Scenario {
       print(`[hand] pinch before activation: holding=${main.holdingHand}`)
       expect(main.holdingHand, "pinch before activation does nothing").toBe(false)
 
-      // Step 1 (Fluoro) via the pedal: hand still inactive.
-      await interactor.trigger(pedalI)
+      // Step 1 (Fluoro) via the doctor's pedal: hand still inactive.
+      main.onPedal()
       await sleep(200)
       expect(main.state.stepIndex).toBe(0)
       expect(main.state.beamOn, "Fluoro beam on").toBe(true)
@@ -51,7 +50,7 @@ export class HandTakeReleaseScenario extends Scenario {
       expect(rearmed, "pedal re-armed after Fluoro").toBe(true)
 
       // Step 2 (LAO): patient asks -> hand active.
-      await interactor.trigger(pedalI)
+      main.onPedal()
       await sleep(300)
       print(`[hand] after LAO pedal: stepIndex=${main.state.stepIndex} beamOn=${main.state.beamOn} active=${hand.active}`)
       expect(main.state.stepIndex).toBe(1)

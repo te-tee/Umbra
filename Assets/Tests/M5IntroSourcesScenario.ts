@@ -22,16 +22,15 @@ export class M5IntroSourcesScenario extends Scenario {
       await interactor.trigger(target)
       await sleep(400)
     }
+    main.autoRun = false
     try {
       expect(main.intro.card.visible, "intro shows at start").toBe(true)
-      expect(main.pedal.sceneObject.enabled, "pedal hidden behind the intro").toBe(false)
       expect(main.hud.teachingVisible, "label on the intro").toBe(true)
       main.onPedal()
       expect(main.state.beamOn, "no beam before Start").toBe(false)
 
       await press("StartButton")
       expect(main.intro.card.visible, "Start hides the intro").toBe(false)
-      expect(main.pedal.sceneObject.enabled, "pedal offered after Start").toBe(true)
       expect(main.state.pedalReady, "pedal ready after Start").toBe(true)
 
       main.onPedal()

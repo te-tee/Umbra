@@ -1,5 +1,23 @@
 # Design notes (updated after each play-test)
 
+## 2026-12-05 — Training coach, shield grab fix, bigger room (Phyo's play-test)
+
+- **"Sometimes I can't move the shield."** Only the lead panel and top rail were grabbable; the cyan side posts (cyan = interactable) and the window were not. Now the posts always grab, and the window grabs except while the patient's hand is waiting to be taken through it.
+- **Room felt small.** The lab is now ~15 x 14 m, so you can back off ~6.5 m without leaving the walls.
+- **Coach panel (Phyo's idea).** A small glass panel follows the nurse low-left in view (never over the table): step dots (Time-out, Fluoro, LAO cine, RAO cine, Debrief), a title and one instruction. The first run is coached ("Beam coming: stand back or behind the shield", "The patient needs you: shield first", "Cine on your side"); the retry is not, so the debrief ratio shows what was kept. The exposure warning shows on every run: in direct scatter at 2x or more, unshielded, the panel pulses magenta with "Direct scatter! Step back N steps, or get behind the shield" and two short beeps. N comes from dose() and inverse square.
+- First panel was too big for the narrow view (cut off, covered the table); shrunk to ~19 x 8 cm.
+- LEAF 17/17 pass (new: r1_coach_warns).
+
+## 2026-12-05 — R1 real lab + the doctor runs the beam (agent preview walk-through)
+
+- **The room looked like mannequins next to other entries.** Now: CC BY 4.0 Sketchfab models: a doctor in scrubs and mask with a lead apron and thyroid collar, a patient with a real face lying under the drape, the C-arm, ceiling monitors, ECG, IV stand and crash cart. Credits are on the sources card.
+- **The nurse pressed the beam pedal; in a real lab the doctor does.** The nurse's pedal is gone. After Start the doctor calls the time-out, then "Fluoro", "Going LAO", "Cine!", "Going RAO", with subtitles above him and the beam state on the ceiling monitor. The voice is local Kokoro TTS.
+- **The C-arm download is a mobile unit on a cart.** Only its arc rotates, sliding through a collar on a ceiling column (like fixed cath-lab C-arms), so the cart never sits where the nurse stands.
+- **Black monitor screens vanish on the glasses.** They got faint slate faces so the text reads.
+- Patient: his own arms and legs are hidden; the drape and the existing interactive arm and hand stand in for them.
+- LEAF 16/16 pass (new: r1_doctor_runs_case). Unproven: Lens size ≤ 25 MB and frame rate with the models.
+- **The preview room was a living room / evening outdoor.** Added a virtual cath-lab room (white walls, wipe-clean lower band, grey vinyl floor, ceiling light panels, control-room window, lead door with an "X-ray in use" lamp that lights with the beam, lead aprons on a rack). It shows only in Lens Studio: on Spectacles the real lab is the room, and a bright virtual wall would glow over it (`labShellOnDevice` input to force it). Preview set to the "Plane" scene so nothing bleeds through the additive preview.
+
 ## 2026-12-05 — M6 hand story + shadow edge (agent preview walk-through)
 
 - **The debrief never mentioned the hand.** It now says how long you held it while the beam was on, and how much of that was in the shadow; the biggest-cost % now says "of your dose".

@@ -1,6 +1,7 @@
 /**
  * UmbraAudio.ts — dosimeter ticks (4 loops crossfaded by dose level), C-arm
- * servo, ready chime, and the patient's voice lines (optional clips Phyo records).
+ * servo, ready chime, the patient's voice lines (optional clips Phyo records) and
+ * the doctor's cues (R1: Kokoro TTS clips, spatial from the doctor's head).
  * Must not: decide WHEN things happen (main calls these).
  */
 
@@ -14,6 +15,14 @@ function track(path: string): AudioTrackAsset | null {
       case "tick4": return requireAsset("../GeneratedSFX/UmbraTick4.wav") as AudioTrackAsset
       case "servo": return requireAsset("../GeneratedSFX/UmbraServo.wav") as AudioTrackAsset
       case "chime": return requireAsset("../GeneratedSFX/UmbraChime.wav") as AudioTrackAsset
+      case "warn": return requireAsset("../GeneratedSFX/UmbraWarn.wav") as AudioTrackAsset
+      case "timeout": return requireAsset("../Audio/doctor_timeout.wav") as AudioTrackAsset
+      case "fluoro": return requireAsset("../Audio/doctor_fluoro.wav") as AudioTrackAsset
+      case "lao": return requireAsset("../Audio/doctor_lao.wav") as AudioTrackAsset
+      case "rao": return requireAsset("../Audio/doctor_rao.wav") as AudioTrackAsset
+      case "cineCountdown": return requireAsset("../Audio/doctor_cine_countdown.wav") as AudioTrackAsset
+      case "cine": return requireAsset("../Audio/doctor_cine.wav") as AudioTrackAsset
+      case "done": return requireAsset("../Audio/doctor_done.wav") as AudioTrackAsset
     }
   } catch (e) {
     print("UmbraAudio: missing sound " + path)
@@ -31,22 +40,46 @@ function makeSource(parent: SceneObject, name: string, asset: AudioTrackAsset | 
   return ac
 }
 
+/** The doctor's spoken cues, in case order. */
+export type DoctorLine = "timeout" | "fluoro" | "lao" | "rao" | "cineCountdown" | "cine" | "done"
+const DOCTOR_LINES: DoctorLine[] = ["timeout", "fluoro", "lao", "rao", "cineCountdown", "cine", "done"]
+
 export class UmbraAudio {
+  private doctor: Map<DoctorLine, AudioComponent | null> = new Map()
+  /** Last doctor line played (for tests). */
+  lastDoctorLine: DoctorLine | null = null
   private ticks: (AudioComponent | null)[] = []
   private ticking: boolean = false
   private servo: AudioComponent | null
   private chime: AudioComponent | null
+  private warn: AudioComponent | null
   private voiceStay: AudioComponent | null
   private voiceThanks: AudioComponent | null
 
-  constructor(parent: SceneObject, cArm: SceneObject, voiceStay: AudioTrackAsset | null, voiceThanks: AudioTrackAsset | null) {
+  constructor(
+    parent: SceneObject,
+    cArm: SceneObject,
+    doctorHead: SceneObject,
+    voiceStay: AudioTrackAsset | null,
+    voiceThanks: AudioTrackAsset | null,
+  ) {
     const root = global.scene.createSceneObject("Audio")
     root.setParent(parent)
     for (let i = 1; i <= 4; i++) this.ticks.push(makeSource(root, "Tick" + i, track("tick" + i), false))
     this.servo = makeSource(cArm, "Servo", track("servo"), false) // parented to the C-arm
     this.chime = makeSource(root, "Chime", track("chime"), true)
+    this.warn = makeSource(root, "Warn", track("warn"), true)
     this.voiceStay = makeSource(root, "VoiceStay", voiceStay, false)
     this.voiceThanks = makeSource(root, "VoiceThanks", voiceThanks, false)
+    for (const line of DOCTOR_LINES) this.doctor.set(line, makeSource(doctorHead, "Doctor_" + line, track(line), false))
+  }
+
+  /** Doctor speaks a cue (stops any line still playing). */
+  playDoctor(line: DoctorLine): void {
+    this.doctor.forEach((ac) => { if (ac && ac.isPlaying()) ac.stop(false) })
+    const ac = this.doctor.get(line)
+    if (ac) ac.play(1)
+    this.lastDoctorLine = line
   }
 
   /** level 0..1 from doseLevel(); beamOn=false silences the ticks. */
@@ -68,6 +101,8 @@ export class UmbraAudio {
 
   playServo(): void { if (this.servo) this.servo.play(1) }
   playChime(): void { if (this.chime) this.chime.play(1) }
+  /** Coach exposure warning (two short beeps). */
+  playWarn(): void { if (this.warn) this.warn.play(1) }
   playStay(): void { if (this.voiceStay) this.voiceStay.play(1) }
   playThanks(): void { if (this.voiceThanks) this.voiceThanks.play(1) }
 }
