@@ -1,18 +1,18 @@
 /**
  * UmbraHudUI.ts — every piece of world-space text (Hard Rule 3: text only in *UI.ts).
- *  - pedal label ("Next: Fluoro"), on the pedal
+ *  - doctor caption ("“Cine!”"), beside the cardiologist on a dark chip (R1: subtitles for his voice)
+ *  - ceiling monitor beam state ("CINE" / "LAO 30°"), on the monitor screen
  *  - patient caption ("Can you stay with me?"), over the patient's head
  *  - countdown ("RAO cine in 3…"), over the near table edge
  *  - toast ("2× distance ≈ ¼ dose"), in front of the user, lazily following
  *  - isodose line labels ("2×", "4×")
  *  - "Lead glass" on the rolling shield's window sill
  *  - the fixed "Teaching model, not a dosimeter" label, small and low in view
+ *  - fixed wall signs (R1 lab room: "X-RAY IN USE" above the door)
  * Light text only (additive display). World labels yaw-billboard to the user.
  */
 
 const WHITE = new vec4(0.95, 0.97, 1.0, 1)
-const CYAN = new vec4(0.2, 0.9, 1.0, 1)
-const GREY = new vec4(0.6, 0.62, 0.66, 1)
 const AMBER = new vec4(1.0, 0.75, 0.3, 1)
 
 import { PANEL, panelMaterial } from "./CardUI"
@@ -26,6 +26,8 @@ class Label {
   readonly obj: SceneObject
   readonly text: Text
   hideAt: number = -1
+  private back: SceneObject | null = null
+  private charHalfW: number = 0
 
   /** worldScale: world-space Text is tiny at scale 1 (~4 cm wide label); scale up to readable size. */
   constructor(parent: SceneObject, name: string, size: number, worldScale: number) {
@@ -38,11 +40,30 @@ class Label {
     this.obj.enabled = false
   }
 
+  /**
+   * Dark glass chip behind the text, drawn on top of the room, so a caption reads
+   * over white walls and bright models. Width follows the text length.
+   */
+  withBacking(material: Material, charHalfW: number, halfH: number): Label {
+    const pill = new ColorMesh()
+    pill.addRoundedRect(0, 0, -0.05, 1, halfH, 0.25, PANEL)
+    this.back = pill.build(this.obj, this.obj.name + "Backing", panelMaterial(material))
+    ;(this.back.getComponent("Component.RenderMeshVisual") as RenderMeshVisual).renderOrder = 205
+    this.text.depthTest = false
+    this.text.renderOrder = 206
+    this.charHalfW = charHalfW
+    return this
+  }
+
   show(s: string, color: vec4, seconds: number = -1): void {
     this.text.text = s
     this.text.textFill.color = color
     this.obj.enabled = true
     this.hideAt = seconds > 0 ? getTime() + seconds : -1
+    if (this.back) {
+      const longest = s.split("\n").reduce((m, line) => Math.max(m, line.length), 0)
+      this.back.getTransform().setLocalScale(new vec3(longest * this.charHalfW + 0.9, 1, 1))
+    }
   }
 
   hide(): void {
@@ -59,7 +80,9 @@ class Label {
 
 export class UmbraHudUI {
   private root: SceneObject
-  private pedal: Label
+  private doctor: Label
+  private monitor: Label
+  private monitorShown: string = ""
   private caption: Label
   private countdown: Label
   private toast: Label
@@ -67,12 +90,15 @@ export class UmbraHudUI {
   private teaching: Label
   private isodose: Label[]
 
-  constructor(parent: SceneObject, material: Material, floorY: number, pedalPos: vec3, captionPos: vec3, countdownPos: vec3) {
+  constructor(parent: SceneObject, material: Material, floorY: number, doctorPos: vec3, monitorPos: vec3, captionPos: vec3, countdownPos: vec3) {
     this.root = global.scene.createSceneObject("Hud")
     this.root.setParent(parent)
-    this.pedal = new Label(this.root, "PedalLabel", 40, 6)
-    this.pedal.obj.getTransform().setLocalPosition(pedalPos.add(new vec3(0, 20, 0)))
-    this.caption = new Label(this.root, "PatientCaption", 44, 7)
+    // Beside the doctor's head toward the nurse (not over the monitors), on a chip.
+    this.doctor = new Label(this.root, "DoctorCaption", 36, 4).withBacking(material, 0.23, 1.15)
+    this.doctor.obj.getTransform().setLocalPosition(doctorPos.add(new vec3(12, 30, 25)))
+    this.monitor = new Label(this.root, "MonitorLabel", 64, 3.4)
+    this.monitor.obj.getTransform().setLocalPosition(monitorPos)
+    this.caption = new Label(this.root, "PatientCaption", 36, 4).withBacking(material, 0.23, 1.15)
     this.caption.obj.getTransform().setLocalPosition(captionPos)
     this.countdown = new Label(this.root, "Countdown", 64, 7)
     this.countdown.obj.getTransform().setLocalPosition(countdownPos)
@@ -92,12 +118,33 @@ export class UmbraHudUI {
     })
   }
 
-  setPedal(label: string, ready: boolean): void {
-    this.pedal.show(label, ready ? CYAN : GREY)
+  /** Fixed sign in the room (not billboarded): text faces +z rotated by yawDeg about Y. */
+  placeSign(name: string, s: string, local: vec3, yawDeg: number): void {
+    const l = new Label(this.root, name, 40, 3)
+    const t = l.obj.getTransform()
+    t.setLocalPosition(local)
+    t.setLocalRotation(quat.angleAxis((yawDeg * Math.PI) / 180, vec3.up()))
+    l.show(s, WHITE)
   }
 
-  hidePedal(): void {
-    this.pedal.hide()
+  /** Subtitle for the doctor's spoken cue. */
+  showDoctorLine(s: string, seconds: number): void {
+    this.doctor.show(s, WHITE, seconds)
+  }
+
+  get doctorLineVisible(): boolean {
+    return this.doctor.obj.enabled
+  }
+
+  /** Beam state on the ceiling monitors: amber while the beam is on, grey when off. */
+  setMonitor(s: string, beamOn: boolean): void {
+    if (s === this.monitorShown && this.monitor.obj.enabled) return
+    this.monitorShown = s
+    this.monitor.show(s, beamOn ? AMBER : WHITE)
+  }
+
+  get monitorText(): string {
+    return this.monitor.obj.enabled ? this.monitor.text.text : ""
   }
 
   showCaption(s: string, seconds: number): void {
@@ -160,7 +207,7 @@ export class UmbraHudUI {
   /** userWorld/userForward from the camera. Call every frame. */
   update(userWorld: vec3, userForward: vec3): void {
     const now = getTime()
-    for (const l of [this.pedal, this.caption, this.countdown, this.toast]) {
+    for (const l of [this.doctor, this.caption, this.countdown, this.toast]) {
       if (l.hideAt > 0 && now >= l.hideAt) l.hide()
     }
     if (this.toast.obj.enabled) {
@@ -169,7 +216,7 @@ export class UmbraHudUI {
       this.toastPos = this.toastPos ? vec3.lerp(this.toastPos, target, 0.08) : target
       this.toast.obj.getTransform().setWorldPosition(this.toastPos)
     }
-    for (const l of [this.pedal, this.caption, this.countdown, this.toast, ...this.isodose]) {
+    for (const l of [this.doctor, this.caption, this.countdown, this.toast, ...this.isodose]) {
       if (l.obj.enabled) l.faceUser(userWorld)
     }
   }

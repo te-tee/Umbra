@@ -1,0 +1,486 @@
+- !<AssetImportMetadata/4a9012b1-7e4d-4cc6-95d2-ebe69cd4cce5>
+  ImportedAssetIds:
+    .hidden/M_Button: !<reference> 08b8066c-20e0-43e8-b95b-5071a6585226
+    00abcbd97a06822c: !<reference> 6b0e2e91-13b6-4ad9-b9f9-624124884ce5
+    09c4d15353a34a18: !<reference> fb545989-ed22-498b-afd6-af5da6527a89
+    0ad7ac50cf01d275: !<reference> 42083a11-bac1-4a7d-bc90-daf0b11d716a
+    0c2419370d24e1c4: !<reference> c9eee2fb-3ab8-4b22-82e0-f6ec80213fce
+    26ba073d67b9d0dd: !<reference> 7bc85523-1842-4a9a-83d1-6d878e3bc050
+    311f5cfe883910c7: !<reference> c0ff772f-277a-43db-8953-c0f0f8f9e08d
+    39ee1686e1cfc3b5: !<reference> 477eb0b0-cd04-47d0-985e-949c9b26fbf4
+    4ee4059a4c486174: !<reference> 27b9e7e6-073b-4ee1-b2e9-ea2271e5baef
+    64dbc5be2bc12481: !<reference> 4e02b972-e77f-4bb8-91e1-21165b131f6f
+    744d1c23e851045d: !<reference> d28fda51-43f1-4446-bdf1-1e4fb1f96448
+    87e427e0561f0793: !<reference> acea8c57-87df-4283-95ee-190de7d4b18b
+    88ab437fd121cc69: !<reference> d4e18367-59f4-4477-98f3-5443f4ef777a
+    Materials/M_Button: !<reference> 42e2635d-79c1-41a5-b2b7-77b436494531
+    Materials/M_Button|M_Button|GraphPassInfo: !<reference> b78499a4-229e-41cb-a7e4-bd947336cf8f
+    Materials/M_Case: !<reference> 57207476-8132-466c-9cf0-cecb04d8373b
+    Materials/M_Case|M_Case|GraphPassInfo: !<reference> 431a103f-9604-465a-b07d-42de678281f3
+    Materials/M_Display: !<reference> ff289ee7-7189-488f-9f99-1991d490a081
+    Materials/M_Display|M_Display|GraphPassInfo: !<reference> d0e72ca5-71d9-4dc8-947a-63ab4a78f6e5
+    Materials/M_Steel: !<reference> 2ee0ff90-db39-4b0e-944d-2959dbc23601
+    Materials/M_Steel|M_Steel|GraphPassInfo: !<reference> 1f80845e-37c7-4c29-9142-21a76de25279
+    Materials/M_Wheel: !<reference> 4927a62c-530a-4cd4-9754-0de733403178
+    Materials/M_Wheel|M_Wheel|GraphPassInfo: !<reference> c6880d12-9f88-4d70-9eb2-3a0eb2cf6230
+    Materials/M_Wire1: !<reference> d648f930-2bd0-4aa7-af10-5090bf86cba7
+    Materials/M_Wire1|M_Wire1|GraphPassInfo: !<reference> 412958b6-e810-458f-b841-9ce13aade8c5
+    Materials/M_Wire2: !<reference> f29a0354-ee17-4e41-a91c-e4aac5de7012
+    Materials/M_Wire2|M_Wire2|GraphPassInfo: !<reference> 14d58287-88ac-4ef2-ac15-2ca6c6296090
+    Materials/M_Wire3: !<reference> 89d2d580-7de5-4a7b-abe0-10a5cc4ffad1
+    Materials/M_Wire3|M_Wire3|GraphPassInfo: !<reference> 0b119128-034e-47bf-804b-52d4f84e1a64
+    Meshes/SM_ECG_M_Button_0: !<reference> f0f92902-1a07-4a06-be2c-130a88c7d6ea
+    Meshes/SM_ECG_M_Case_0: !<reference> dc6683e8-3c09-4d8f-8729-dfbbc6e5e5da
+    Meshes/SM_ECG_M_Display_0: !<reference> 9c926654-9376-4bed-8d63-33068590b385
+    Meshes/SM_ECG_M_Steel_0: !<reference> 84d2e7f1-1311-4609-9b46-eb443319fe83
+    Meshes/SM_ECG_M_Wheel_0: !<reference> dc655024-7641-4a93-8620-86474f94b3dd
+    Meshes/SM_ECG_M_Wire1_0: !<reference> 2bff1cdd-cfc8-44cf-bf86-bce96a3f744f
+    Meshes/SM_ECG_M_Wire2_0: !<reference> e91d449a-4f89-407a-9db3-f4a7c828c230
+    Meshes/SM_ECG_M_Wire3_0: !<reference> 0478ee03-365e-4b6f-8ebe-8f531ad8bf3c
+    Scene: !<reference> 9075a171-7cad-447b-baef-c5f25a17a4ec
+    Textures/texture: !<reference> 378353d7-e070-49ed-8d24-7daba5e05077
+    Textures/texture1: !<reference> c3337f16-9c2c-4669-ad84-fc5f9f60a52a
+    Textures/texture2: !<reference> fe6ace4c-323c-4135-b170-1cb92ddf22ad
+    aec0cd6b6b622449: !<reference> 852a0944-5a63-47e5-a7b0-4c096bd07c99
+    b3f13cec466a79af: !<reference> 58e9cffc-ceb5-407c-a429-f105f9873c55
+    bd497392741f87fd: !<reference> 6fe8564b-dd4f-4bf7-ba5d-4e7c60117376
+    c2fbb59fdf374297: !<reference> a7068491-44c2-4132-863a-16e45c9222f1
+    c4f9070e830b4491: !<reference> 34e0cdb4-27bd-4d54-ba5d-7f5a5392e79d
+    ccd8f2294f90ddf9: !<reference> b80fe4bb-1815-4874-9cc4-b08bde7a65b2
+    d87745b26bfc91a6: !<reference> 58e1989a-373c-417b-acb9-63660c40d05e
+    ee367702b6cabe05: !<reference> 086ef735-3dd6-4206-8141-ba75e1747ec2
+    eeebefd7db054e47: !<reference> d03e3605-5d3f-4871-a9cc-8563934977ce
+    f7d30f3883b6dbc6: !<reference> f903975c-4152-49c7-aec0-089ef4b6b2bc
+    fd7f9dd45957c06f: !<reference> 98e72c55-c2d6-4056-a915-c6a53c3ba285
+  ImporterName: GltfImporter
+  PrimaryAsset: !<reference> 9075a171-7cad-447b-baef-c5f25a17a4ec
+  PackageType: LegacyPackage
+  LegacyPackagePolicy: CanBeUnpackedTransparent
+  ExtraData:
+    {}
+  AssetDataMap:
+    Scene: !<own> 023fb8f0-8a84-4c56-9869-700646cadb49
+  DependentFiles:
+    []
+  ImporterSettings: !<GltfImporterSettings>
+    UseLegacyImporter: false
+    WithMaterials: true
+    NamingConvention: ByCategorySanitizeV2
+    PersistentIdGenerationAlgorithm: DescriptorBasedV2
+    AnimationCurveOptimization: true
+    CustomAnimationSamplingRate: 30.000000
+    ImportVertexColor: true
+    ImportTangents: true
+    ImportMorphTargetAnimation: true
+    ConvertMetersToCentimeters: true
+    RegenerateTangents: false
+    OptimizeMesh: true
+  CompressionSettings: !<ComplexCompressionSettings>
+    Presets:
+      None Compression: !<FileCompressionSettings>
+        {}
+      Performance Compression: !<PerformanceCompressionSettings>
+        Level: Medium
+        Mipmap: false
+    ExtensionMappings:
+      mesh: None Compression
+      png: Performance Compression
+    Overrides:
+      {}
+- !<ObjectPrefabAssetData/023fb8f0-8a84-4c56-9869-700646cadb49>
+  Prototype: !<ObjectOwner/a1087337-de7a-4f0a-ac0a-32cdd7148b22>
+    PackagePath: ""
+    objects:
+      - !<own> 7bc85523-1842-4a9a-7c2e-927871c43faf
+- !<SceneObject/086ef735-3dd6-4206-7ebe-458a1e8b813d>
+  PrefabRemaps:
+    []
+  Name: SM_ECG_M_Case_0
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    []
+  Components:
+    - !<own> 58e1989a-373c-417b-5346-9c99f3bf2fa1
+- !<SceneObject/27b9e7e6-073b-4ee1-4d16-15dd8e1a4510>
+  PrefabRemaps:
+    []
+  Name: SM_ECG_M_Steel_0
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    []
+  Components:
+    - !<own> 34e0cdb4-27bd-4d54-45a2-80a5ac6d1862
+- !<RenderMeshVisual/34e0cdb4-27bd-4d54-45a2-80a5ac6d1862>
+  PrefabRemaps:
+    []
+  Name: SM_ECG_M_Steel_0
+  Enabled: true
+  RenderOrder: 0
+  StretchMode: Stretch
+  VerticalAlignment: Center
+  HorizontalAlignment: Center
+  MeshShadowMode: None
+  ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+  ShadowDensity: 1.000000
+  Materials:
+    - !<reference> 2ee0ff90-db39-4b0e-944d-2959dbc23601
+  Mesh: !<reference> 84d2e7f1-1311-4609-9b46-eb443319fe83
+  Skin: !<reference> 00000000-0000-0000-0000-000000000000
+  BlendShapesEnabled: true
+  BlendNormals: false
+  BlendShapes:
+    {}
+- !<RenderMeshVisual/42083a11-bac1-4a7d-436f-250f4ee28e95>
+  PrefabRemaps:
+    []
+  Name: SM_ECG_M_Wire2_0
+  Enabled: true
+  RenderOrder: 0
+  StretchMode: Stretch
+  VerticalAlignment: Center
+  HorizontalAlignment: Center
+  MeshShadowMode: None
+  ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+  ShadowDensity: 1.000000
+  Materials:
+    - !<reference> f29a0354-ee17-4e41-a91c-e4aac5de7012
+  Mesh: !<reference> e91d449a-4f89-407a-9db3-f4a7c828c230
+  Skin: !<reference> 00000000-0000-0000-0000-000000000000
+  BlendShapesEnabled: true
+  BlendNormals: false
+  BlendShapes:
+    {}
+- !<RenderMeshVisual/477eb0b0-cd04-47d0-67a1-6b6364d9040b>
+  PrefabRemaps:
+    []
+  Name: SM_ECG_M_Wire3_0
+  Enabled: true
+  RenderOrder: 0
+  StretchMode: Stretch
+  VerticalAlignment: Center
+  HorizontalAlignment: Center
+  MeshShadowMode: None
+  ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+  ShadowDensity: 1.000000
+  Materials:
+    - !<reference> 89d2d580-7de5-4a7b-abe0-10a5cc4ffad1
+  Mesh: !<reference> 0478ee03-365e-4b6f-8ebe-8f531ad8bf3c
+  Skin: !<reference> 00000000-0000-0000-0000-000000000000
+  BlendShapesEnabled: true
+  BlendNormals: false
+  BlendShapes:
+    {}
+- !<RenderMeshVisual/4e02b972-e77f-4bb8-6e1e-dee9a4ece090>
+  PrefabRemaps:
+    []
+  Name: SM_ECG_M_Wire1_0
+  Enabled: true
+  RenderOrder: 0
+  StretchMode: Stretch
+  VerticalAlignment: Center
+  HorizontalAlignment: Center
+  MeshShadowMode: None
+  ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+  ShadowDensity: 1.000000
+  Materials:
+    - !<reference> d648f930-2bd0-4aa7-af10-5090bf86cba7
+  Mesh: !<reference> 2bff1cdd-cfc8-44cf-bf86-bce96a3f744f
+  Skin: !<reference> 00000000-0000-0000-0000-000000000000
+  BlendShapesEnabled: true
+  BlendNormals: false
+  BlendShapes:
+    {}
+- !<RenderMeshVisual/58e1989a-373c-417b-5346-9c99f3bf2fa1>
+  PrefabRemaps:
+    []
+  Name: SM_ECG_M_Case_0
+  Enabled: true
+  RenderOrder: 0
+  StretchMode: Stretch
+  VerticalAlignment: Center
+  HorizontalAlignment: Center
+  MeshShadowMode: None
+  ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+  ShadowDensity: 1.000000
+  Materials:
+    - !<reference> 57207476-8132-466c-9cf0-cecb04d8373b
+  Mesh: !<reference> dc6683e8-3c09-4d8f-8729-dfbbc6e5e5da
+  Skin: !<reference> 00000000-0000-0000-0000-000000000000
+  BlendShapesEnabled: true
+  BlendNormals: false
+  BlendShapes:
+    {}
+- !<SceneObject/58e9cffc-ceb5-407c-5bd6-0efa0678c3aa>
+  PrefabRemaps:
+    []
+  Name: SM_ECG_M_Button_0
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    []
+  Components:
+    - !<own> 852a0944-5a63-47e5-584f-b3f6942f8366
+- !<SceneObject/6b0e2e91-13b6-4ad9-4606-9dbedb77b31a>
+  PrefabRemaps:
+    []
+  Name: SM_ECG_M_Wheel_0
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    []
+  Components:
+    - !<own> f903975c-4152-49c7-513f-f7610b494d43
+- !<SceneObject/6fe8564b-dd4f-4bf7-45a2-b1839fee8c89>
+  PrefabRemaps:
+    []
+  Name: Sketchfab_Scene
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    - !<own> c9eee2fb-3ab8-4b22-7d1f-09137fdec031
+  Components:
+    []
+- !<SceneObject/7bc85523-1842-4a9a-7c2e-927871c43faf>
+  PrefabRemaps:
+    []
+  Name: ecg_monitor
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 100.000000, y: 100.000000, z: 100.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    - !<own> d4e18367-59f4-4477-670c-abbc0b108885
+  Components:
+    []
+- !<RenderMeshVisual/852a0944-5a63-47e5-584f-b3f6942f8366>
+  PrefabRemaps:
+    []
+  Name: SM_ECG_M_Button_0
+  Enabled: true
+  RenderOrder: 0
+  StretchMode: Stretch
+  VerticalAlignment: Center
+  HorizontalAlignment: Center
+  MeshShadowMode: None
+  ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+  ShadowDensity: 1.000000
+  Materials:
+    - !<reference> 42e2635d-79c1-41a5-b2b7-77b436494531
+  Mesh: !<reference> f0f92902-1a07-4a06-be2c-130a88c7d6ea
+  Skin: !<reference> 00000000-0000-0000-0000-000000000000
+  BlendShapesEnabled: true
+  BlendNormals: false
+  BlendShapes:
+    {}
+- !<SceneObject/98e72c55-c2d6-4056-56ea-395ac3c45d7a>
+  PrefabRemaps:
+    []
+  Name: SM_ECG_M_Wire1_0
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    []
+  Components:
+    - !<own> 4e02b972-e77f-4bb8-6e1e-dee9a4ece090
+- !<SceneObject/a7068491-44c2-4132-79c5-e91ba36ddd0e>
+  PrefabRemaps:
+    []
+  Name: SM_ECG
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 12.691942, y: 111.531921, z: -0.000000}
+    Rotation: {x: -90.000000, y: -0.000000, z: 0.000000}
+    Scale: {x: 100.000000, y: 100.000000, z: 100.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    - !<own> 086ef735-3dd6-4206-7ebe-458a1e8b813d
+    - !<own> c0ff772f-277a-43db-76ac-3f0f07061f72
+    - !<own> 27b9e7e6-073b-4ee1-4d16-15dd8e1a4510
+    - !<own> 98e72c55-c2d6-4056-56ea-395ac3c45d7a
+    - !<own> fb545989-ed22-498b-5029-50a259ad8576
+    - !<own> acea8c57-87df-4283-6a11-e6f2182b4e74
+    - !<own> 58e9cffc-ceb5-407c-5bd6-0efa0678c3aa
+    - !<own> 6b0e2e91-13b6-4ad9-4606-9dbedb77b31a
+  Components:
+    []
+- !<SceneObject/acea8c57-87df-4283-6a11-e6f2182b4e74>
+  PrefabRemaps:
+    []
+  Name: SM_ECG_M_Wire3_0
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    []
+  Components:
+    - !<own> 477eb0b0-cd04-47d0-67a1-6b6364d9040b
+- !<SceneObject/b80fe4bb-1815-4874-633b-4f7421859a4d>
+  PrefabRemaps:
+    []
+  Name: 6709ad2fcaa747f4940b56ca25f87c82.fbx
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 90.000000, y: -0.000000, z: 0.000000}
+    Scale: {x: 0.010000, y: 0.010000, z: 0.010000}
+    HasSegmentScaleCompensation: false
+  Children:
+    - !<own> d28fda51-43f1-4446-420e-e1b04e069bb7
+  Components:
+    []
+- !<SceneObject/c0ff772f-277a-43db-76ac-3f0f07061f72>
+  PrefabRemaps:
+    []
+  Name: SM_ECG_M_Display_0
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    []
+  Components:
+    - !<own> d03e3605-5d3f-4871-5633-7a9c6cb68831
+- !<SceneObject/c9eee2fb-3ab8-4b22-7d1f-09137fdec031>
+  PrefabRemaps:
+    []
+  Name: Sketchfab_model
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: -90.000000, y: -90.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    - !<own> b80fe4bb-1815-4874-633b-4f7421859a4d
+  Components:
+    []
+- !<RenderMeshVisual/d03e3605-5d3f-4871-5633-7a9c6cb68831>
+  PrefabRemaps:
+    []
+  Name: SM_ECG_M_Display_0
+  Enabled: true
+  RenderOrder: 0
+  StretchMode: Stretch
+  VerticalAlignment: Center
+  HorizontalAlignment: Center
+  MeshShadowMode: None
+  ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+  ShadowDensity: 1.000000
+  Materials:
+    - !<reference> ff289ee7-7189-488f-9f99-1991d490a081
+  Mesh: !<reference> 9c926654-9376-4bed-8d63-33068590b385
+  Skin: !<reference> 00000000-0000-0000-0000-000000000000
+  BlendShapesEnabled: true
+  BlendNormals: false
+  BlendShapes:
+    {}
+- !<SceneObject/d28fda51-43f1-4446-420e-e1b04e069bb7>
+  PrefabRemaps:
+    []
+  Name: RootNode
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    - !<own> a7068491-44c2-4132-79c5-e91ba36ddd0e
+  Components:
+    []
+- !<SceneObject/d4e18367-59f4-4477-670c-abbc0b108885>
+  PrefabRemaps:
+    []
+  Name: Scenes
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    - !<own> 6fe8564b-dd4f-4bf7-45a2-b1839fee8c89
+  Components:
+    []
+- !<RenderMeshVisual/f903975c-4152-49c7-513f-f7610b494d43>
+  PrefabRemaps:
+    []
+  Name: SM_ECG_M_Wheel_0
+  Enabled: true
+  RenderOrder: 0
+  StretchMode: Stretch
+  VerticalAlignment: Center
+  HorizontalAlignment: Center
+  MeshShadowMode: None
+  ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+  ShadowDensity: 1.000000
+  Materials:
+    - !<reference> 4927a62c-530a-4cd4-9754-0de733403178
+  Mesh: !<reference> dc655024-7641-4a93-8620-86474f94b3dd
+  Skin: !<reference> 00000000-0000-0000-0000-000000000000
+  BlendShapesEnabled: true
+  BlendNormals: false
+  BlendShapes:
+    {}
+- !<SceneObject/fb545989-ed22-498b-5029-50a259ad8576>
+  PrefabRemaps:
+    []
+  Name: SM_ECG_M_Wire2_0
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    []
+  Components:
+    - !<own> 42083a11-bac1-4a7d-436f-250f4ee28e95

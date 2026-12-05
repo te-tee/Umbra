@@ -29,10 +29,16 @@
   ExportUid: 00000000-0000-0000-0000-000000000000
   PackagePolicy: CanBeUnpacked
   ScriptInputsHidden:
+    cArmCollarModel: false
     cArmModel: false
     cameraObject: false
+    cartModel: false
+    ceilingMonitorsModel: false
     debugColliders: false
+    ecgModel: false
     floorY: false
+    ivModel: false
+    labShellOnDevice: false
     operatorModel: false
     patientModel: false
     tableModel: false
@@ -57,6 +63,12 @@
       patientModel: !<reference.ObjectPrefab> 00000000-0000-0000-0000-000000000000
       operatorModel: !<reference.ObjectPrefab> 00000000-0000-0000-0000-000000000000
       cArmModel: !<reference.ObjectPrefab> 00000000-0000-0000-0000-000000000000
+      cArmCollarModel: !<reference.ObjectPrefab> 00000000-0000-0000-0000-000000000000
+      ceilingMonitorsModel: !<reference.ObjectPrefab> 00000000-0000-0000-0000-000000000000
+      ecgModel: !<reference.ObjectPrefab> 00000000-0000-0000-0000-000000000000
+      ivModel: !<reference.ObjectPrefab> 00000000-0000-0000-0000-000000000000
+      cartModel: !<reference.ObjectPrefab> 00000000-0000-0000-0000-000000000000
+      labShellOnDevice: false
       debugColliders: false
   ScriptTypes:
     -
@@ -70,5 +82,11 @@
     - // @input Asset.ObjectPrefab tableModel
     - // @input Asset.ObjectPrefab patientModel
     - // @input Asset.ObjectPrefab operatorModel
-    - // @input Asset.ObjectPrefab cArmModel
+    - '// @input Asset.ObjectPrefab cArmModel {"hint":"Moving C-arm arc (carm_arc.glb)"}'
+    - '// @input Asset.ObjectPrefab cArmCollarModel {"hint":"Static C-arm collar (carm_collar.glb)"}'
+    - // @input Asset.ObjectPrefab ceilingMonitorsModel
+    - // @input Asset.ObjectPrefab ecgModel
+    - // @input Asset.ObjectPrefab ivModel
+    - // @input Asset.ObjectPrefab cartModel
+    - '// @input bool labShellOnDevice {"hint":"Also draw the virtual lab room on Spectacles (default: Lens Studio only; on glasses the real lab is the room)"}'
     - // @input bool debugColliders

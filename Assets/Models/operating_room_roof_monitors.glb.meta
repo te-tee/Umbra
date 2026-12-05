@@ -1,0 +1,1090 @@
+- !<AssetImportMetadata/c220a3ad-d9a0-4f95-a0dd-5a1f9dc6797c>
+  ImportedAssetIds:
+    .hidden/color-1.005: !<reference> a4fb8459-ee4a-4d32-97bf-1b8b3cb1dc75
+    01aa0b8f04684769: !<reference> 4c79c533-95ae-4692-8797-fae92b37c29e
+    02b36494efb1ae39: !<reference> aee4e0f6-0215-41f3-ae17-4c8fc6b81898
+    0c2419370d24e1c4: !<reference> b73d7819-e243-412f-82c2-2b9fc012292a
+    16b71ba1597e70f3: !<reference> 9ddc6be9-f070-443e-9a6d-bed501e6075c
+    18489d91a64f7bbb: !<reference> 007ed6af-94dd-4995-8e27-14f106ae9957
+    1919f7c46cfd2b5c: !<reference> a593298a-69b1-4d8d-a63a-436589e584e1
+    198d217f619349e7: !<reference> 2b97dd13-d88e-4ade-83c6-b244ee416545
+    1ae6943818ed62ff: !<reference> 24b75cc9-e745-4e1f-a140-f07ed83ba70b
+    1c000e2f752c5a2d: !<reference> 695799bb-3eda-4c85-8b89-35f2d3e7bcbf
+    26ba073d67b9d0dd: !<reference> f94d742d-9837-430c-abea-4b4d900fe96e
+    2cbc1db73011a581: !<reference> 0b2baae9-0d7e-4acf-bd66-89eb51caf62e
+    2fc5c0f1b22037fb: !<reference> 02932eac-7c1b-405b-99bf-8228e40964f9
+    39237b235840a809: !<reference> bd1e1d75-d7ac-49bc-bc26-0aacc5351854
+    407686fdec37d7ac: !<reference> d13e6522-7053-42a2-98a2-738dfb272a71
+    4c384278c080dc9c: !<reference> 1947599f-5076-476d-8ffd-ab0d3174525a
+    5604ec33178f25d0: !<reference> 026bc791-a20c-42f0-b42e-686ca6337e46
+    5afbf300eeb5b202: !<reference> df0873bf-3cb2-4541-9e90-585778235954
+    5eb9a1193fb8d3b8: !<reference> efc575a0-1865-4df1-a317-b502e81bc380
+    745e486d115ee773: !<reference> 4c3141bf-c55f-4420-956d-acc8ced01d85
+    7bdc022b3e970dc7: !<reference> 3c1beb4b-7899-439f-8305-0ee5782bf4f6
+    83e329717faaa655: !<reference> b7f9cedd-8158-4112-ba8b-65615b055384
+    889b12316a2b9476: !<reference> fdc15e6a-f024-4dd2-9720-00c3dc312deb
+    88ab437fd121cc69: !<reference> e8fbc318-06a2-48ea-9d0d-42bde7acc819
+    8d18a1a3be67f1e2: !<reference> 3abe4ad7-3ae7-49c1-8441-8f34f6e0e064
+    8dd58dfe7bf03de4: !<reference> 6b82ba33-1263-48f7-9a8f-6a32a9c789f4
+    99f6470b46b441fd: !<reference> 0a47f65c-10dd-40a6-982d-75f7390d0182
+    Materials/color-1.005: !<reference> 5279690d-317a-48d2-90d4-c8f7e45bb20e
+    Materials/color-1.005|color-1.005|GraphPassInfo: !<reference> 94223490-453d-40d6-9c6c-46e9c3738e09
+    Materials/color-10: !<reference> d3f8f9da-9a00-418a-94c7-a199d8e71b8f
+    Materials/color-10|color-10|GraphPassInfo: !<reference> 1dc74a35-9eed-4d25-a8cd-3ef2e9fde300
+    Materials/color-2.003: !<reference> b3882d6e-58ac-41c4-ba39-d842a4dbb030
+    Materials/color-2.003|color-2.003|GraphPassInfo: !<reference> 2c42a8f8-c986-495a-b836-34459265b52c
+    Materials/color-3.001: !<reference> e77f192f-536d-4ab6-8fc5-25c566e3e2e6
+    Materials/color-3.001|color-3.001|GraphPassInfo: !<reference> 30f15d9b-cc3a-4d31-a16a-839cf99839d6
+    Materials/color-4.001: !<reference> b493916d-8dde-4679-a179-a8e1522d881f
+    Materials/color-4.001|color-4.001|GraphPassInfo: !<reference> 95460852-6712-4a23-a247-ad2dd2f98b41
+    Materials/color-5: !<reference> 17b5739c-7cdd-44aa-8c62-960ee63544b3
+    Materials/color-5|color-5|GraphPassInfo: !<reference> 6b5bae52-3160-430b-9419-f2de37107572
+    Materials/color-6: !<reference> 1e2bb8ea-6560-4a2e-961e-aef84aa404d4
+    Materials/color-6|color-6|GraphPassInfo: !<reference> 026ccc67-3f19-4677-bb2a-c7fbc2c49752
+    Materials/color-7: !<reference> 499b8fb7-6c7e-4330-9318-ac951a29b3b6
+    Materials/color-7|color-7|GraphPassInfo: !<reference> 3e7d782c-9491-49ba-80aa-4165e5c99f3f
+    Materials/color-8: !<reference> fff12da4-abc9-49a5-8e78-b6ecddd165b7
+    Materials/color-8|color-8|GraphPassInfo: !<reference> e6a4236a-a56f-4c46-8d85-1235c3d7302e
+    Materials/color-9: !<reference> 079a8a14-edf3-4ff1-8231-7b8e12f55968
+    Materials/color-9|color-9|GraphPassInfo: !<reference> 98d68cad-3801-4e98-906a-0edcf6069215
+    Materials/color.005: !<reference> 7e008c7e-92df-4733-bf9e-503aafdcb36e
+    Materials/color.005|color.005|GraphPassInfo: !<reference> 4fb626c8-4876-4f97-9a29-55d22cf72c4a
+    Meshes/Roof left monitor-1_color-4.001_0: !<reference> 4268192f-1846-48e6-8fdb-394276031140
+    Meshes/Roof left monitor-1_color-5_0: !<reference> a01eb1bf-5dd7-42bb-84e4-d134be64fe11
+    Meshes/Roof left monitor-1_color-6_0: !<reference> a9d57cd9-7a60-45c5-9f8b-8105da8c4d69
+    Meshes/Roof left monitor-2_color-4.001_0: !<reference> 05b60f58-9dc2-43fd-929d-3f6990e94c83
+    Meshes/Roof left monitor-2_color-5_0: !<reference> b564801f-b38b-477a-8a33-4893b6f42f46
+    Meshes/Roof left monitor-2_color-6_0: !<reference> 0464f1c2-f416-43cc-8a8b-f75b1ad90b48
+    Meshes/Roof monitor 2ft arm-1_color-2.003_0: !<reference> f05d79a3-9e14-4216-a9a4-004b2ea41aa0
+    Meshes/Roof monitor 2ft arm-2_color-2.003_0: !<reference> b3be980d-1638-4d4b-86a3-9d21d139845a
+    Meshes/Roof monitor 3ft arm-1_color-1.005_0: !<reference> b8ad15c2-8db5-481d-8a39-73dc28cd95c4
+    Meshes/Roof monitor 4ft arm-1_color-7_0: !<reference> a7c0613b-24a9-4657-a2ec-4847e27654e1
+    Meshes/Roof monitor monitor holder-1_color-3.001_0: !<reference> 2f85a1c2-a21b-450b-bd91-250479edff32
+    Meshes/Roof monitor monitor holder-2_color-3.001_0: !<reference> 3ea29b87-41ae-4865-8f9e-60fe7ab24fd8
+    Meshes/Roof monitor part-1_color.005_0: !<reference> fde9010d-9ae0-420b-974d-8a661e3080b5
+    Meshes/Roof right monitor-1_color-10_0: !<reference> 2cf41906-03cb-42d5-8b58-10f352bab0dc
+    Meshes/Roof right monitor-1_color-8_0: !<reference> 45ebe655-91c7-4cba-b307-f28957a6983c
+    Meshes/Roof right monitor-1_color-9_0: !<reference> 87a76d98-4617-4e64-b0e6-ea9bd7ea3c65
+    Meshes/Roof right monitor-2_color-10_0: !<reference> fd486a05-4347-43be-a112-7d2436debeb2
+    Meshes/Roof right monitor-2_color-8_0: !<reference> 002a1421-9f8b-46a1-b03d-e2f0aee1229f
+    Meshes/Roof right monitor-2_color-9_0: !<reference> 50cf0543-8dd3-4398-a0d4-74d4d3e55bb2
+    Scene: !<reference> 7ac51279-83a6-4544-804d-baefdea15cfc
+    a111ecba92c5a031: !<reference> 2c0de520-1fc0-4fa1-b462-596c2e8bfc21
+    a219da8ff6cff975: !<reference> 4f2827c9-cfab-483d-935b-daee65ad8445
+    a4f18771637eea3d: !<reference> 032e9fa8-412f-474b-929e-5cb2688b41d9
+    ab50e364344c7107: !<reference> 5abb6eb1-17c6-4d66-a24d-62c627cfbbd4
+    abc8921e7717d6a9: !<reference> 9418b128-bdf3-428a-b4ad-faa5b575371a
+    adb3b5266fde5a9b: !<reference> 7ecc5626-c25c-4912-9213-550d68c3dfc1
+    b064801dc7d60ae5: !<reference> f5cdd52a-ddda-4895-aeb0-292fb42a87fa
+    b0978cbc6b724215: !<reference> a02c69d5-ce73-4da9-98f5-4e3c80d4198d
+    bcebc57c85ddfc1a: !<reference> c2b8ceb2-84d6-44c7-891d-9e042de58773
+    bd497392741f87fd: !<reference> 14c4ba8d-6864-4ee8-90ad-009a18e47d64
+    c16cae45cf63d0e4: !<reference> d1ff0676-6d9b-4d25-af5e-c8187f8638aa
+    c55011e8e8eaa372: !<reference> abe54b61-8879-47a0-9a34-dc64da7b9760
+    c61181f16d29b385: !<reference> fec8d490-1b1b-4955-87e1-c87f4c143f30
+    c93263e153fa4835: !<reference> 06991e56-fe2d-4e37-841d-39f9979d012a
+    d125835e343e6153: !<reference> 1d65a68f-4e4e-40bc-a94f-5d3c60e591c5
+    d1bd72bd9d759a9a: !<reference> 96757ef7-a4d5-4451-bfc6-14827746ccd8
+    d3bc7873966d56a3: !<reference> 0626660b-e43c-4a42-aaba-6fd69410e83c
+    d5badfa8c61a1d1c: !<reference> 7c391e04-25f7-41ef-a884-72fdd0da5958
+    d6c8dd302411fa8a: !<reference> df13bd44-e4a7-43c0-a5ca-0758e069cd54
+    dd75985ad30ce595: !<reference> 64997909-57d9-4aa1-a13e-bdaef687c812
+    e3c18086fabc5c36: !<reference> 54401e20-3ebf-4c4a-9e61-9ae962a27e36
+    e4b85cff46261a0a: !<reference> 39929cce-35fd-4a11-a4d1-b2ca3d6bd56d
+    ea0e865c6d6f8732: !<reference> c66198df-b57a-432d-bd6b-2b51d1e78858
+    ea16eb96e5d83a84: !<reference> 04899df3-054e-433e-8f92-bf553e0b26bb
+    eacf60c859f67aaa: !<reference> 9748ea24-8f7d-43ee-aeaf-f28e0ce1843e
+    eb1973a7e45b639c: !<reference> d02dfc56-e340-4007-80df-f19be6b2bdcc
+    ee006a40019948a3: !<reference> e333fc01-d0e8-46df-8a16-54d260f5ccab
+    ef8481f636403779: !<reference> 99d99f95-c465-4d55-86ae-3a828c01f3de
+    fe053c38b86af7d0: !<reference> dd42927f-bef6-4e22-8ccf-49a9a51898f6
+    ff89eb6c5243813c: !<reference> c8ce49db-9f5a-40d9-b1ee-837d9e60fd4b
+  ImporterName: GltfImporter
+  PrimaryAsset: !<reference> 7ac51279-83a6-4544-804d-baefdea15cfc
+  PackageType: LegacyPackage
+  LegacyPackagePolicy: CanBeUnpackedTransparent
+  ExtraData:
+    {}
+  AssetDataMap:
+    Scene: !<own> 3cf67207-415b-4305-bc35-5ff24c94e84c
+  DependentFiles:
+    []
+  ImporterSettings: !<GltfImporterSettings>
+    UseLegacyImporter: false
+    WithMaterials: true
+    NamingConvention: ByCategorySanitizeV2
+    PersistentIdGenerationAlgorithm: DescriptorBasedV2
+    AnimationCurveOptimization: true
+    CustomAnimationSamplingRate: 30.000000
+    ImportVertexColor: true
+    ImportTangents: true
+    ImportMorphTargetAnimation: true
+    ConvertMetersToCentimeters: true
+    RegenerateTangents: false
+    OptimizeMesh: true
+  CompressionSettings: !<ComplexCompressionSettings>
+    Presets:
+      None Compression: !<FileCompressionSettings>
+        {}
+    ExtensionMappings:
+      mesh: None Compression
+    Overrides:
+      {}
+- !<SceneObject/007ed6af-94dd-4995-71d8-eb0ef95166a8>
+  PrefabRemaps:
+    []
+  Name: Roof monitor 4ft arm-1_color-7_0
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    []
+  Components:
+    - !<own> 7c391e04-25f7-41ef-577b-8d022f25a6a7
+- !<SceneObject/026bc791-a20c-42f0-4bd1-979359cc81b9>
+  PrefabRemaps:
+    []
+  Name: Roof monitor 2ft arm-2
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 1.633170, y: -0.357453, z: -0.493716}
+    Rotation: {x: -0.000000, y: 0.000000, z: -14.500004}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    - !<own> f5cdd52a-ddda-4895-514f-d6d04bd57805
+  Components:
+    []
+- !<RenderMeshVisual/02932eac-7c1b-405b-6640-7dd71bf69b06>
+  PrefabRemaps:
+    []
+  Name: Roof monitor 2ft arm-1_color-2.003_0
+  Enabled: true
+  RenderOrder: 0
+  StretchMode: Stretch
+  VerticalAlignment: Center
+  HorizontalAlignment: Center
+  MeshShadowMode: None
+  ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+  ShadowDensity: 1.000000
+  Materials:
+    - !<reference> b3882d6e-58ac-41c4-ba39-d842a4dbb030
+  Mesh: !<reference> f05d79a3-9e14-4216-a9a4-004b2ea41aa0
+  Skin: !<reference> 00000000-0000-0000-0000-000000000000
+  BlendShapesEnabled: true
+  BlendNormals: false
+  BlendShapes:
+    {}
+- !<RenderMeshVisual/032e9fa8-412f-474b-6d61-a34d9774be26>
+  PrefabRemaps:
+    []
+  Name: Roof right monitor-1_color-10_0
+  Enabled: true
+  RenderOrder: 0
+  StretchMode: Stretch
+  VerticalAlignment: Center
+  HorizontalAlignment: Center
+  MeshShadowMode: None
+  ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+  ShadowDensity: 1.000000
+  Materials:
+    - !<reference> d3f8f9da-9a00-418a-94c7-a199d8e71b8f
+  Mesh: !<reference> 2cf41906-03cb-42d5-8b58-10f352bab0dc
+  Skin: !<reference> 00000000-0000-0000-0000-000000000000
+  BlendShapesEnabled: true
+  BlendNormals: false
+  BlendShapes:
+    {}
+- !<RenderMeshVisual/04899df3-054e-433e-706d-40aac1f4d944>
+  PrefabRemaps:
+    []
+  Name: Roof left monitor-2_color-5_0
+  Enabled: true
+  RenderOrder: 0
+  StretchMode: Stretch
+  VerticalAlignment: Center
+  HorizontalAlignment: Center
+  MeshShadowMode: None
+  ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+  ShadowDensity: 1.000000
+  Materials:
+    - !<reference> 17b5739c-7cdd-44aa-8c62-960ee63544b3
+  Mesh: !<reference> b564801f-b38b-477a-8a33-4893b6f42f46
+  Skin: !<reference> 00000000-0000-0000-0000-000000000000
+  BlendShapesEnabled: true
+  BlendNormals: false
+  BlendShapes:
+    {}
+- !<SceneObject/0626660b-e43c-4a42-5545-90296bef17c3>
+  PrefabRemaps:
+    []
+  Name: Roof monitor monitor holder-2_color-3.001_0
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    []
+  Components:
+    - !<own> 0a47f65c-10dd-40a6-67d2-8a08c6f2fe7d
+- !<RenderMeshVisual/06991e56-fe2d-4e37-7be2-c6066862fed5>
+  PrefabRemaps:
+    []
+  Name: Roof left monitor-2_color-4.001_0
+  Enabled: true
+  RenderOrder: 0
+  StretchMode: Stretch
+  VerticalAlignment: Center
+  HorizontalAlignment: Center
+  MeshShadowMode: None
+  ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+  ShadowDensity: 1.000000
+  Materials:
+    - !<reference> b493916d-8dde-4679-a179-a8e1522d881f
+  Mesh: !<reference> 05b60f58-9dc2-43fd-929d-3f6990e94c83
+  Skin: !<reference> 00000000-0000-0000-0000-000000000000
+  BlendShapesEnabled: true
+  BlendNormals: false
+  BlendShapes:
+    {}
+- !<RenderMeshVisual/0a47f65c-10dd-40a6-67d2-8a08c6f2fe7d>
+  PrefabRemaps:
+    []
+  Name: Roof monitor monitor holder-2_color-3.001_0
+  Enabled: true
+  RenderOrder: 0
+  StretchMode: Stretch
+  VerticalAlignment: Center
+  HorizontalAlignment: Center
+  MeshShadowMode: None
+  ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+  ShadowDensity: 1.000000
+  Materials:
+    - !<reference> e77f192f-536d-4ab6-8fc5-25c566e3e2e6
+  Mesh: !<reference> 3ea29b87-41ae-4865-8f9e-60fe7ab24fd8
+  Skin: !<reference> 00000000-0000-0000-0000-000000000000
+  BlendShapesEnabled: true
+  BlendNormals: false
+  BlendShapes:
+    {}
+- !<SceneObject/0b2baae9-0d7e-4acf-4299-7614ae3509d1>
+  PrefabRemaps:
+    []
+  Name: Roof right monitor-2_color-8_0
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    []
+  Components:
+    - !<own> abe54b61-8879-47a0-65cb-239b2584689f
+- !<SceneObject/14c4ba8d-6864-4ee8-6f52-ff65e71b829b>
+  PrefabRemaps:
+    []
+  Name: Sketchfab_Scene
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    - !<own> b73d7819-e243-412f-7d3d-d4603fedd6d5
+  Components:
+    []
+- !<SceneObject/1947599f-5076-476d-7002-54f2ce8bada5>
+  PrefabRemaps:
+    []
+  Name: Roof monitor assembly
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: -90.000000, y: -0.000000, z: 0.000000}
+    Scale: {x: 100.000000, y: 100.000000, z: 100.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    - !<own> fdc15e6a-f024-4dd2-68df-ff3c23ced214
+    - !<own> 9ddc6be9-f070-443e-6592-412afe19f8a3
+    - !<own> 39929cce-35fd-4a11-5b2e-4d35c2942a92
+    - !<own> 026bc791-a20c-42f0-4bd1-979359cc81b9
+    - !<own> 4c3141bf-c55f-4420-6a92-5337312fe27a
+    - !<own> 2b97dd13-d88e-4ade-7c39-4dbb11be9aba
+    - !<own> e333fc01-d0e8-46df-75e9-ab2d9f0a3354
+    - !<own> d13e6522-7053-42a2-675d-8c7204d8d58e
+    - !<own> efc575a0-1865-4df1-5ce8-4afd17e43c7f
+    - !<own> 3abe4ad7-3ae7-49c1-7bbe-70cb091f1f9b
+    - !<own> df13bd44-e4a7-43c0-5a35-f8a71f9632ab
+  Components:
+    []
+- !<RenderMeshVisual/1d65a68f-4e4e-40bc-56b0-a2c39f1a6e3a>
+  PrefabRemaps:
+    []
+  Name: Roof monitor part-1_color.005_0
+  Enabled: true
+  RenderOrder: 0
+  StretchMode: Stretch
+  VerticalAlignment: Center
+  HorizontalAlignment: Center
+  MeshShadowMode: None
+  ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+  ShadowDensity: 1.000000
+  Materials:
+    - !<reference> 7e008c7e-92df-4733-bf9e-503aafdcb36e
+  Mesh: !<reference> fde9010d-9ae0-420b-974d-8a661e3080b5
+  Skin: !<reference> 00000000-0000-0000-0000-000000000000
+  BlendShapesEnabled: true
+  BlendNormals: false
+  BlendShapes:
+    {}
+- !<SceneObject/24b75cc9-e745-4e1f-5ebf-0f8127c458f4>
+  PrefabRemaps:
+    []
+  Name: Roof monitor 2ft arm-1_color-2.003_0
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    []
+  Components:
+    - !<own> 02932eac-7c1b-405b-6640-7dd71bf69b06
+- !<SceneObject/2b97dd13-d88e-4ade-7c39-4dbb11be9aba>
+  PrefabRemaps:
+    []
+  Name: Roof monitor 4ft arm-1
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.120549, y: -0.344945, z: -0.366716}
+    Rotation: {x: -0.000000, y: 0.000000, z: 93.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    - !<own> 007ed6af-94dd-4995-71d8-eb0ef95166a8
+  Components:
+    []
+- !<RenderMeshVisual/2c0de520-1fc0-4fa1-4b9d-a693d17403de>
+  PrefabRemaps:
+    []
+  Name: Roof right monitor-1_color-8_0
+  Enabled: true
+  RenderOrder: 0
+  StretchMode: Stretch
+  VerticalAlignment: Center
+  HorizontalAlignment: Center
+  MeshShadowMode: None
+  ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+  ShadowDensity: 1.000000
+  Materials:
+    - !<reference> fff12da4-abc9-49a5-8e78-b6ecddd165b7
+  Mesh: !<reference> 45ebe655-91c7-4cba-b307-f28957a6983c
+  Skin: !<reference> 00000000-0000-0000-0000-000000000000
+  BlendShapesEnabled: true
+  BlendNormals: false
+  BlendShapes:
+    {}
+- !<SceneObject/39929cce-35fd-4a11-5b2e-4d35c2942a92>
+  PrefabRemaps:
+    []
+  Name: Roof monitor 2ft arm-1
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.828147, y: -0.460755, z: -0.493716}
+    Rotation: {x: 0.000000, y: 0.000000, z: 121.000015}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    - !<own> 24b75cc9-e745-4e1f-5ebf-0f8127c458f4
+  Components:
+    []
+- !<SceneObject/3abe4ad7-3ae7-49c1-7bbe-70cb091f1f9b>
+  PrefabRemaps:
+    []
+  Name: Roof right monitor-1
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 2.124490, y: -0.624856, z: -0.912816}
+    Rotation: {x: 0.000000, y: -0.000000, z: -18.999985}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    - !<own> 96757ef7-a4d5-4451-4039-eb7d88b93327
+    - !<own> 695799bb-3eda-4c85-7476-ca0d2c184340
+    - !<own> aee4e0f6-0215-41f3-51e8-b3703947e767
+  Components:
+    []
+- !<SceneObject/3c1beb4b-7899-439f-7cfa-f11a87d40b09>
+  PrefabRemaps:
+    []
+  Name: a4551734d9614503871d56b5eaa2d9db.fbx
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 90.000000, y: -0.000000, z: 0.000000}
+    Scale: {x: 0.010000, y: 0.010000, z: 0.010000}
+    HasSegmentScaleCompensation: false
+  Children:
+    - !<own> 9418b128-bdf3-428a-4b52-055a4a8ac8e5
+  Components:
+    []
+- !<ObjectPrefabAssetData/3cf67207-415b-4305-bc35-5ff24c94e84c>
+  Prototype: !<ObjectOwner/06721c58-6aa1-4f75-9ff4-2a7c09e25230>
+    PackagePath: ""
+    objects:
+      - !<own> f94d742d-9837-430c-5415-b4b26ff01691
+- !<SceneObject/4c3141bf-c55f-4420-6a92-5337312fe27a>
+  PrefabRemaps:
+    []
+  Name: Roof monitor 3ft arm-1
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.120549, y: -0.424320, z: -0.366716}
+    Rotation: {x: -0.000000, y: -0.000000, z: 71.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    - !<own> 6b82ba33-1263-48f7-6570-95cd5638760b
+  Components:
+    []
+- !<SceneObject/4c79c533-95ae-4692-7868-0516d4c83d61>
+  PrefabRemaps:
+    []
+  Name: Roof left monitor-2_color-4.001_0
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    []
+  Components:
+    - !<own> 06991e56-fe2d-4e37-7be2-c6066862fed5
+- !<RenderMeshVisual/4f2827c9-cfab-483d-6ca4-25119a527bba>
+  PrefabRemaps:
+    []
+  Name: Roof monitor 3ft arm-1_color-1.005_0
+  Enabled: true
+  RenderOrder: 0
+  StretchMode: Stretch
+  VerticalAlignment: Center
+  HorizontalAlignment: Center
+  MeshShadowMode: None
+  ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+  ShadowDensity: 1.000000
+  Materials:
+    - !<reference> 5279690d-317a-48d2-90d4-c8f7e45bb20e
+  Mesh: !<reference> b8ad15c2-8db5-481d-8a39-73dc28cd95c4
+  Skin: !<reference> 00000000-0000-0000-0000-000000000000
+  BlendShapesEnabled: true
+  BlendNormals: false
+  BlendShapes:
+    {}
+- !<RenderMeshVisual/54401e20-3ebf-4c4a-619e-65169d5d81c9>
+  PrefabRemaps:
+    []
+  Name: Roof right monitor-1_color-9_0
+  Enabled: true
+  RenderOrder: 0
+  StretchMode: Stretch
+  VerticalAlignment: Center
+  HorizontalAlignment: Center
+  MeshShadowMode: None
+  ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+  ShadowDensity: 1.000000
+  Materials:
+    - !<reference> 079a8a14-edf3-4ff1-8231-7b8e12f55968
+  Mesh: !<reference> 87a76d98-4617-4e64-b0e6-ea9bd7ea3c65
+  Skin: !<reference> 00000000-0000-0000-0000-000000000000
+  BlendShapesEnabled: true
+  BlendNormals: false
+  BlendShapes:
+    {}
+- !<RenderMeshVisual/5abb6eb1-17c6-4d66-5db2-9d39d830442b>
+  PrefabRemaps:
+    []
+  Name: Roof monitor monitor holder-1_color-3.001_0
+  Enabled: true
+  RenderOrder: 0
+  StretchMode: Stretch
+  VerticalAlignment: Center
+  HorizontalAlignment: Center
+  MeshShadowMode: None
+  ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+  ShadowDensity: 1.000000
+  Materials:
+    - !<reference> e77f192f-536d-4ab6-8fc5-25c566e3e2e6
+  Mesh: !<reference> 2f85a1c2-a21b-450b-bd91-250479edff32
+  Skin: !<reference> 00000000-0000-0000-0000-000000000000
+  BlendShapesEnabled: true
+  BlendNormals: false
+  BlendShapes:
+    {}
+- !<SceneObject/64997909-57d9-4aa1-5ec1-4251097837ed>
+  PrefabRemaps:
+    []
+  Name: Roof right monitor-2_color-10_0
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    []
+  Components:
+    - !<own> df0873bf-3cb2-4541-616f-a7a887dca6ab
+- !<SceneObject/695799bb-3eda-4c85-7476-ca0d2c184340>
+  PrefabRemaps:
+    []
+  Name: Roof right monitor-1_color-8_0
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    []
+  Components:
+    - !<own> 2c0de520-1fc0-4fa1-4b9d-a693d17403de
+- !<SceneObject/6b82ba33-1263-48f7-6570-95cd5638760b>
+  PrefabRemaps:
+    []
+  Name: Roof monitor 3ft arm-1_color-1.005_0
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    []
+  Components:
+    - !<own> 4f2827c9-cfab-483d-6ca4-25119a527bba
+- !<RenderMeshVisual/7c391e04-25f7-41ef-577b-8d022f25a6a7>
+  PrefabRemaps:
+    []
+  Name: Roof monitor 4ft arm-1_color-7_0
+  Enabled: true
+  RenderOrder: 0
+  StretchMode: Stretch
+  VerticalAlignment: Center
+  HorizontalAlignment: Center
+  MeshShadowMode: None
+  ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+  ShadowDensity: 1.000000
+  Materials:
+    - !<reference> 499b8fb7-6c7e-4330-9318-ac951a29b3b6
+  Mesh: !<reference> a7c0613b-24a9-4657-a2ec-4847e27654e1
+  Skin: !<reference> 00000000-0000-0000-0000-000000000000
+  BlendShapesEnabled: true
+  BlendNormals: false
+  BlendShapes:
+    {}
+- !<RenderMeshVisual/7ecc5626-c25c-4912-6dec-aaf2973c203e>
+  PrefabRemaps:
+    []
+  Name: Roof monitor 2ft arm-2_color-2.003_0
+  Enabled: true
+  RenderOrder: 0
+  StretchMode: Stretch
+  VerticalAlignment: Center
+  HorizontalAlignment: Center
+  MeshShadowMode: None
+  ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+  ShadowDensity: 1.000000
+  Materials:
+    - !<reference> b3882d6e-58ac-41c4-ba39-d842a4dbb030
+  Mesh: !<reference> b3be980d-1638-4d4b-86a3-9d21d139845a
+  Skin: !<reference> 00000000-0000-0000-0000-000000000000
+  BlendShapesEnabled: true
+  BlendNormals: false
+  BlendShapes:
+    {}
+- !<SceneObject/9418b128-bdf3-428a-4b52-055a4a8ac8e5>
+  PrefabRemaps:
+    []
+  Name: RootNode
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    - !<own> 1947599f-5076-476d-7002-54f2ce8bada5
+  Components:
+    []
+- !<SceneObject/96757ef7-a4d5-4451-4039-eb7d88b93327>
+  PrefabRemaps:
+    []
+  Name: Roof right monitor-1_color-10_0
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    []
+  Components:
+    - !<own> 032e9fa8-412f-474b-6d61-a34d9774be26
+- !<SceneObject/9748ea24-8f7d-43ee-5150-0d71f31e7bc1>
+  PrefabRemaps:
+    []
+  Name: Roof left monitor-1_color-4.001_0
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    []
+  Components:
+    - !<own> fec8d490-1b1b-4955-781e-3780b3ebc0cf
+- !<SceneObject/99d99f95-c465-4d55-7951-c57d73fe0c21>
+  PrefabRemaps:
+    []
+  Name: Roof monitor part-1_color.005_0
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    []
+  Components:
+    - !<own> 1d65a68f-4e4e-40bc-56b0-a2c39f1a6e3a
+- !<SceneObject/9ddc6be9-f070-443e-6592-412afe19f8a3>
+  PrefabRemaps:
+    []
+  Name: Roof left monitor-2
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 1.596130, y: -0.442928, z: -0.912816}
+    Rotation: {x: 0.000000, y: -0.000000, z: -18.999985}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    - !<own> dd42927f-bef6-4e22-7330-b6565ae76709
+    - !<own> 4c79c533-95ae-4692-7868-0516d4c83d61
+    - !<own> b7f9cedd-8158-4112-4574-9a9ea4faac7b
+  Components:
+    []
+- !<RenderMeshVisual/a02c69d5-ce73-4da9-670a-b1c37f2be672>
+  PrefabRemaps:
+    []
+  Name: Roof left monitor-1_color-6_0
+  Enabled: true
+  RenderOrder: 0
+  StretchMode: Stretch
+  VerticalAlignment: Center
+  HorizontalAlignment: Center
+  MeshShadowMode: None
+  ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+  ShadowDensity: 1.000000
+  Materials:
+    - !<reference> 1e2bb8ea-6560-4a2e-961e-aef84aa404d4
+  Mesh: !<reference> a9d57cd9-7a60-45c5-9f8b-8105da8c4d69
+  Skin: !<reference> 00000000-0000-0000-0000-000000000000
+  BlendShapesEnabled: true
+  BlendNormals: false
+  BlendShapes:
+    {}
+- !<RenderMeshVisual/a593298a-69b1-4d8d-59c5-bc9a761a7b1e>
+  PrefabRemaps:
+    []
+  Name: Roof left monitor-2_color-6_0
+  Enabled: true
+  RenderOrder: 0
+  StretchMode: Stretch
+  VerticalAlignment: Center
+  HorizontalAlignment: Center
+  MeshShadowMode: None
+  ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+  ShadowDensity: 1.000000
+  Materials:
+    - !<reference> 1e2bb8ea-6560-4a2e-961e-aef84aa404d4
+  Mesh: !<reference> 0464f1c2-f416-43cc-8a8b-f75b1ad90b48
+  Skin: !<reference> 00000000-0000-0000-0000-000000000000
+  BlendShapesEnabled: true
+  BlendNormals: false
+  BlendShapes:
+    {}
+- !<RenderMeshVisual/abe54b61-8879-47a0-65cb-239b2584689f>
+  PrefabRemaps:
+    []
+  Name: Roof right monitor-2_color-8_0
+  Enabled: true
+  RenderOrder: 0
+  StretchMode: Stretch
+  VerticalAlignment: Center
+  HorizontalAlignment: Center
+  MeshShadowMode: None
+  ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+  ShadowDensity: 1.000000
+  Materials:
+    - !<reference> fff12da4-abc9-49a5-8e78-b6ecddd165b7
+  Mesh: !<reference> 002a1421-9f8b-46a1-b03d-e2f0aee1229f
+  Skin: !<reference> 00000000-0000-0000-0000-000000000000
+  BlendShapesEnabled: true
+  BlendNormals: false
+  BlendShapes:
+    {}
+- !<SceneObject/aee4e0f6-0215-41f3-51e8-b3703947e767>
+  PrefabRemaps:
+    []
+  Name: Roof right monitor-1_color-9_0
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    []
+  Components:
+    - !<own> 54401e20-3ebf-4c4a-619e-65169d5d81c9
+- !<SceneObject/b73d7819-e243-412f-7d3d-d4603fedd6d5>
+  PrefabRemaps:
+    []
+  Name: Sketchfab_model
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: -90.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    - !<own> 3c1beb4b-7899-439f-7cfa-f11a87d40b09
+  Components:
+    []
+- !<SceneObject/b7f9cedd-8158-4112-4574-9a9ea4faac7b>
+  PrefabRemaps:
+    []
+  Name: Roof left monitor-2_color-5_0
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    []
+  Components:
+    - !<own> 04899df3-054e-433e-706d-40aac1f4d944
+- !<SceneObject/bd1e1d75-d7ac-49bc-43d9-f5533acae7ab>
+  PrefabRemaps:
+    []
+  Name: Roof left monitor-1_color-6_0
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    []
+  Components:
+    - !<own> a02c69d5-ce73-4da9-670a-b1c37f2be672
+- !<RenderMeshVisual/c2b8ceb2-84d6-44c7-76e2-61fbd21a788c>
+  PrefabRemaps:
+    []
+  Name: Roof right monitor-2_color-9_0
+  Enabled: true
+  RenderOrder: 0
+  StretchMode: Stretch
+  VerticalAlignment: Center
+  HorizontalAlignment: Center
+  MeshShadowMode: None
+  ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+  ShadowDensity: 1.000000
+  Materials:
+    - !<reference> 079a8a14-edf3-4ff1-8231-7b8e12f55968
+  Mesh: !<reference> 50cf0543-8dd3-4398-a0d4-74d4d3e55bb2
+  Skin: !<reference> 00000000-0000-0000-0000-000000000000
+  BlendShapesEnabled: true
+  BlendNormals: false
+  BlendShapes:
+    {}
+- !<SceneObject/c66198df-b57a-432d-4294-d4ae2e1877a7>
+  PrefabRemaps:
+    []
+  Name: Roof monitor monitor holder-1_color-3.001_0
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    []
+  Components:
+    - !<own> 5abb6eb1-17c6-4d66-5db2-9d39d830442b
+- !<SceneObject/c8ce49db-9f5a-40d9-4e11-7c82619f02b4>
+  PrefabRemaps:
+    []
+  Name: Roof right monitor-2_color-9_0
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    []
+  Components:
+    - !<own> c2b8ceb2-84d6-44c7-76e2-61fbd21a788c
+- !<RenderMeshVisual/d02dfc56-e340-4007-7f20-0e64194d4233>
+  PrefabRemaps:
+    []
+  Name: Roof left monitor-1_color-5_0
+  Enabled: true
+  RenderOrder: 0
+  StretchMode: Stretch
+  VerticalAlignment: Center
+  HorizontalAlignment: Center
+  MeshShadowMode: None
+  ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+  ShadowDensity: 1.000000
+  Materials:
+    - !<reference> 17b5739c-7cdd-44aa-8c62-960ee63544b3
+  Mesh: !<reference> a01eb1bf-5dd7-42bb-84e4-d134be64fe11
+  Skin: !<reference> 00000000-0000-0000-0000-000000000000
+  BlendShapesEnabled: true
+  BlendNormals: false
+  BlendShapes:
+    {}
+- !<SceneObject/d13e6522-7053-42a2-675d-8c7204d8d58e>
+  PrefabRemaps:
+    []
+  Name: Roof monitor monitor holder-2
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.687516, y: -0.226705, z: -0.696916}
+    Rotation: {x: 0.000000, y: -0.000000, z: -89.000015}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    - !<own> 0626660b-e43c-4a42-5545-90296bef17c3
+  Components:
+    []
+- !<SceneObject/d1ff0676-6d9b-4d25-50a1-37e78079c755>
+  PrefabRemaps:
+    []
+  Name: Roof left monitor-1_color-5_0
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    []
+  Components:
+    - !<own> d02dfc56-e340-4007-7f20-0e64194d4233
+- !<SceneObject/dd42927f-bef6-4e22-7330-b6565ae76709>
+  PrefabRemaps:
+    []
+  Name: Roof left monitor-2_color-6_0
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    []
+  Components:
+    - !<own> a593298a-69b1-4d8d-59c5-bc9a761a7b1e
+- !<RenderMeshVisual/df0873bf-3cb2-4541-616f-a7a887dca6ab>
+  PrefabRemaps:
+    []
+  Name: Roof right monitor-2_color-10_0
+  Enabled: true
+  RenderOrder: 0
+  StretchMode: Stretch
+  VerticalAlignment: Center
+  HorizontalAlignment: Center
+  MeshShadowMode: None
+  ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+  ShadowDensity: 1.000000
+  Materials:
+    - !<reference> d3f8f9da-9a00-418a-94c7-a199d8e71b8f
+  Mesh: !<reference> fd486a05-4347-43be-a112-7d2436debeb2
+  Skin: !<reference> 00000000-0000-0000-0000-000000000000
+  BlendShapesEnabled: true
+  BlendNormals: false
+  BlendShapes:
+    {}
+- !<SceneObject/df13bd44-e4a7-43c0-5a35-f8a71f9632ab>
+  PrefabRemaps:
+    []
+  Name: Roof right monitor-2
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.968869, y: -0.336112, z: -0.912816}
+    Rotation: {x: -0.000000, y: -0.000000, z: 1.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    - !<own> 64997909-57d9-4aa1-5ec1-4251097837ed
+    - !<own> 0b2baae9-0d7e-4acf-4299-7614ae3509d1
+    - !<own> c8ce49db-9f5a-40d9-4e11-7c82619f02b4
+  Components:
+    []
+- !<SceneObject/e333fc01-d0e8-46df-75e9-ab2d9f0a3354>
+  PrefabRemaps:
+    []
+  Name: Roof monitor monitor holder-1
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 1.897520, y: -0.425819, z: -0.696916}
+    Rotation: {x: 0.000000, y: -0.000000, z: -109.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    - !<own> c66198df-b57a-432d-4294-d4ae2e1877a7
+  Components:
+    []
+- !<SceneObject/e8fbc318-06a2-48ea-62f2-bd42185337e6>
+  PrefabRemaps:
+    []
+  Name: Scenes
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    - !<own> 14c4ba8d-6864-4ee8-6f52-ff65e71b829b
+  Components:
+    []
+- !<SceneObject/efc575a0-1865-4df1-5ce8-4afd17e43c7f>
+  PrefabRemaps:
+    []
+  Name: Roof monitor part-1
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.120549, y: -0.411620, z: 0.179384}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    - !<own> 99d99f95-c465-4d55-7951-c57d73fe0c21
+  Components:
+    []
+- !<SceneObject/f5cdd52a-ddda-4895-514f-d6d04bd57805>
+  PrefabRemaps:
+    []
+  Name: Roof monitor 2ft arm-2_color-2.003_0
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    []
+  Components:
+    - !<own> 7ecc5626-c25c-4912-6dec-aaf2973c203e
+- !<SceneObject/f94d742d-9837-430c-5415-b4b26ff01691>
+  PrefabRemaps:
+    []
+  Name: operating_room_roof_monitors
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 100.000000, y: 100.000000, z: 100.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    - !<own> e8fbc318-06a2-48ea-62f2-bd42185337e6
+  Components:
+    []
+- !<SceneObject/fdc15e6a-f024-4dd2-68df-ff3c23ced214>
+  PrefabRemaps:
+    []
+  Name: Roof left monitor-1
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.410154, y: -0.345864, z: -0.912816}
+    Rotation: {x: -0.000000, y: 0.000000, z: 1.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    - !<own> bd1e1d75-d7ac-49bc-43d9-f5533acae7ab
+    - !<own> 9748ea24-8f7d-43ee-5150-0d71f31e7bc1
+    - !<own> d1ff0676-6d9b-4d25-50a1-37e78079c755
+  Components:
+    []
+- !<RenderMeshVisual/fec8d490-1b1b-4955-781e-3780b3ebc0cf>
+  PrefabRemaps:
+    []
+  Name: Roof left monitor-1_color-4.001_0
+  Enabled: true
+  RenderOrder: 0
+  StretchMode: Stretch
+  VerticalAlignment: Center
+  HorizontalAlignment: Center
+  MeshShadowMode: None
+  ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+  ShadowDensity: 1.000000
+  Materials:
+    - !<reference> b493916d-8dde-4679-a179-a8e1522d881f
+  Mesh: !<reference> 4268192f-1846-48e6-8fdb-394276031140
+  Skin: !<reference> 00000000-0000-0000-0000-000000000000
+  BlendShapesEnabled: true
+  BlendNormals: false
+  BlendShapes:
+    {}

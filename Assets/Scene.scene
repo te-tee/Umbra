@@ -8,7 +8,7 @@
     - !<own> 930463de-92f7-4f59-93c0-56f82f25de36
     - !<own> 9bbc06c5-efa0-46ee-97b1-aac8dcdf6ecd
     - !<own> b6c71434-79b5-435d-afba-f7ebfd8c78a7
-    - !<own> ef29dd32-ccc1-4fcd-ba9b-da3c432571fc
+    - !<own> e746087c-d7e8-4deb-9d14-8f2057f3aa16
   layers: !<Layers/267ee9a7-aff2-4f9d-9a49-f71214747d03>
     userLayers:
       - id: 1
@@ -894,6 +894,8 @@
   ScriptAsset: !<reference> 73e22ece-a7ce-440d-b6b9-b8bb0cbe074d
   ScriptInputsDefault:
     floorY: true
+    tableModel: true
+    labShellOnDevice: true
     debugColliders: true
   ScriptTypesDefault:
     {}
@@ -904,6 +906,16 @@
       floorY: !<float> -160.000000
       voiceStayClip: !<reference.AudioTrackAsset> 9872ac84-a7db-4e97-9cbc-6a91d0987411
       voiceThanksClip: !<reference.AudioTrackAsset> b359fedc-3de2-4564-b4c4-949d017a9698
+      tableModel: !<reference.ObjectPrefab> 00000000-0000-0000-0000-000000000000
+      patientModel: !<reference.ObjectPrefab> 5f87c54b-b4b6-49b9-aa84-f78f20d12303
+      operatorModel: !<reference.ObjectPrefab> 77208fda-31f1-4a6f-8b4b-4926fd5f1963
+      cArmModel: !<reference.ObjectPrefab> 55a922fc-aa60-408d-b426-7815dfc66572
+      cArmCollarModel: !<reference.ObjectPrefab> 9425f5e1-36a7-48e4-a3b0-6ba09194d825
+      ceilingMonitorsModel: !<reference.ObjectPrefab> 7ac51279-83a6-4544-804d-baefdea15cfc
+      ecgModel: !<reference.ObjectPrefab> 9075a171-7cad-447b-baef-c5f25a17a4ec
+      ivModel: !<reference.ObjectPrefab> 4b64ec62-6ace-4774-af0a-d671eaa5ccba
+      cartModel: !<reference.ObjectPrefab> cfc61754-d806-4f29-a138-aa96ab877491
+      labShellOnDevice: false
       debugColliders: false
   ScriptTypes:
     "":
@@ -1947,12 +1959,12 @@
     []
   Components:
     []
-- !<ScriptComponent/c2bc4b4d-e8ac-4d38-a269-2b703aa617ff>
+- !<ScriptComponent/c77c7b5c-3663-44cb-838e-b8573d6f82e7>
   PrefabRemaps:
     []
   Name: MessagingBridge
   Enabled: true
-  ScriptAsset: !<reference> 27cc7b66-02a7-4365-b843-38a26fb76f9e
+  ScriptAsset: !<reference> 9aa407db-2872-4afc-a162-cf7faf2a0f29
   ScriptInputsDefault:
     {}
   ScriptTypesDefault:
@@ -2337,6 +2349,21 @@
     InvertRotation: false
   SurfaceOptions: !<SurfaceOptions>
     EnhanceWithNativeAR: false
+- !<SceneObject/e746087c-d7e8-4deb-9d14-8f2057f3aa16>
+  PrefabRemaps:
+    []
+  Name: LEAF Plugin Bridge
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    []
+  Components:
+    - !<own> c77c7b5c-3663-44cb-838e-b8573d6f82e7
 - !<SceneObject/e76a5053-8f30-4cda-9cd1-def2036e3255>
   PrefabRemaps:
     []
@@ -2390,21 +2417,6 @@
     Fingers_length: 0.000000
     Thumb_inflate: 0.000000
     Thumb_length: 0.000000
-- !<SceneObject/ef29dd32-ccc1-4fcd-ba9b-da3c432571fc>
-  PrefabRemaps:
-    []
-  Name: LEAF Plugin Bridge
-  Enabled: true
-  Layers: 1
-  LocalTransform: !<TransformEntity>
-    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
-    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
-    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
-    HasSegmentScaleCompensation: false
-  Children:
-    []
-  Components:
-    - !<own> c2bc4b4d-e8ac-4d38-a269-2b703aa617ff
 - !<SceneObject/f0394c5d-4c44-4c65-a77c-e1c7e05ca905>
   PrefabRemaps:
     []

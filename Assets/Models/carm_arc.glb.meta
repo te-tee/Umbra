@@ -1,0 +1,192 @@
+- !<AssetImportMetadata/2408f180-fccd-4427-b201-bd2d00a7e1ec>
+  ImportedAssetIds:
+    .hidden/Lambert_MAT_01: !<reference> 2622448f-a29f-4a6c-8bda-5cfec216b267
+    0c2419370d24e1c4: !<reference> e4373c50-68ea-4834-a6df-3e9f78dacace
+    26ba073d67b9d0dd: !<reference> 71cd4ab8-e50a-49bd-ac8d-8f54b1ba9fe4
+    88ab437fd121cc69: !<reference> 5356f0a9-80bf-4e36-827c-f412c14f363f
+    Materials/Lambert_MAT_01: !<reference> 84b75b68-0961-488e-a0db-f826e939fc62
+    Materials/Lambert_MAT_01|Lambert_MAT_01|GraphPassInfo: !<reference> fca6f64a-d0bf-47fd-941c-260293c768bc
+    Meshes/LB_CArmXrayDevice_Lambert_MAT_01_0: !<reference> 731459b5-e9b9-4126-a663-b9f2289e7ddd
+    Scene: !<reference> 55a922fc-aa60-408d-b426-7815dfc66572
+    b7bbe68e12cc1c26: !<reference> f45c1789-4afe-4ec4-8460-e0d1b2fa1aed
+    bd497392741f87fd: !<reference> 51ff00fe-91de-40c2-8ab8-af37cdf1f601
+    c181cefe42d01948: !<reference> 6735d068-bdae-4e1f-b6ed-1fdd3e0e2fa9
+    c197635188498332: !<reference> a701158d-a8f0-42f7-b597-655c3d48a06e
+    c31e48fcf567ba60: !<reference> 820bd98e-5644-4d7b-9da2-2731e28a16ed
+    f122e7726ed62d43: !<reference> e11c9473-16e6-49a3-8957-7e3a562318a4
+  ImporterName: GltfImporter
+  PrimaryAsset: !<reference> 55a922fc-aa60-408d-b426-7815dfc66572
+  PackageType: LegacyPackage
+  LegacyPackagePolicy: CanBeUnpackedTransparent
+  ExtraData:
+    {}
+  AssetDataMap:
+    Scene: !<own> 93e10c85-7cb0-49d5-ac25-470987cef01d
+  DependentFiles:
+    []
+  ImporterSettings: !<GltfImporterSettings>
+    UseLegacyImporter: false
+    WithMaterials: true
+    NamingConvention: ByCategorySanitizeV2
+    PersistentIdGenerationAlgorithm: DescriptorBasedV2
+    AnimationCurveOptimization: true
+    CustomAnimationSamplingRate: 30.000000
+    ImportVertexColor: true
+    ImportTangents: true
+    ImportMorphTargetAnimation: true
+    ConvertMetersToCentimeters: true
+    RegenerateTangents: false
+    OptimizeMesh: true
+  CompressionSettings: !<ComplexCompressionSettings>
+    Presets:
+      None Compression: !<FileCompressionSettings>
+        {}
+    ExtensionMappings:
+      mesh: None Compression
+    Overrides:
+      {}
+- !<SceneObject/51ff00fe-91de-40c2-7547-50c8320e09fe>
+  PrefabRemaps:
+    []
+  Name: Sketchfab_Scene
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    - !<own> e4373c50-68ea-4834-5920-c16087253531
+  Components:
+    []
+- !<SceneObject/5356f0a9-80bf-4e36-7d83-0bed3eb0c9c0>
+  PrefabRemaps:
+    []
+  Name: Scenes
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    - !<own> 51ff00fe-91de-40c2-7547-50c8320e09fe
+  Components:
+    []
+- !<RenderMeshVisual/6735d068-bdae-4e1f-4912-e022c1f1d056>
+  PrefabRemaps:
+    []
+  Name: LB_CArmXrayDevice_Lambert_MAT_01_0
+  Enabled: true
+  RenderOrder: 0
+  StretchMode: Stretch
+  VerticalAlignment: Center
+  HorizontalAlignment: Center
+  MeshShadowMode: None
+  ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+  ShadowDensity: 1.000000
+  Materials:
+    - !<reference> 84b75b68-0961-488e-a0db-f826e939fc62
+  Mesh: !<reference> 731459b5-e9b9-4126-a663-b9f2289e7ddd
+  Skin: !<reference> 00000000-0000-0000-0000-000000000000
+  BlendShapesEnabled: true
+  BlendNormals: false
+  BlendShapes:
+    {}
+- !<SceneObject/71cd4ab8-e50a-49bd-5372-70ab4e45601b>
+  PrefabRemaps:
+    []
+  Name: carm_arc
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 100.000000, y: 100.000000, z: 100.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    - !<own> 5356f0a9-80bf-4e36-7d83-0bed3eb0c9c0
+  Components:
+    []
+- !<SceneObject/820bd98e-5644-4d7b-625d-d8ce1d75e912>
+  PrefabRemaps:
+    []
+  Name: LB_CArmXrayDevice_Lambert_MAT_01_0
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    []
+  Components:
+    - !<own> 6735d068-bdae-4e1f-4912-e022c1f1d056
+- !<ObjectPrefabAssetData/93e10c85-7cb0-49d5-ac25-470987cef01d>
+  Prototype: !<ObjectOwner/d1f376a3-abd0-4e1b-a7ad-78025852a15e>
+    PackagePath: ""
+    objects:
+      - !<own> 71cd4ab8-e50a-49bd-5372-70ab4e45601b
+- !<SceneObject/a701158d-a8f0-42f7-4a68-9aa3c2b75f91>
+  PrefabRemaps:
+    []
+  Name: LB_CArmXrayDevice
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    - !<own> 820bd98e-5644-4d7b-625d-d8ce1d75e912
+  Components:
+    []
+- !<SceneObject/e11c9473-16e6-49a3-76a8-81c5a9dce75b>
+  PrefabRemaps:
+    []
+  Name: 5757b484d9cb4e16acf9f875937b7c77.fbx
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 90.000000, y: -0.000000, z: 0.000000}
+    Scale: {x: 0.010000, y: 0.010000, z: 0.010000}
+    HasSegmentScaleCompensation: false
+  Children:
+    - !<own> f45c1789-4afe-4ec4-7b9f-1f2e4d05e512
+  Components:
+    []
+- !<SceneObject/e4373c50-68ea-4834-5920-c16087253531>
+  PrefabRemaps:
+    []
+  Name: Sketchfab_model
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: -90.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    - !<own> e11c9473-16e6-49a3-76a8-81c5a9dce75b
+  Components:
+    []
+- !<SceneObject/f45c1789-4afe-4ec4-7b9f-1f2e4d05e512>
+  PrefabRemaps:
+    []
+  Name: RootNode
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    - !<own> a701158d-a8f0-42f7-4a68-9aa3c2b75f91
+  Components:
+    []

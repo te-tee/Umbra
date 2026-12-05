@@ -1,36 +1,59 @@
 /**
  * UmbraMain.ts — entry point. Builds the world root and runs the case:
- * pedal -> timeline (Fluoro -> LAO -> RAO cine) -> field / ring / ticks;
+ * doctor's pedal -> timeline (Fluoro -> LAO -> RAO cine) -> field / ring / ticks;
  * patient asks at LAO, hand can be taken, shield casts its shadow via dose().
  * M4: the trail is recorded from the first pedal tap; at case end the debrief
  * (trails + card) shows; Retry resets the case and records the next run.
  * M6: shadow edge while the beam is on; debrief tells the hand-in-shadow time.
- * M5: intro card gates the first pedal; isodose lines; sources card; generated
- * room models; fixed teaching-model label.
+ * M5: intro card gates the case; isodose lines; sources card; fixed teaching-model label.
+ * R1: real lab models (CC-BY GLBs); the DOCTOR runs the beam: after Start he
+ * speaks the time-out, then cues each step ("Fluoro", "Going LAO", "Cine!"),
+ * with subtitles and the beam state on the ceiling monitors. No nurse pedal.
  * Inputs: cameraObject, vertexMaterial; optional voice clips and model prefabs.
  * Must not: compute dose (Dose.ts) or move the camera (move worldRoot instead).
  */
-import { CASE_STEPS, CaseState } from "./CaseState"
+import { CaseState } from "./CaseState"
+import { CoachAdvice, coach } from "./Coach"
+import { CoachUI } from "./CoachUI"
 import { CueArrow } from "./CueArrow"
 import { RunSummary, TrailRecorder, doseRatio, summarize } from "./Debrief"
 import { DebriefUI } from "./DebriefUI"
 import { IntroUI } from "./IntroUI"
 import { IsodoseLines } from "./IsodoseLines"
+import { LabShell } from "./LabShell"
 import { ShadowEdge } from "./ShadowEdge"
 import { SourcesUI } from "./SourcesUI"
 import { ISO_X, ISO_Z, doseLevel } from "./Dose"
 import { FloorField } from "./FloorField"
 import { FootRing } from "./FootRing"
 import { PatientHand } from "./PatientHand"
-import { Pedal } from "./Pedal"
 import { Room } from "./Room"
 import { LEAD_TOP, Shield } from "./Shield"
 import { TrailView } from "./TrailView"
-import { UmbraAudio } from "./UmbraAudio"
+import { DoctorLine, UmbraAudio } from "./UmbraAudio"
 import { UmbraHudUI } from "./UmbraHudUI"
 
 const PATIENT_ASKS_AT_STEP = 1 // LAO
 const TOAST_TEXT = "2× the distance ≈ ¼ the dose"
+/** Seconds from Start to the first beam: the time-out line (~9 s) plays first. */
+export const TIMEOUT_S = 10
+/** Seconds between a beam ending and the doctor's next cue. */
+export const CUE_GAP_S = 4
+/** Seconds after Retry before the doctor's first cue (no second time-out). */
+const RETRY_GAP_S = 3
+/** Minimum seconds between two warning beeps. */
+const WARN_BEEP_GAP_S = 3
+/** What the doctor says before each step fires, and how long until it fires. */
+const STEP_CUES: { line: DoctorLine; caption: string; delay: number }[] = [
+  { line: "fluoro", caption: "“Fluoro.”", delay: 0.9 },
+  { line: "lao", caption: "“Going LAO.”", delay: 1.7 },
+  { line: "rao", caption: "“Going RAO.”", delay: 1.8 },
+]
+
+interface Timed {
+  at: number
+  fn: () => void
+}
 
 @component
 export class UmbraMain extends BaseScriptComponent {
@@ -70,7 +93,33 @@ export class UmbraMain extends BaseScriptComponent {
 
   @input
   @allowUndefined
+  @hint("Moving C-arm arc (carm_arc.glb)")
   cArmModel!: ObjectPrefab
+
+  @input
+  @allowUndefined
+  @hint("Static C-arm collar (carm_collar.glb)")
+  cArmCollarModel!: ObjectPrefab
+
+  @input
+  @allowUndefined
+  ceilingMonitorsModel!: ObjectPrefab
+
+  @input
+  @allowUndefined
+  ecgModel!: ObjectPrefab
+
+  @input
+  @allowUndefined
+  ivModel!: ObjectPrefab
+
+  @input
+  @allowUndefined
+  cartModel!: ObjectPrefab
+
+  @input
+  @hint("Also draw the virtual lab room on Spectacles (default: Lens Studio only; on glasses the real lab is the room)")
+  labShellOnDevice: boolean = false
 
   @input
   debugColliders: boolean = false
@@ -78,9 +127,10 @@ export class UmbraMain extends BaseScriptComponent {
   readonly state: CaseState = new CaseState()
   worldRoot!: SceneObject
   room!: Room
+  /** Virtual lab walls/floor/ceiling; null on device unless labShellOnDevice. */
+  labShell: LabShell | null = null
   field!: FloorField
   ring!: FootRing
-  pedal!: Pedal
   shield!: Shield
   hand!: PatientHand
   arrow!: CueArrow
@@ -93,6 +143,13 @@ export class UmbraMain extends BaseScriptComponent {
   sources!: SourcesUI
   isodose!: IsodoseLines
   shadowEdge!: ShadowEdge
+  coachUI!: CoachUI
+  /** Coach advice this frame (for tests). */
+  advice: CoachAdvice | null = null
+  /** 0 = first (coached) run; Retry counts up. */
+  runNumber: number = 0
+  private lastWarnBeep: number = -1e9
+  private wasWarning: boolean = false
   /** False while the intro card is up. */
   started: boolean = false
   private introPlaced: boolean = false
@@ -105,6 +162,13 @@ export class UmbraMain extends BaseScriptComponent {
   toastShown: boolean = false
   private beamMinDist: number = 1e9
   private ready: boolean = false
+  /** The doctor runs the case by voice. LEAF tests switch this off and call onPedal() themselves. */
+  autoRun: boolean = true
+  /** Seconds until the doctor cues the next step (while phase is "ready"). */
+  private cueWait: number = 0
+  private cueQueued: boolean = false
+  private timers: Timed[] = []
+  private clock: number = 0
 
   get holdingHand(): boolean {
     return this.hand ? this.hand.holding : false
@@ -124,28 +188,35 @@ export class UmbraMain extends BaseScriptComponent {
 
     const f = this.floorY
     const mat = this.vertexMaterial
-    const pedalPos = new vec3(45, f + 95, -105)
+    if (global.deviceInfoSystem.isEditor() || this.labShellOnDevice) this.labShell = new LabShell(this.worldRoot, mat, f)
     this.room = new Room(this.worldRoot, mat, additive, f, {
       table: this.tableModel || null,
       patient: this.patientModel || null,
       operator: this.operatorModel || null,
       cArm: this.cArmModel || null,
+      collar: this.cArmCollarModel || null,
+      ceilingMonitors: this.ceilingMonitorsModel || null,
+      ecg: this.ecgModel || null,
+      iv: this.ivModel || null,
+      cart: this.cartModel || null,
     })
     this.field = new FloorField(this.worldRoot, additive, f)
     this.isodose = new IsodoseLines(this.worldRoot, additive, f)
     this.shadowEdge = new ShadowEdge(this.worldRoot, additive, f)
     this.ring = new FootRing(this.worldRoot, mat, f)
-    this.pedal = new Pedal(this.worldRoot, mat, pedalPos, () => this.onPedal())
     this.shield = new Shield(this.worldRoot, mat, additive, f, 95, -60)
     this.hand = new PatientHand(this.worldRoot, mat, additive, f, () => this.onHandTaken(), () => {})
     this.arrow = new CueArrow(this.worldRoot, mat)
-    this.hud = new UmbraHudUI(this.worldRoot, mat, f, pedalPos, new vec3(-85, f + 150, ISO_Z + 10), new vec3(ISO_X, f + 185, -125))
+    const doctorPos = this.room.doctorHead.getTransform().getLocalPosition()
+    this.hud = new UmbraHudUI(this.worldRoot, mat, f, doctorPos, this.room.monitorAnchor, new vec3(-85, f + 150, ISO_Z + 10), new vec3(ISO_X, f + 185, -125))
     this.hud.labelShield(this.shield.panel, LEAD_TOP)
+    if (this.labShell) this.hud.placeSign("XraySign", "X-RAY IN USE", this.labShell.signPos, this.labShell.signYawDeg)
     this.trails = new TrailView(this.worldRoot, additive, f)
     this.debrief = new DebriefUI(this.worldRoot, mat, () => this.retry(), () => this.openSources())
     this.sources = new SourcesUI(this.worldRoot, mat, () => this.closeSources())
     this.intro = new IntroUI(this.worldRoot, mat, () => this.startCase())
-    this.audio = new UmbraAudio(this.worldRoot, this.room.cArmPivot, this.voiceStayClip || null, this.voiceThanksClip || null)
+    this.coachUI = new CoachUI(this.worldRoot, mat)
+    this.audio = new UmbraAudio(this.worldRoot, this.room.cArmPivot, this.room.doctorHead, this.voiceStayClip || null, this.voiceThanksClip || null)
 
     this.state.shields = [this.shield.segment]
     this.room.setTubeAngle(this.state.tubeAngleDeg)
@@ -158,14 +229,11 @@ export class UmbraMain extends BaseScriptComponent {
 
   private onStart(): void {
     if (!this.ready) return
-    this.pedal.bind()
     this.hand.bind()
     this.debrief.bind()
     this.sources.bind()
     this.intro.bind()
     this.placeIntro()
-    this.pedal.sceneObject.enabled = false
-    this.hud.hidePedal()
   }
 
   private placeIntro(): void {
@@ -173,13 +241,61 @@ export class UmbraMain extends BaseScriptComponent {
     this.intro.card.showInFront(ct.getWorldPosition(), ct.getWorldRotation().multiplyVec3(new vec3(0, 0, -1)))
   }
 
-  /** Start button: hide the intro and offer the first pedal step. */
+  /** Start button: hide the intro; the doctor calls the time-out, then runs the case. */
   startCase(): void {
     if (this.started) return
     this.started = true
     this.intro.card.hide()
-    this.pedal.sceneObject.enabled = true
-    this.refreshPedal()
+    this.armCue(TIMEOUT_S)
+    if (this.autoRun) this.say("timeout", "“Time out, everyone…”", 4)
+  }
+
+  /** Doctor speaks + subtitle. */
+  private say(line: DoctorLine, caption: string, seconds: number): void {
+    this.audio.playDoctor(line)
+    this.hud.showDoctorLine(caption, seconds)
+  }
+
+  private armCue(seconds: number): void {
+    this.cueWait = seconds
+    this.cueQueued = false
+  }
+
+  private after(seconds: number, fn: () => void): void {
+    this.timers.push({ at: this.clock + seconds, fn })
+  }
+
+  /** Doctor's cue for the step that is ready: speak, then press his pedal. */
+  private cueStep(): void {
+    this.cueQueued = true
+    const cue = STEP_CUES[Math.min(this.state.stepIndex, STEP_CUES.length - 1)]
+    this.say(cue.line, cue.caption, 2)
+    const step = this.state.stepIndex
+    this.after(cue.delay, () => {
+      if (this.state.stepIndex !== step || this.state.phase !== "ready") return
+      this.onPedal()
+      if (this.state.step.countdownSeconds > 0) this.say("cineCountdown", "“Cine in 3, 2, 1…”", 3)
+    })
+  }
+
+  private updateDoctor(dt: number): void {
+    this.clock += dt
+    const due = this.timers.filter((t) => t.at <= this.clock)
+    this.timers = this.timers.filter((t) => t.at > this.clock)
+    for (const t of due) t.fn()
+    if (!this.autoRun || !this.started || this.state.phase !== "ready" || this.cueQueued) return
+    if (this.debrief.card.visible || this.sources.card.visible) return
+    this.cueWait -= dt
+    if (this.cueWait <= 0) this.cueStep()
+  }
+
+  /** Beam state for the ceiling monitors. */
+  private monitorText(): string {
+    const a = Math.round(this.state.tubeAngleDeg)
+    const proj = (a >= 0 ? "LAO " : "RAO ") + Math.abs(a) + "°"
+    if (this.state.phase === "countdown") return "CINE IN " + Math.ceil(this.state.countdownLeft) + "\n" + proj
+    if (!this.state.beamOn) return "BEAM OFF\n" + proj
+    return (this.state.mode === "cine" ? "CINE\n" : "FLUORO\n") + proj
   }
 
   private openSources(): void {
@@ -193,7 +309,7 @@ export class UmbraMain extends BaseScriptComponent {
     this.debrief.reopen()
   }
 
-  /** Pedal tap: run the next step (ignored unless ready). */
+  /** The doctor's pedal: run the next step (ignored unless ready). Tests call this directly. */
   onPedal(): void {
     if (!this.started) return
     if (this.state.phase === "ready" && this.state.stepIndex === 0 && !this.recorder.isRecording) this.recorder.start()
@@ -201,11 +317,11 @@ export class UmbraMain extends BaseScriptComponent {
     this.room.swingTo(this.state.step.angleDeg)
     if (this.state.phase === "countdown") this.audio.playServo()
     else this.onBeamStart()
-    this.refreshPedal()
   }
 
   private onBeamStart(): void {
     this.beamMinDist = 1e9
+    if (this.autoRun && this.state.mode === "cine") this.say("cine", "“Cine!”", 1.5)
     if (this.state.stepIndex === PATIENT_ASKS_AT_STEP) {
       this.hud.showCaption("“Can you stay with me?”", 4)
       this.audio.playStay()
@@ -216,16 +332,6 @@ export class UmbraMain extends BaseScriptComponent {
   private onHandTaken(): void {
     this.hud.showCaption("“Thank you.”", 2.5)
     this.audio.playThanks()
-  }
-
-  private refreshPedal(): void {
-    if (this.state.phase === "done") {
-      this.hud.setPedal("Case complete", false)
-    } else {
-      const next = this.state.phase === "ready" ? this.state.step : CASE_STEPS[Math.min(this.state.stepIndex + 1, CASE_STEPS.length - 1)]
-      this.hud.setPedal("Next: " + next.label, this.state.pedalReady)
-    }
-    this.pedal.setReady(this.state.pedalReady)
   }
 
   /** User head position in the world-root frame. */
@@ -239,12 +345,21 @@ export class UmbraMain extends BaseScriptComponent {
     const dt = getDeltaTime()
     const ev = this.state.tick(dt)
     if (ev === "beamStart") this.onBeamStart()
-    if (ev === "beamEnd") this.audio.playChime()
-    if (ev) this.refreshPedal()
-    if (ev === "caseEnd") this.showDebrief()
+    if (ev === "beamEnd") {
+      this.audio.playChime()
+      this.armCue(CUE_GAP_S)
+    }
+    if (ev === "caseEnd") {
+      if (this.autoRun) this.say("done", "“Beam off. All done.”", 2.5)
+      this.showDebrief()
+    }
+    this.updateDoctor(dt)
+    this.hud.setMonitor(this.monitorText(), this.state.beamOn || this.state.phase === "countdown")
+    if (this.labShell) this.labShell.setXray(this.state.beamOn)
 
     this.room.update(dt)
     this.shield.update()
+    this.shield.setWindowGrabbable(!this.hand.active)
     const user = this.userLocalPosition()
     this.hand.update(user, dt)
     this.recorder.tick(dt, user.x, user.z, this.state, this.hand.holding)
@@ -263,6 +378,7 @@ export class UmbraMain extends BaseScriptComponent {
     const ct = this.cameraObject.getTransform()
     this.hud.update(ct.getWorldPosition(), ct.getWorldRotation().multiplyVec3(new vec3(0, 0, -1)))
     const card = [this.intro.card, this.debrief.card, this.sources.card].find((c) => c.visible)
+    this.updateCoach(user, dt, card !== undefined, ct)
     this.hud.followHead(ct.getWorldPosition(), ct.getWorldRotation(), card ? card.root : null, card ? card.halfH : 0)
 
     // The head pose settles just after start: re-place the intro once.
@@ -271,6 +387,30 @@ export class UmbraMain extends BaseScriptComponent {
       this.introPlaced = true
       if (!this.started) this.placeIntro()
     }
+  }
+
+  /** Training coach: instructions on the first run, exposure warning on every run. */
+  private updateCoach(user: vec3, dt: number, cardOpen: boolean, ct: Transform): void {
+    const advice = coach({
+      state: this.state,
+      phase: this.state.phase,
+      running: this.started && this.state.phase !== "done",
+      userX: user.x,
+      userZ: user.z,
+      handActive: this.hand.active,
+      holding: this.hand.holding,
+      swinging: this.room.isSwinging,
+      coached: this.runNumber === 0,
+    })
+    this.advice = advice
+    const firstBeamDone = this.state.stepIndex > 0 || this.state.phase !== "ready"
+    const step = this.state.phase === "done" ? 4 : firstBeamDone ? this.state.stepIndex + 1 : 0
+    this.coachUI.update(advice, step, cardOpen, ct.getWorldPosition(), ct.getWorldRotation(), dt)
+    if (advice.warn && !this.wasWarning && this.clock - this.lastWarnBeep >= WARN_BEEP_GAP_S) {
+      this.audio.playWarn()
+      this.lastWarnBeep = this.clock
+    }
+    this.wasWarning = advice.warn
   }
 
   /** Case over: freeze the trail, draw first + latest runs, show the card. */
@@ -283,8 +423,6 @@ export class UmbraMain extends BaseScriptComponent {
     this.lastSummaries = runs.length > 1 ? [first, latest] : [first]
     this.lastRatio = runs.length > 1 ? doseRatio(first, latest) : null
     this.trails.show(runs)
-    this.pedal.sceneObject.enabled = false
-    this.hud.hidePedal()
     this.hand.reset()
     const ct = this.cameraObject.getTransform()
     this.debrief.show(
@@ -309,8 +447,9 @@ export class UmbraMain extends BaseScriptComponent {
     this.state.reset()
     this.room.swingTo(this.state.tubeAngleDeg)
     this.hand.reset()
-    this.pedal.sceneObject.enabled = this.started
-    if (this.started) this.refreshPedal()
+    this.timers = []
+    this.armCue(RETRY_GAP_S)
+    this.runNumber++
   }
 
   /** Forget all runs (LEAF hygiene). */
@@ -320,6 +459,7 @@ export class UmbraMain extends BaseScriptComponent {
     this.lastSummaries = []
     this.lastRatio = null
     this.retry()
+    this.runNumber = 0
   }
 
   /** First time the user doubles their distance from the patient during a beam. */

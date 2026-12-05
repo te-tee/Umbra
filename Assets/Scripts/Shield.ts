@@ -4,8 +4,9 @@
  * decides WHERE it goes, never its angle. Publishes its floor footprint as a
  * ShieldSegment for dose() (rule 3).
  * Like a real mobile barrier it has a lead lower panel and a clear lead-glass
- * window: the nurse sees and pinches the patient's hand through the window, so
- * only the lower panel and the top rail are grabbable.
+ * window. Grabbable: lead panel, top rail, both cyan side posts (cyan = interactable),
+ * and the window too, except while the patient's hand is waiting to be taken
+ * (then a pinch through the window must reach the hand; main calls setWindowGrabbable).
  * Must not: compute dose.
  */
 import { Interactable } from "InteractionKit.lspkg/Components/Interaction/Interactable/Interactable"
@@ -34,6 +35,7 @@ export class Shield {
   readonly panel: SceneObject
   private floorY: number
   readonly segment: ShieldSegment = { ax: 0, az: 0, bx: 0, bz: 0 }
+  private windowGrab: SceneObject
 
   constructor(parent: SceneObject, material: Material, additive: Material, floorY: number, x: number, z: number) {
     this.floorY = floorY
@@ -63,8 +65,10 @@ export class Shield {
     addStripe(glass, 6, 148, 16, 32, 3.5)
     glass.build(this.panel, "ShieldWindow", additive)
 
-    this.addGrabBox("ShieldLeadGrab", LEAD_TOP / 2, LEAD_TOP)
-    this.addGrabBox("ShieldRailGrab", HEIGHT + 13, 12)
+    this.addGrabBox("ShieldLeadGrab", 0, LEAD_TOP / 2, HALF_W * 2 + 8, LEAD_TOP)
+    this.addGrabBox("ShieldRailGrab", 0, HEIGHT + 13, HALF_W * 2 + 8, 12)
+    for (const s of [-1, 1]) this.addGrabBox(s < 0 ? "ShieldPostGrabL" : "ShieldPostGrabR", s * HALF_W, HEIGHT / 2 + 15, 10, HEIGHT)
+    this.windowGrab = this.addGrabBox("ShieldWindowGrab", 0, (LEAD_TOP + HEIGHT + 13) / 2, HALF_W * 2 - 8, HEIGHT + 13 - LEAD_TOP - 12)
 
     this.interactable = root.createComponent(Interactable.getTypeName()) as Interactable
     this.manipulation = root.createComponent(InteractableManipulation.getTypeName()) as InteractableManipulation
@@ -78,14 +82,24 @@ export class Shield {
   }
 
   /** Thin box collider on the panel; the Interactable on the root picks up child colliders. */
-  private addGrabBox(name: string, centreY: number, height: number): void {
+  private addGrabBox(name: string, centreX: number, centreY: number, width: number, height: number): SceneObject {
     const o = global.scene.createSceneObject(name)
     o.setParent(this.panel)
-    o.getTransform().setLocalPosition(new vec3(0, centreY, 0))
+    o.getTransform().setLocalPosition(new vec3(centreX, centreY, 0))
     const collider = o.createComponent("Physics.ColliderComponent") as ColliderComponent
     const shape = Shape.createBoxShape()
-    shape.size = new vec3(HALF_W * 2 + 8, height, GRAB_DEPTH)
+    shape.size = new vec3(width, height, GRAB_DEPTH)
     collider.shape = shape
+    return o
+  }
+
+  /** Window grabbable unless the patient's hand must be pinched through it. */
+  setWindowGrabbable(on: boolean): void {
+    if (this.windowGrab.enabled !== on) this.windowGrab.enabled = on
+  }
+
+  get windowGrabbable(): boolean {
+    return this.windowGrab.enabled
   }
 
   /** Keep it on the floor, face the source, refresh the footprint. Call every frame. */
