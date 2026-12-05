@@ -10,7 +10,7 @@ export const DISCLAIMER =
 const SOURCES =
   "1. UZ Leuven / FANC: Radiation protection in the cath lab\n2. Ray-cast scatter estimation, PMC5689942\n3. ICRP 118: eye-lens limit; BIR: radiation screens"
 
-const LINES = "Floor lines: 2× and 4× the fluoro rate 1 m side-on."
+const LINES = "Floor lines: 2× and 4× the fluoro rate 1 m side-on.\nWhite edge: the shield's shadow."
 
 export class SourcesUI {
   readonly card: Card

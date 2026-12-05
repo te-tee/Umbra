@@ -130,3 +130,25 @@ export function isodoseRadius(angleRad: number, level: number, state: DoseState)
   if (inShadow(ISO_X + cx * r, ISO_Z + cz * r, state.shields)) return null
   return r
 }
+
+export interface FloorPoint {
+  x: number
+  z: number
+}
+
+/**
+ * Border of one shield's shadow on the floor, as the polyline
+ * [farA, A, B, farB]: A and B are the shield's ends, and each far point continues
+ * the source's ray through that end to the square of half-size `halfSizeCm`
+ * around the source. Same geometry as inShadow().
+ */
+export function shadowOutline(s: ShieldSegment, halfSizeCm: number): FloorPoint[] {
+  const far = (x: number, z: number): FloorPoint => {
+    const dx = x - ISO_X
+    const dz = z - ISO_Z
+    const reach = Math.max(Math.abs(dx), Math.abs(dz))
+    const k = reach > 1e-6 ? Math.max(1, halfSizeCm / reach) : 1
+    return { x: ISO_X + dx * k, z: ISO_Z + dz * k }
+  }
+  return [far(s.ax, s.az), { x: s.ax, z: s.az }, { x: s.bx, z: s.bz }, far(s.bx, s.bz)]
+}

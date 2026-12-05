@@ -13,6 +13,8 @@ import { M4TwoRunsTwoTrailsScenario } from "./M4TwoRunsTwoTrailsScenario"
 import { M5IntroSourcesScenario } from "./M5IntroSourcesScenario"
 import { M5IsodoseScenario } from "./M5IsodoseScenario"
 import { M5HandBehindShieldScenario } from "./M5HandBehindShieldScenario"
+import { M6HandDebriefScenario } from "./M6HandDebriefScenario"
+import { M6ShadowEdgeScenario } from "./M6ShadowEdgeScenario"
 
 @component
 export class LeafIndex extends BaseScriptComponent {
@@ -31,5 +33,7 @@ export class LeafIndex extends BaseScriptComponent {
     { id: "m5_intro_start_sources", typename: M5IntroSourcesScenario.getTypeName() },
     { id: "m5_isodose_lines", typename: M5IsodoseScenario.getTypeName() },
     { id: "m5_hand_behind_shield", typename: M5HandBehindShieldScenario.getTypeName() },
+    { id: "m6_hand_debrief", typename: M6HandDebriefScenario.getTypeName() },
+    { id: "m6_shadow_edge", typename: M6ShadowEdgeScenario.getTypeName() },
   ]
 }

@@ -4,6 +4,7 @@
  * patient asks at LAO, hand can be taken, shield casts its shadow via dose().
  * M4: the trail is recorded from the first pedal tap; at case end the debrief
  * (trails + card) shows; Retry resets the case and records the next run.
+ * M6: shadow edge while the beam is on; debrief tells the hand-in-shadow time.
  * M5: intro card gates the first pedal; isodose lines; sources card; generated
  * room models; fixed teaching-model label.
  * Inputs: cameraObject, vertexMaterial; optional voice clips and model prefabs.
@@ -15,6 +16,7 @@ import { RunSummary, TrailRecorder, doseRatio, summarize } from "./Debrief"
 import { DebriefUI } from "./DebriefUI"
 import { IntroUI } from "./IntroUI"
 import { IsodoseLines } from "./IsodoseLines"
+import { ShadowEdge } from "./ShadowEdge"
 import { SourcesUI } from "./SourcesUI"
 import { ISO_X, ISO_Z, doseLevel } from "./Dose"
 import { FloorField } from "./FloorField"
@@ -90,6 +92,7 @@ export class UmbraMain extends BaseScriptComponent {
   intro!: IntroUI
   sources!: SourcesUI
   isodose!: IsodoseLines
+  shadowEdge!: ShadowEdge
   /** False while the intro card is up. */
   started: boolean = false
   private introPlaced: boolean = false
@@ -130,6 +133,7 @@ export class UmbraMain extends BaseScriptComponent {
     })
     this.field = new FloorField(this.worldRoot, additive, f)
     this.isodose = new IsodoseLines(this.worldRoot, additive, f)
+    this.shadowEdge = new ShadowEdge(this.worldRoot, additive, f)
     this.ring = new FootRing(this.worldRoot, mat, f)
     this.pedal = new Pedal(this.worldRoot, mat, pedalPos, () => this.onPedal())
     this.shield = new Shield(this.worldRoot, mat, additive, f, 95, -60)
@@ -242,10 +246,11 @@ export class UmbraMain extends BaseScriptComponent {
     this.room.update(dt)
     this.shield.update()
     const user = this.userLocalPosition()
-    this.recorder.tick(dt, user.x, user.z, this.state)
     this.hand.update(user, dt)
+    this.recorder.tick(dt, user.x, user.z, this.state, this.hand.holding)
     this.field.update(dt, this.state, this.state.beamElapsed)
     this.isodose.update(dt, this.state, this.state.beamElapsed)
+    this.shadowEdge.update(dt, this.state, this.state.beamElapsed)
     for (let i = 0; i < 2; i++) this.hud.setIsodoseLabel(i, this.isodose.labelPoint(i))
     this.ring.update(user, this.state)
     this.audio.setDoseLevel(doseLevel(this.ring.currentDose), this.state.beamOn)
@@ -283,7 +288,14 @@ export class UmbraMain extends BaseScriptComponent {
     this.hand.reset()
     const ct = this.cameraObject.getTransform()
     this.debrief.show(
-      { runIndex: runs.length - 1, redSeconds: latest.redSeconds, biggest: latest.biggest, ratio: this.lastRatio },
+      {
+        runIndex: runs.length - 1,
+        redSeconds: latest.redSeconds,
+        handSeconds: latest.handSeconds,
+        handShadowSeconds: latest.handShadowSeconds,
+        biggest: latest.biggest,
+        ratio: this.lastRatio,
+      },
       ct.getWorldPosition(),
       ct.getWorldRotation().multiplyVec3(new vec3(0, 0, -1)),
     )
