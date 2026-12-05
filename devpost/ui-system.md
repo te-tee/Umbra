@@ -79,9 +79,21 @@ They keep `showInFront` (1.4 m, slightly below eye level; may float over the nea
   2. **Verdict** (one of four, from `verdict()`): "You held their hand from the shadow." · "You held their hand, but in the scatter." · "Low dose, but the patient was alone." · "High dose, and the patient was alone."
   3. **Two rings:** *Your dose* = % of standing unshielded at the bed through the same case (sub-line: "of standing at the bed", or "first try: 2%" on retries; quiet RIM arc when low, amber→magenta above) · *Hand held* (s, sub-line "8 s of it shielded" / "not held").
   4. **One next line:** the fix for that verdict ("Fix: when they ask, shield up and take the hand from the shadow.").
-  5. Buttons: `Retry` (primary, no coach) · `With coach` (coached retry) · `Sources`.
+  5. Buttons: `Learn again` (Learn run) · `Assess` (primary) · `Sources` (small).
+  - R3a: an amber **gear line** under the verdict names the most important skipped item ("No lead glasses: your eyes got all of it.").
+  - R3b **Assess debrief:** headline = "Pass: you held their hand from the shadow." / "Try again: hold the hand 10 s, mostly from the shadow."; the next line is replaced by one line per cue ("RAO cine: out of direct scatter in 1.8 s"); the trail is revealed on the floor.
   Dropped after the play-test: "Biggest cost: 92% of your dose" (a share of *your own* small dose read as an alarm), "1.6× your first try" (a ratio of two small doses read as failure), seconds-in-shadow ring.
 - **Sources:** disclaimer, apron line, sources, floor-line legend, credits, `Back`.
+
+### Gear rack (R3a, `GearRack.ts`)
+Left of the start spot. Apron, thyroid collar, lead glasses, badge: code-built mid-tone props, each with a **cyan outline** (tap target). Tap = put on (goes on at pinch release). A small "Gown up" sign lists what is still on the rack and has `Ready`, which starts the case. **Every run starts with Prep** and the gear goes back on the rack between cases; in Assess the sign shows no list (remember the glasses yourself). The spoken time-out is first run only. The coach card says "Gown up first" during Prep.
+
+### Tooltips (R3a, `Tooltips.ts`)
+Learn runs only, after Prep: small glass chips on the X-ray tube, the detector and the shield's shadow. They name parts, never where to stand.
+
+### Run modes (R3b)
+- **Learn:** coach card, tooltips, floor field, ring, isodose lines, shadow edge, toast, countdown, dose tick.
+- **Assess:** only the doctor's voice (with subtitles), the ceiling monitors and the patient. Field, ring, isodose lines, shadow edge, coach card, tooltips, toast, countdown, cue arrow and tick are all hidden. The teaching label stays.
 
 ### Head-locked items
 Only the teaching label (low in view) and the coach card. No other HUD, no bottom nav.
@@ -101,7 +113,11 @@ Exactly one panel at a time: the coach card during the case, a floating card oth
 - No head-locked panels besides the coach card and the teaching label.
 - No numbers in µSv.
 
-## 9. LEAF done checks (R2)
+## 9. LEAF done checks
+R3a: `r3a_gown_up_tips` (tap gear on the rack, Ready ends Prep, skipped glasses reach the debrief, tooltips only on Learn runs).
+R3b: `r3b_assess` (cue responses and the Pass rule recomputed from samples; nothing dose-related visible during an Assess beam; card matches the recompute; trail revealed).
+
+R2:
 1. `r2_you_chip`: in the shadow → `You: covered`; out → `You: exposed`; far and unshielded → `You: low`. All match `youChip()` recomputed from `dose()`.
 2. `r2_one_panel_in_beam`: no coach card behind the intro; during the beam no floating card, the coach card shows Fluoro + your chip; it steps aside for the debrief (two rings).
 3. `r2_debrief_verdict`: `refTotal` and `share` recomputed from `dose()`; the four verdicts for back/bed/hand-open/hand-shielded runs; `Retry` → uncoached, `With coach` → coached.

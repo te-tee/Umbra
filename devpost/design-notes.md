@@ -66,3 +66,12 @@
 - **Hand circle crowded by the shield.** Fix: moved 20 cm further from the table toward the nurse.
 - **Patient's head hung off the table.** Fix: table 25 cm longer at the head end + a pillow (patient not moved: the chest is the scatter source).
 - **Footer duplicated** the head-locked teaching label. Fix: panels don't repeat it; the head label is the footer.
+
+## 2026-12-05 — R3a gown-up + R3b Assess (preview walk-through)
+
+- **Gown-up by tapping real gear** (Phyo: more immersive than toggles). Rack left of the start spot; apron, thyroid collar, lead glasses, badge with cyan outlines; a sign lists what's left and has Ready.
+- **Tap hung the simulated hand.** Hiding an item on pinch start left the interactor waiting for a release on a hidden object (real hands could glitch the same way). Fix: items go on at pinch release.
+- **Sign text collided** with the Ready button (four items listed). Fix: taller sign, re-spaced.
+- **Assess hides everything dose-related**: field, ring, isodose lines, shadow edge, coach card, tooltips, toast, countdown, cue arrow, tick. Doctor subtitles and the ceiling monitors stay (real cues a nurse has).
+- **Assess debrief**: Pass / Try again + one line per cue ("RAO cine: stayed in direct scatter"); trail revealed. Cue lines lifted 1.5 cm off the buttons.
+- Open: coach lines that still name the answer ("Shield up before it fires") vs the R3a rule "name the cue, never the answer".

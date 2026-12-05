@@ -145,6 +145,43 @@ export function verdict(r: RunSummary): Verdict {
   return r.share <= LOW_SHARE ? "aloneLow" : "aloneHigh"
 }
 
+/** R3b Assess target: hold the hand at least this many beam seconds, SHIELDED_FRACTION of it in the shadow. */
+export const ASSESS_HOLD_S = 10
+
+export function assessPass(r: RunSummary): boolean {
+  return r.handSeconds >= ASSESS_HOLD_S && r.handShadowSeconds / r.handSeconds >= SHIELDED_FRACTION
+}
+
+/** One beam start (a cue: the doctor fires) and how long you took to get out of direct scatter. */
+export interface CueResponse {
+  mode: BeamMode
+  tubeAngleDeg: number
+  /** Seconds from beam on until you were safe (shadowed, or dose below warnDose); 0 = already safe; null = never during that beam. */
+  seconds: number | null
+}
+
+/**
+ * Pure: every off -> on beam transition in the samples is a cue. "Safe" = in a
+ * shield's shadow or dose() below warnDose (the coach's warning level, so Assess
+ * judges you by the same line the Learn coach used).
+ */
+export function cueResponses(samples: TrailSample[], warnDose: number): CueResponse[] {
+  const out: CueResponse[] = []
+  for (let i = 0; i < samples.length; i++) {
+    const s = samples[i]
+    if (!s.beamOn || (i > 0 && samples[i - 1].beamOn)) continue
+    let seconds: number | null = null
+    for (let j = i; j < samples.length && samples[j].beamOn; j++) {
+      if (samples[j].shadowed || samples[j].dose < warnDose) {
+        seconds = (j - i) * SAMPLE_DT
+        break
+      }
+    }
+    out.push({ mode: s.mode, tubeAngleDeg: s.tubeAngleDeg, seconds })
+  }
+  return out
+}
+
 /** retry / first (lower = better). 1 when the first run had no dose. */
 export function doseRatio(first: RunSummary, retry: RunSummary): number {
   if (first.total <= 0) return 1

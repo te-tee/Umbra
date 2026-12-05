@@ -71,6 +71,7 @@ export function coachWords(a: CoachAdvice): { title: string; body: string } {
     goodHandShadow: { title: "Good", body: "Holding their hand\nfrom the shadow." },
     goodShadow: { title: "Good", body: "You're in the\nshield's shadow." },
     lowHere: { title: "Low scatter here", body: "Stay within reach\nof the patient's hand." },
+    gownUp: { title: "Gown up first", body: "Tap your gear on the rack\nto your left, then Ready." },
   }
   return words[a.id]
 }

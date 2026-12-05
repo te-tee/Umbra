@@ -4,7 +4,7 @@
  * from dose(); four runs give the four verdicts (stood back alone -> aloneLow at a
  * few %, stood at the bed alone -> aloneHigh, held the hand in the open ->
  * handExposed, held it from the shadow -> handShadow). Live: the debrief's
- * "With coach" button starts a coached retry, "Retry" an uncoached one.
+ * "Learn again" button starts a Learn (coached) run, "Assess" an Assess run.
  */
 import { Scenario } from "Leaf.lspkg/Scenarios/scenario/Scenario"
 import { expect } from "Leaf.lspkg/Utils/common/Expect"
@@ -83,14 +83,16 @@ export class R2DebriefVerdictScenario extends Scenario {
       await sleep(400)
       print(`[r2] card: "${main.debrief.lastVerdictText.replace(/\n/g, " ")}" | ${main.debrief.lastNextText.replace(/\n/g, " ")}`)
       expect(main.debrief.lastVerdictText.length > 0 && main.debrief.lastNextText.length > 0, "verdict + next line shown").toBe(true)
-      await press("RetryButton")
-      expect(main.coached, "Retry -> no coach").toBe(false)
+      await press("AssessButton")
+      expect(main.mode, "Assess button -> Assess run").toBe("assess")
+      expect(main.coached, "Assess is not coached").toBe(false)
       main.onPedal()
       await sleep(500)
       main.showDebrief()
       await sleep(400)
-      await press("CoachedButton")
-      expect(main.coached, "With coach -> coached retry").toBe(true)
+      await press("RetryButton")
+      expect(main.mode, "Learn again -> Learn run").toBe("learn")
+      expect(main.coached, "Learn is coached").toBe(true)
       expect(main.debrief.visible, "debrief closed").toBe(false)
     } finally {
       main.resetSession()

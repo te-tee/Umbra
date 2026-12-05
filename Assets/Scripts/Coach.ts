@@ -30,6 +30,7 @@ export type CoachId =
   | "goodHandShadow" // holding the hand from the shadow
   | "goodShadow" // in the shadow
   | "lowHere" // beam on, low scatter, tube on the doctor's side
+  | "gownUp" // R3a Prep: put on the gear from the rack (set by main, not by coach())
 
 export interface CoachInput {
   state: DoseState

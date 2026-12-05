@@ -13,14 +13,20 @@
  * R2: "Umbra glass" UI (devpost/ui-system.md). The coach card travels with you and
  * carries the case status (phase, beam, your chip from youChip()). Debrief = verdict,
  * your dose as % of standing at the bed, hand held, one fix line; Retry or With coach.
+ * R3a: after Start comes Prep: gown up from the rack (apron, collar, glasses, badge),
+ * then Ready starts the doctor's time-out; skipped gear reaches the debrief. Learn runs
+ * show in-place tooltips on the tube, detector and shield shadow.
+ * R3b: two run modes. Learn = coach, tooltips, field, ring, isodose lines, tick.
+ * Assess = only the doctor's voice and the patient (nothing dose-related shows);
+ * its debrief reveals the trail, Pass / Try again and one line per cue.
  * Must not: compute dose (Dose.ts) or move the camera (move worldRoot instead).
  */
 import { CaseState } from "./CaseState"
 import { CoachAdvice, WARN_DOSE, coach } from "./Coach"
 import { CoachUI } from "./CoachUI"
 import { CueArrow } from "./CueArrow"
-import { RunSummary, TrailRecorder, doseRatio, summarize, verdict } from "./Debrief"
-import { DebriefUI } from "./DebriefUI"
+import { RunSummary, TrailRecorder, assessPass, cueResponses, doseRatio, summarize, verdict } from "./Debrief"
+import { DebriefUI, RunMode } from "./DebriefUI"
 import { IntroUI } from "./IntroUI"
 import { IsodoseLines } from "./IsodoseLines"
 import { LabShell } from "./LabShell"
@@ -28,6 +34,8 @@ import { ShadowEdge } from "./ShadowEdge"
 import { SourcesUI } from "./SourcesUI"
 import { ISO_X, ISO_Z, YouChip, doseLevel, youChip } from "./Dose"
 import { FloorField } from "./FloorField"
+import { Gear, GearId, GearRack } from "./GearRack"
+import { Tooltips } from "./Tooltips"
 import { FootRing } from "./FootRing"
 import { PatientHand } from "./PatientHand"
 import { Room } from "./Room"
@@ -147,6 +155,10 @@ export class UmbraMain extends BaseScriptComponent {
   isodose!: IsodoseLines
   shadowEdge!: ShadowEdge
   coachUI!: CoachUI
+  rack!: GearRack
+  tips!: Tooltips
+  /** R3a: true from Start until Ready (or the first beam): gown-up time. */
+  prep: boolean = false
   /** "You" chip this frame (for tests). */
   you: YouChip = { state: "ready", level: 0 }
   /** True while the debrief was open when Sources opened (Back returns to it). */
@@ -156,7 +168,7 @@ export class UmbraMain extends BaseScriptComponent {
   /** 0 = first run; Retry counts up. */
   runNumber: number = 0
   /** The coach gives instructions this run (first run, or "With coach" on the debrief). Warnings show always. */
-  coached: boolean = true
+  mode: RunMode = "learn"
   private lastWarnBeep: number = -1e9
   private wasWarning: boolean = false
   /** False while the intro card is up. */
@@ -178,6 +190,16 @@ export class UmbraMain extends BaseScriptComponent {
   private cueQueued: boolean = false
   private timers: Timed[] = []
   private clock: number = 0
+
+  /** Learn runs are coached; Assess runs are not. */
+  get coached(): boolean {
+    return this.mode === "learn"
+  }
+
+  /** Assess: hide everything dose-related. */
+  get assess(): boolean {
+    return this.mode === "assess"
+  }
 
   get holdingHand(): boolean {
     return this.hand ? this.hand.holding : false
@@ -221,10 +243,12 @@ export class UmbraMain extends BaseScriptComponent {
     this.hud.labelShield(this.shield.panel, LEAD_TOP)
     if (this.labShell) this.hud.placeSign("XraySign", "X-RAY IN USE", this.labShell.signPos, this.labShell.signYawDeg)
     this.trails = new TrailView(this.worldRoot, additive, f)
-    this.debrief = new DebriefUI(this.worldRoot, mat, (coached) => this.retry(coached), () => this.openSources())
+    this.debrief = new DebriefUI(this.worldRoot, mat, (mode) => this.retry(mode), () => this.openSources())
     this.sources = new SourcesUI(this.worldRoot, mat, () => this.closeSources())
     this.intro = new IntroUI(this.worldRoot, mat, () => this.startCase())
     this.coachUI = new CoachUI(this.worldRoot, mat)
+    this.rack = new GearRack(this.worldRoot, mat, f, (id) => this.onGearTaken(id), () => this.gownUpDone())
+    this.tips = new Tooltips(mat, this.room.cArmPivot, this.shield.panel)
     this.audio = new UmbraAudio(this.worldRoot, this.room.cArmPivot, this.room.doctorHead, this.voiceStayClip || null, this.voiceThanksClip || null)
 
     this.state.shields = [this.shield.segment]
@@ -242,6 +266,7 @@ export class UmbraMain extends BaseScriptComponent {
     this.debrief.bind()
     this.sources.bind()
     this.intro.bind()
+    this.rack.bind()
     this.placeIntro()
   }
 
@@ -250,13 +275,45 @@ export class UmbraMain extends BaseScriptComponent {
     this.intro.card.showInFront(ct.getWorldPosition(), ct.getWorldRotation().multiplyVec3(new vec3(0, 0, -1)))
   }
 
-  /** Start button: hide the intro; the doctor calls the time-out, then runs the case. */
+  /** Start button: hide the intro and go to Prep (gown up). The doctor waits for Ready. */
   startCase(): void {
     if (this.started) return
     this.started = true
     this.intro.card.hide()
+    this.beginPrep()
+  }
+
+  /** Prep: the rack is live and the coach says "Gown up first". Also used by LEAF after a reset. */
+  beginPrep(): void {
+    this.prep = true
+    this.rack.setActive(true, !this.assess) // Assess: no "what's left" list, remember the glasses yourself
+  }
+
+  /** Gear the nurse put on (live view of the rack). */
+  get gear(): Gear {
+    return this.rack.worn
+  }
+
+  private onGearTaken(_id: GearId): void {
+    this.audio.playChime()
+  }
+
+  /** Ready on the gown-up sign: Prep ends, the doctor calls the time-out, then runs the case. */
+  gownUpDone(): void {
+    if (!this.prep) return
+    this.endPrep()
+    // The spoken time-out opens the session; later runs start after a short gap.
+    if (this.runNumber > 0) {
+      this.armCue(RETRY_GAP_S)
+      return
+    }
     this.armCue(TIMEOUT_S)
     if (this.autoRun) this.say("timeout", "“Time out, everyone…”", 4)
+  }
+
+  private endPrep(): void {
+    this.prep = false
+    this.rack.setActive(false)
   }
 
   /** Doctor speaks + subtitle. */
@@ -292,7 +349,7 @@ export class UmbraMain extends BaseScriptComponent {
     const due = this.timers.filter((t) => t.at <= this.clock)
     this.timers = this.timers.filter((t) => t.at > this.clock)
     for (const t of due) t.fn()
-    if (!this.autoRun || !this.started || this.state.phase !== "ready" || this.cueQueued) return
+    if (!this.autoRun || !this.started || this.prep || this.state.phase !== "ready" || this.cueQueued) return
     if (this.debrief.card.visible || this.sources.card.visible) return
     this.cueWait -= dt
     if (this.cueWait <= 0) this.cueStep()
@@ -322,6 +379,7 @@ export class UmbraMain extends BaseScriptComponent {
   /** The doctor's pedal: run the next step (ignored unless ready). Tests call this directly. */
   onPedal(): void {
     if (!this.started) return
+    if (this.prep) this.endPrep() // tests drive the beam directly: gown-up is over
     if (this.state.phase === "ready" && this.state.stepIndex === 0 && !this.recorder.isRecording) this.recorder.start()
     if (!this.state.pressPedal()) return
     this.room.swingTo(this.state.step.angleDeg)
@@ -376,14 +434,24 @@ export class UmbraMain extends BaseScriptComponent {
     this.field.update(dt, this.state, this.state.beamElapsed)
     this.isodose.update(dt, this.state, this.state.beamElapsed)
     this.shadowEdge.update(dt, this.state, this.state.beamElapsed)
-    for (let i = 0; i < 2; i++) this.hud.setIsodoseLabel(i, this.isodose.labelPoint(i))
+    for (let i = 0; i < 2; i++) this.hud.setIsodoseLabel(i, this.assess ? null : this.isodose.labelPoint(i))
     this.ring.update(user, this.state)
-    this.audio.setDoseLevel(doseLevel(this.ring.currentDose), this.state.beamOn)
+    if (this.assess) {
+      // Assess: only the doctor's voice and the patient remain.
+      this.field.sceneObject.enabled = false
+      this.isodose.sceneObject.enabled = false
+      this.shadowEdge.sceneObject.enabled = false
+      this.ring.sceneObject.enabled = false
+    } else {
+      this.field.sceneObject.enabled = true
+      this.ring.sceneObject.enabled = true
+    }
+    this.audio.setDoseLevel(doseLevel(this.ring.currentDose), this.state.beamOn && !this.assess)
 
     const counting = this.state.phase === "countdown"
-    this.hud.setCountdown(counting ? this.state.countdownLeft : 0, this.state.step.label)
-    this.arrow.update(counting || this.room.isSwinging, this.cameraObject, this.room.cArmPivot.getTransform().getWorldPosition())
-    this.updateToast(user)
+    this.hud.setCountdown(counting && !this.assess ? this.state.countdownLeft : 0, this.state.step.label)
+    this.arrow.update((counting || this.room.isSwinging) && !this.assess, this.cameraObject, this.room.cArmPivot.getTransform().getWorldPosition())
+    if (!this.assess) this.updateToast(user)
 
     const ct = this.cameraObject.getTransform()
     this.hud.update(ct.getWorldPosition(), ct.getWorldRotation().multiplyVec3(new vec3(0, 0, -1)))
@@ -413,14 +481,20 @@ export class UmbraMain extends BaseScriptComponent {
       swinging: this.room.isSwinging,
       coached: this.coached,
     })
-    this.advice = advice
+    if (this.prep && this.state.phase !== "ready") this.endPrep() // a beam started some other way
+    // Prep overrides the coach: gown up first (every run that starts in Prep, coached or not).
+    const shown: CoachAdvice = this.prep ? { id: "gownUp", warn: false, steps: 0, dose: 0 } : advice
+    this.advice = shown
     this.you = youChip(user.x, user.z, this.state, WARN_DOSE)
     const p = this.state.phase
     const beam = p === "countdown" ? "countdown" : !this.state.beamOn ? "off" : this.state.mode === "cine" ? "cine" : "fluoro"
     const status = { phase: this.phaseIndex(), beam, countdownLeft: this.state.countdownLeft, you: this.you } as const
-    const show = this.started && p !== "done" && !cardOpen
-    this.coachUI.update(advice, status, show, ct.getWorldPosition(), ct.getWorldRotation(), dt)
-    if (advice.warn && !this.wasWarning && this.clock - this.lastWarnBeep >= WARN_BEEP_GAP_S) {
+    const show = this.started && p !== "done" && !cardOpen && (!this.assess || this.prep)
+    this.coachUI.update(shown, status, show, ct.getWorldPosition(), ct.getWorldRotation(), dt)
+    // Learn-run tooltips: coached runs only, after Prep, while the case runs and no card is open.
+    this.tips.setVisible(this.coached && show && !this.prep)
+    this.tips.update(ct.getWorldPosition())
+    if (advice.warn && !this.assess && !this.wasWarning && this.clock - this.lastWarnBeep >= WARN_BEEP_GAP_S) {
       this.audio.playWarn()
       this.lastWarnBeep = this.clock
     }
@@ -450,20 +524,23 @@ export class UmbraMain extends BaseScriptComponent {
     this.debrief.show(
       {
         runIndex: runs.length - 1,
-        coached: this.coached,
+        mode: this.mode,
         verdict: verdict(latest),
         share: latest.share,
         firstShare: runs.length > 1 ? first.share : null,
         handSeconds: latest.handSeconds,
         handShadowSeconds: latest.handShadowSeconds,
+        gear: { ...this.rack.worn },
+        pass: assessPass(latest),
+        cues: cueResponses(runs[runs.length - 1], WARN_DOSE),
       },
       ct.getWorldPosition(),
       ct.getWorldRotation().multiplyVec3(new vec3(0, 0, -1)),
     )
   }
 
-  /** Retry: back to step 1; past runs are kept for the next debrief. coached: the coach instructs this run. */
-  retry(coached: boolean = false): void {
+  /** Retry: back to step 1; past runs are kept for the next debrief. mode: Learn (coached, field) or Assess. */
+  retry(mode: RunMode = "learn", gownUp: boolean = true): void {
     this.debrief.hide()
     this.sources.card.hide()
     this.trails.hide()
@@ -473,16 +550,24 @@ export class UmbraMain extends BaseScriptComponent {
     this.timers = []
     this.armCue(RETRY_GAP_S)
     this.runNumber++
-    this.coached = coached
+    this.mode = mode
+    // Every case starts with gowning up: the gear goes back on the rack (taken off between cases).
+    this.endPrep()
+    if (gownUp) {
+      this.rack.reset()
+      this.beginPrep()
+    }
   }
 
   /** Forget all runs (LEAF hygiene). */
   resetSession(): void {
+    this.endPrep()
+    this.rack.reset()
     this.recorder.clear()
     this.trails.clear()
     this.lastSummaries = []
     this.lastRatio = null
-    this.retry(true)
+    this.retry("learn", false) // LEAF hygiene: no Prep, the doctor may cue right away
     this.runNumber = 0
   }
 

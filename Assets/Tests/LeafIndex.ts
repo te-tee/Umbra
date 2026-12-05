@@ -20,6 +20,8 @@ import { R1CoachWarnsScenario } from "./R1CoachWarnsScenario"
 import { R2YouChipScenario } from "./R2YouChipScenario"
 import { R2DebriefVerdictScenario } from "./R2DebriefVerdictScenario"
 import { R2OnePanelScenario } from "./R2OnePanelScenario"
+import { R3aGownUpScenario } from "./R3aGownUpScenario"
+import { R3bAssessScenario } from "./R3bAssessScenario"
 
 @component
 export class LeafIndex extends BaseScriptComponent {
@@ -45,5 +47,7 @@ export class LeafIndex extends BaseScriptComponent {
     { id: "r2_you_chip", typename: R2YouChipScenario.getTypeName() },
     { id: "r2_debrief_verdict", typename: R2DebriefVerdictScenario.getTypeName() },
     { id: "r2_one_panel_in_beam", typename: R2OnePanelScenario.getTypeName() },
+    { id: "r3a_gown_up_tips", typename: R3aGownUpScenario.getTypeName() },
+    { id: "r3b_assess", typename: R3bAssessScenario.getTypeName() },
   ]
 }
