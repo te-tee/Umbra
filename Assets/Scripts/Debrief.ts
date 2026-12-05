@@ -5,9 +5,20 @@
  *  - TrailRecorder: samples the user's floor position every SAMPLE_DT seconds.
  *  - summarize(): relative total, seconds in red, biggest single cost, apron vs eyes.
  *  - doseRatio(): retry total / first-try total (lower is better).
+ *  - R2: refTotal = what you'd get standing unshielded at the bed (the hand spot)
+ *    through the same case; share = total / refTotal is the debrief's one dose
+ *    number. verdict() turns a run into one of four lessons.
  * Relative units only; the card never shows the total itself, only ratios/shares.
  */
-import { BeamMode, DoseState, ISO_X, ISO_Z, dose, doseLevel, inShadow } from "./Dose"
+import { BeamMode, DoseState, FloorPoint, ISO_X, ISO_Z, dose, doseLevel, inShadow } from "./Dose"
+
+/** Where the nurse stands to hold the hand (PatientHand: HAND_X, ISO_Z + HAND_DZ + SPOT_OUT_CM). Reference for share. */
+export const BEDSIDE_REF: FloorPoint = { x: -20, z: ISO_Z + 26 + 75 }
+/** share at or below this = "low dose" (vs the hand circle: standing 2.5 m back ~17%, the start spot ~45%). */
+export const LOW_SHARE = 0.25
+/** Holding the hand counts from this many beam seconds, and "from the shadow" from this shielded fraction. */
+export const HELD_MIN_S = 3
+export const SHIELDED_FRACTION = 0.7
 
 export const SAMPLE_DT = 0.25
 /** doseLevel at or above this counts as "in the red". */
@@ -63,20 +74,34 @@ export interface RunSummary {
   handSeconds: number
   /** The part of handSeconds spent in a shield's shadow. */
   handShadowSeconds: number
+  /** Beam-on seconds, and the part of them you stood in a shield's shadow (R2 ring stat). */
+  beamSeconds: number
+  shadowSeconds: number
+  /** Same case, standing unshielded at BEDSIDE_REF; and total / refTotal (0 when no beam). */
+  refTotal: number
+  share: number
   /** Largest share by (zone, beam mode); null when the run had no dose. */
   biggest: CostGroup | null
   groups: CostGroup[]
 }
 
-export function summarize(samples: TrailSample[]): RunSummary {
+export function summarize(samples: TrailSample[], ref: FloorPoint = BEDSIDE_REF): RunSummary {
   let total = 0
+  let refTotal = 0
   let red = 0
   let held = 0
   let heldShadowed = 0
+  let beam = 0
+  let shadowed = 0
   const map: { [k: string]: { zone: Zone; mode: BeamMode; n: number; dose: number } } = {}
   for (const s of samples) {
     total += s.dose * SAMPLE_DT
+    refTotal += dose(ref.x, ref.z, { beamOn: s.beamOn, mode: s.mode, tubeAngleDeg: s.tubeAngleDeg }) * SAMPLE_DT
     if (doseLevel(s.dose) >= RED_LEVEL) red++
+    if (s.beamOn) {
+      beam++
+      if (s.shadowed) shadowed++
+    }
     if (s.beamOn && s.holding) {
       held++
       if (s.shadowed) heldShadowed++
@@ -101,9 +126,23 @@ export function summarize(samples: TrailSample[]): RunSummary {
     redSeconds: red * SAMPLE_DT,
     handSeconds: held * SAMPLE_DT,
     handShadowSeconds: heldShadowed * SAMPLE_DT,
+    beamSeconds: beam * SAMPLE_DT,
+    shadowSeconds: shadowed * SAMPLE_DT,
+    refTotal,
+    share: refTotal > 0 ? total / refTotal : 0,
     biggest: groups.length > 0 ? groups[0] : null,
     groups,
   }
+}
+
+/** The run's lesson: did you hold the hand, and was it from the shadow / at low dose? */
+export type Verdict = "handShadow" | "handExposed" | "aloneLow" | "aloneHigh"
+
+export function verdict(r: RunSummary): Verdict {
+  if (r.handSeconds >= HELD_MIN_S) {
+    return r.handShadowSeconds / r.handSeconds >= SHIELDED_FRACTION ? "handShadow" : "handExposed"
+  }
+  return r.share <= LOW_SHARE ? "aloneLow" : "aloneHigh"
 }
 
 /** retry / first (lower = better). 1 when the first run had no dose. */

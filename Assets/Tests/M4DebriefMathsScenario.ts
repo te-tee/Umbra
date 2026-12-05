@@ -7,7 +7,6 @@ import { Scenario } from "Leaf.lspkg/Scenarios/scenario/Scenario"
 import { expect } from "Leaf.lspkg/Utils/common/Expect"
 import { APRON_TRANSMISSION, RED_LEVEL, SAMPLE_DT, TrailRecorder, TrailSample, doseRatio, sampleAt, summarize } from "../Scripts/Debrief"
 import { BeamMode, DoseState, ISO_X, ISO_Z, dose, doseLevel } from "../Scripts/Dose"
-import { biggestText, ratioText } from "../Scripts/DebriefUI"
 
 function block(n: number, x: number, z: number, beamOn: boolean, mode: BeamMode, angle: number): TrailSample[] {
   const s: DoseState = { beamOn, mode, tubeAngleDeg: angle }
@@ -63,7 +62,7 @@ export class M4DebriefMathsScenario extends Scenario {
 
     // Biggest single cost: 6 s at the table edge during cine.
     const big = a.biggest!
-    print(`[m4] biggest: ${biggestText(big)} | groups=${a.groups.length}`)
+    print(`[m4] biggest: ${big.zone} / ${big.mode} ${big.seconds}s ${Math.round(big.share * 100)}% | groups=${a.groups.length}`)
     expect(big.zone, "biggest zone").toBe("at the table edge")
     expect(big.mode, "biggest mode").toBe("cine")
     expect(big.seconds, "biggest seconds").toBeCloseTo(6, 9)
@@ -79,7 +78,7 @@ export class M4DebriefMathsScenario extends Scenario {
 
     // Ratio = retry / first, recomputed from dose().
     const ratio = doseRatio(a, b)
-    print(`[m4] ratio=${ratio.toFixed(4)} expected=${(rb.total / ra.total).toFixed(4)} -> "${ratioText(ratio)}"`)
+    print(`[m4] ratio=${ratio.toFixed(4)} expected=${(rb.total / ra.total).toFixed(4)}`)
     expect(ratio, "ratio matches dose()").toBeCloseTo(rb.total / ra.total, 9)
     expect(ratio < 1, "standing back lowers the dose").toBe(true)
     expect(doseRatio(offOnly, a), "first run with no dose -> 1").toBe(1)

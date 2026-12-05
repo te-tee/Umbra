@@ -9,7 +9,7 @@ import { sleep } from "Leaf.lspkg/Utils/common/Utils"
 import { CASE_STEPS } from "../Scripts/CaseState"
 import { SAMPLE_DT, TrailSample } from "../Scripts/Debrief"
 import { ISO_X, ISO_Z, dose } from "../Scripts/Dose"
-import { ratioText } from "../Scripts/DebriefUI"
+import { pctText } from "../Scripts/DebriefUI"
 import { UmbraMain } from "../Scripts/UmbraMain"
 import { fmt, getMain, placeUserAt, waitFor } from "./UmbraTestUtils"
 
@@ -65,7 +65,7 @@ export class M4TwoRunsTwoTrailsScenario extends Scenario {
       await playCase(main, "first try")
       expect(main.trails.visibleCount, "one trail after first try").toBe(1)
       expect(main.lastRatio === null, "no ratio on first try").toBe(true)
-      print(`[m4] first try at (${fmt(p1.x, 1)}, ${fmt(p1.z, 1)}): ${main.debrief.lastBodyText.replace(/\n/g, " | ")}`)
+      print(`[m4] first try at (${fmt(p1.x, 1)}, ${fmt(p1.z, 1)}): ${main.debrief.lastVerdictText.replace(/\n/g, " ")} | dose ${main.debrief.lastStats[0].number}`)
 
       main.retry()
       await sleep(300)
@@ -90,11 +90,16 @@ export class M4TwoRunsTwoTrailsScenario extends Scenario {
       const a1 = analyticTotal(main, w1.x, w1.z)
       const a2 = analyticTotal(main, w2.x, w2.z)
       print(`[m4] samples=${runs[0].length}/${runs[1].length} totals=${fmt(t1)}/${fmt(t2)} ratio shown=${fmt(shown, 4)} recomputed=${fmt(t2 / t1, 4)} analytic=${fmt(a2 / a1, 4)}`)
-      print(`[m4] card: "${main.debrief.lastRatioText}"`)
+      print(`[m4] card: dose "${main.debrief.lastStats[0].number}" sub "${main.debrief.lastStats[0].sub}"`)
       expect(shown, "shown ratio = recomputed from dose()").toBeCloseTo(t2 / t1, 6)
       expect(Math.abs(shown / (a2 / a1) - 1) < 0.1, "ratio within 10% of the analytic dose() ratio").toBe(true)
       expect(shown < 1, "standing back beats the first try").toBe(true)
-      expect(main.debrief.lastRatioText, "card text").toBe(ratioText(shown))
+      // R2: the card shows each run as a share of standing at the bed; the retry's sub-line names the first try.
+      const s1 = main.lastSummaries[0].share
+      const s2 = main.lastSummaries[1].share
+      expect(Math.abs(s2 / s1 / shown - 1) < 0.05, "share ratio ≈ dose ratio (same case, same reference)").toBe(true)
+      expect(main.debrief.lastStats[0].number, "card: retry share").toBe(pctText(s2))
+      expect(main.debrief.lastStats[0].sub, "card: first try share").toBe("first try: " + pctText(s1))
     } finally {
       rootT.setLocalPosition(origin)
       main.resetSession()

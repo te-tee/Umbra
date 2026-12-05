@@ -12,13 +12,11 @@
  * Light text only (additive display). World labels yaw-billboard to the user.
  */
 
-const WHITE = new vec4(0.95, 0.97, 1.0, 1)
-const AMBER = new vec4(1.0, 0.75, 0.3, 1)
-
-import { PANEL, panelMaterial } from "./CardUI"
+import { AMBER_TEXT as AMBER, PANEL, TEXT as WHITE, panelMaterial } from "./CardUI"
 import { ColorMesh } from "./MeshKit"
 
-export const TEACHING_LABEL = "Teaching model, not a dosimeter"
+/** R2: the label doubles as the panel footer (ui-system.md §4). */
+export const TEACHING_LABEL = "Teaching model, not a dosimeter · All people fictional"
 /** Teaching label offset from the head, cm (camera frame): low in view, ~1 m out. */
 const TEACHING_OFFSET = new vec3(0, -29, -100)
 
@@ -108,7 +106,7 @@ export class UmbraHudUI {
     this.teaching.text.renderOrder = 200
     this.teaching.show(TEACHING_LABEL, WHITE)
     const pill = new ColorMesh()
-    pill.addRoundedRect(0, 0, -0.05, 6.6, 0.9, 0.8, PANEL) // label-local units (scale 2.6)
+    pill.addRoundedRect(0, 0, -0.05, 11.2, 0.9, 0.8, PANEL) // label-local units (scale 2.6)
     const backing = pill.build(this.teaching.obj, "TeachingBacking", panelMaterial(material))
     ;(backing.getComponent("Component.RenderMeshVisual") as RenderMeshVisual).renderOrder = 199
     this.isodose = ["2×", "4×"].map((s, i) => {

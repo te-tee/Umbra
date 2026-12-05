@@ -10,20 +10,23 @@
  * speaks the time-out, then cues each step ("Fluoro", "Going LAO", "Cine!"),
  * with subtitles and the beam state on the ceiling monitors. No nurse pedal.
  * Inputs: cameraObject, vertexMaterial; optional voice clips and model prefabs.
+ * R2: "Umbra glass" UI (devpost/ui-system.md). The coach card travels with you and
+ * carries the case status (phase, beam, your chip from youChip()). Debrief = verdict,
+ * your dose as % of standing at the bed, hand held, one fix line; Retry or With coach.
  * Must not: compute dose (Dose.ts) or move the camera (move worldRoot instead).
  */
 import { CaseState } from "./CaseState"
-import { CoachAdvice, coach } from "./Coach"
+import { CoachAdvice, WARN_DOSE, coach } from "./Coach"
 import { CoachUI } from "./CoachUI"
 import { CueArrow } from "./CueArrow"
-import { RunSummary, TrailRecorder, doseRatio, summarize } from "./Debrief"
+import { RunSummary, TrailRecorder, doseRatio, summarize, verdict } from "./Debrief"
 import { DebriefUI } from "./DebriefUI"
 import { IntroUI } from "./IntroUI"
 import { IsodoseLines } from "./IsodoseLines"
 import { LabShell } from "./LabShell"
 import { ShadowEdge } from "./ShadowEdge"
 import { SourcesUI } from "./SourcesUI"
-import { ISO_X, ISO_Z, doseLevel } from "./Dose"
+import { ISO_X, ISO_Z, YouChip, doseLevel, youChip } from "./Dose"
 import { FloorField } from "./FloorField"
 import { FootRing } from "./FootRing"
 import { PatientHand } from "./PatientHand"
@@ -144,10 +147,16 @@ export class UmbraMain extends BaseScriptComponent {
   isodose!: IsodoseLines
   shadowEdge!: ShadowEdge
   coachUI!: CoachUI
+  /** "You" chip this frame (for tests). */
+  you: YouChip = { state: "ready", level: 0 }
+  /** True while the debrief was open when Sources opened (Back returns to it). */
+  private sourcesFromDebrief: boolean = false
   /** Coach advice this frame (for tests). */
   advice: CoachAdvice | null = null
-  /** 0 = first (coached) run; Retry counts up. */
+  /** 0 = first run; Retry counts up. */
   runNumber: number = 0
+  /** The coach gives instructions this run (first run, or "With coach" on the debrief). Warnings show always. */
+  coached: boolean = true
   private lastWarnBeep: number = -1e9
   private wasWarning: boolean = false
   /** False while the intro card is up. */
@@ -212,7 +221,7 @@ export class UmbraMain extends BaseScriptComponent {
     this.hud.labelShield(this.shield.panel, LEAD_TOP)
     if (this.labShell) this.hud.placeSign("XraySign", "X-RAY IN USE", this.labShell.signPos, this.labShell.signYawDeg)
     this.trails = new TrailView(this.worldRoot, additive, f)
-    this.debrief = new DebriefUI(this.worldRoot, mat, () => this.retry(), () => this.openSources())
+    this.debrief = new DebriefUI(this.worldRoot, mat, (coached) => this.retry(coached), () => this.openSources())
     this.sources = new SourcesUI(this.worldRoot, mat, () => this.closeSources())
     this.intro = new IntroUI(this.worldRoot, mat, () => this.startCase())
     this.coachUI = new CoachUI(this.worldRoot, mat)
@@ -298,7 +307,8 @@ export class UmbraMain extends BaseScriptComponent {
     return (this.state.mode === "cine" ? "CINE\n" : "FLUORO\n") + proj
   }
 
-  private openSources(): void {
+  openSources(): void {
+    this.sourcesFromDebrief = this.debrief.visible
     this.debrief.hide()
     const ct = this.cameraObject.getTransform()
     this.sources.card.showInFront(ct.getWorldPosition(), ct.getWorldRotation().multiplyVec3(new vec3(0, 0, -1)))
@@ -306,7 +316,7 @@ export class UmbraMain extends BaseScriptComponent {
 
   private closeSources(): void {
     this.sources.card.hide()
-    this.debrief.reopen()
+    if (this.sourcesFromDebrief) this.debrief.reopen()
   }
 
   /** The doctor's pedal: run the next step (ignored unless ready). Tests call this directly. */
@@ -377,6 +387,7 @@ export class UmbraMain extends BaseScriptComponent {
 
     const ct = this.cameraObject.getTransform()
     this.hud.update(ct.getWorldPosition(), ct.getWorldRotation().multiplyVec3(new vec3(0, 0, -1)))
+    for (const c of [this.intro.card, this.debrief.card, this.sources.card]) c.tick(dt)
     const card = [this.intro.card, this.debrief.card, this.sources.card].find((c) => c.visible)
     this.updateCoach(user, dt, card !== undefined, ct)
     this.hud.followHead(ct.getWorldPosition(), ct.getWorldRotation(), card ? card.root : null, card ? card.halfH : 0)
@@ -400,12 +411,15 @@ export class UmbraMain extends BaseScriptComponent {
       handActive: this.hand.active,
       holding: this.hand.holding,
       swinging: this.room.isSwinging,
-      coached: this.runNumber === 0,
+      coached: this.coached,
     })
     this.advice = advice
-    const firstBeamDone = this.state.stepIndex > 0 || this.state.phase !== "ready"
-    const step = this.state.phase === "done" ? 4 : firstBeamDone ? this.state.stepIndex + 1 : 0
-    this.coachUI.update(advice, step, cardOpen, ct.getWorldPosition(), ct.getWorldRotation(), dt)
+    this.you = youChip(user.x, user.z, this.state, WARN_DOSE)
+    const p = this.state.phase
+    const beam = p === "countdown" ? "countdown" : !this.state.beamOn ? "off" : this.state.mode === "cine" ? "cine" : "fluoro"
+    const status = { phase: this.phaseIndex(), beam, countdownLeft: this.state.countdownLeft, you: this.you } as const
+    const show = this.started && p !== "done" && !cardOpen
+    this.coachUI.update(advice, status, show, ct.getWorldPosition(), ct.getWorldRotation(), dt)
     if (advice.warn && !this.wasWarning && this.clock - this.lastWarnBeep >= WARN_BEEP_GAP_S) {
       this.audio.playWarn()
       this.lastWarnBeep = this.clock
@@ -413,13 +427,21 @@ export class UmbraMain extends BaseScriptComponent {
     this.wasWarning = advice.warn
   }
 
+  /** Stepper index into PHASES: Prep until the first beam, then the running/next step, Debrief at the end. */
+  phaseIndex(): number {
+    if (this.state.phase === "done") return 4
+    const firstBeamDone = this.state.stepIndex > 0 || this.state.phase !== "ready"
+    return firstBeamDone ? this.state.stepIndex + 1 : 0
+  }
+
   /** Case over: freeze the trail, draw first + latest runs, show the card. */
   showDebrief(): void {
     this.recorder.stop()
     const runs = this.recorder.runs
     if (runs.length === 0) return
-    const first = summarize(runs[0])
-    const latest = summarize(runs[runs.length - 1])
+    const ref = { x: this.hand.spotX, z: this.hand.spotZ }
+    const first = summarize(runs[0], ref)
+    const latest = summarize(runs[runs.length - 1], ref)
     this.lastSummaries = runs.length > 1 ? [first, latest] : [first]
     this.lastRatio = runs.length > 1 ? doseRatio(first, latest) : null
     this.trails.show(runs)
@@ -428,19 +450,20 @@ export class UmbraMain extends BaseScriptComponent {
     this.debrief.show(
       {
         runIndex: runs.length - 1,
-        redSeconds: latest.redSeconds,
+        coached: this.coached,
+        verdict: verdict(latest),
+        share: latest.share,
+        firstShare: runs.length > 1 ? first.share : null,
         handSeconds: latest.handSeconds,
         handShadowSeconds: latest.handShadowSeconds,
-        biggest: latest.biggest,
-        ratio: this.lastRatio,
       },
       ct.getWorldPosition(),
       ct.getWorldRotation().multiplyVec3(new vec3(0, 0, -1)),
     )
   }
 
-  /** Retry: back to step 1; past runs are kept for the next debrief. */
-  retry(): void {
+  /** Retry: back to step 1; past runs are kept for the next debrief. coached: the coach instructs this run. */
+  retry(coached: boolean = false): void {
     this.debrief.hide()
     this.sources.card.hide()
     this.trails.hide()
@@ -450,6 +473,7 @@ export class UmbraMain extends BaseScriptComponent {
     this.timers = []
     this.armCue(RETRY_GAP_S)
     this.runNumber++
+    this.coached = coached
   }
 
   /** Forget all runs (LEAF hygiene). */
@@ -458,7 +482,7 @@ export class UmbraMain extends BaseScriptComponent {
     this.trails.clear()
     this.lastSummaries = []
     this.lastRatio = null
-    this.retry()
+    this.retry(true)
     this.runNumber = 0
   }
 

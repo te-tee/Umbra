@@ -18,6 +18,8 @@ export const HAND_SKIN: RGBA = [0.8, 0.6, 0.5, 1]
 /** The hand rests at the near table edge, at the end of the patient's arm (x, z offset from the source, height above floor). */
 export const HAND_X = -20
 export const HAND_DZ = 26
+/** The "stand here to hold the hand" circle sits this far out from the hand toward the nurse (play-test 2026-12-05: 55 left no room behind the shield). Debrief.BEDSIDE_REF must match (r2_debrief_verdict checks it). */
+export const SPOT_OUT_CM = 75
 export const HAND_HEIGHT = 105
 /** Where the patient's forearm meets the hand, relative to the hand. */
 export const WRIST_DX = -6
@@ -47,7 +49,7 @@ export class PatientHand {
     const hx = HAND_X
     const hz = ISO_Z + HAND_DZ
     this.spotX = hx
-    this.spotZ = hz + 55
+    this.spotZ = hz + SPOT_OUT_CM
 
     this.hand = new ColorMesh()
     this.hand.addEllipsoid(0, 0, 0, 7, 3, 5, HAND_SKIN) // palm

@@ -55,3 +55,14 @@
 - **Card still hidden when standing at the table** (Phyo's play-test): room geometry drew over the card. Fix: card, text and button use their own materials with depth test off and renderOrder 100+, so they always draw over the room.
 - **Steps too short** (Phyo's play-test): with 6 s beams, by the time you look down at your ring the beam is over. Lengthened to Fluoro 12 s, LAO cine 10 s, RAO cine 10 s (~35 s per run).
 - Open for M5: the card is a plain mesh + Text (UIKit card + Sources button next); trail dots could be joined into a line.
+
+## 2026-12-05 — R2 "Umbra glass" UI (preview play-tests)
+
+- **Bedside status panel was too small.** Fixed on the table rail, it was unreadable from where Phyo actually stood (2–3 m back). Fix: the stepper, beam chip and "You:" chip moved into the coach card, which lazily follows you in the top-left corner (smaller: 0.42 scale) so it never covers the floor field or the table.
+- **Chip and coach disagreed.** The chip said amber "exposed" while the coach said "Low scatter here". Fix: a "You: low" state at the coach's warning level, so the two always agree.
+- **Debrief confused** (Phyo: "I stayed at the back outside amber, why a biggest cost?"). "92% of your dose" was a share of a tiny dose, and "1.6× your first try" compared two small doses. Fix: a verdict ("Low dose, but the patient was alone."), your dose as % of standing at the hand circle, hand held (s, shielded part), one "Fix:" line. Standing well back is ~17%, the start spot ~45%.
+- **No way back to a coached run.** Fix: "With coach" next to "Retry" on the debrief.
+- **Debrief opened too close** and clipped its buttons. Fix: floating cards open at 1.4 m and may float over the near half of the table (they draw on top).
+- **Hand circle crowded by the shield.** Fix: moved 20 cm further from the table toward the nurse.
+- **Patient's head hung off the table.** Fix: table 25 cm longer at the head end + a pillow (patient not moved: the chest is the scatter source).
+- **Footer duplicated** the head-locked teaching label. Fix: panels don't repeat it; the head label is the footer.

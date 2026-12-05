@@ -6,7 +6,7 @@ import { Scenario } from "Leaf.lspkg/Scenarios/scenario/Scenario"
 import { expect } from "Leaf.lspkg/Utils/common/Expect"
 import { sleep } from "Leaf.lspkg/Utils/common/Utils"
 import { SAMPLE_DT, TrailSample, sampleAt, summarize } from "../Scripts/Debrief"
-import { biggestText, handText } from "../Scripts/DebriefUI"
+import { handSub, verdictText } from "../Scripts/DebriefUI"
 import { DoseState, ISO_X, ISO_Z, inShadow } from "../Scripts/Dose"
 import { DWELL_S } from "../Scripts/PatientHand"
 import { getMain, placeUserAt, waitFor } from "./UmbraTestUtils"
@@ -38,13 +38,13 @@ export class M6HandDebriefScenario extends Scenario {
     add(4, ISO_Z + 110, off, true)
     add(16, ISO_Z + 110, on, false)
     const sum = summarize(run)
-    print(`[m6] hand=${sum.handSeconds}s shadow=${sum.handShadowSeconds}s | ${handText(sum.handSeconds, sum.handShadowSeconds)}`)
+    print(`[m6] hand=${sum.handSeconds}s shadow=${sum.handShadowSeconds}s | ${handSub(sum.handSeconds, sum.handShadowSeconds)}`)
     expect(sum.handSeconds, "held beam-on seconds").toBeCloseTo(5, 9)
     expect(sum.handShadowSeconds, "held seconds in the shadow").toBeCloseTo(3, 9)
     expect(sum.handSeconds, "matches recompute").toBeCloseTo(recompute(run, on).held, 9)
     expect(sum.handShadowSeconds, "shadow matches recompute").toBeCloseTo(recompute(run, on).shadow, 9)
-    expect(handText(0, 0).indexOf("didn't hold") >= 0, "never held is said plainly").toBe(true)
-    expect(biggestText(sum.biggest).indexOf("% of your dose") >= 0, "the % says what it is a share of").toBe(true)
+    expect(handSub(0, 0), "never held is said plainly").toBe("not held")
+    expect(verdictText("aloneLow").indexOf("alone") >= 0, "the verdict names the lonely patient").toBe(true)
 
     // Live: hold the hand during a beam, then read the card.
     await sleep(1500)
@@ -63,11 +63,14 @@ export class M6HandDebriefScenario extends Scenario {
       const shown = main.lastSummaries[0]
       const again = recompute(live, main.state)
       print(`[m6] live hand=${shown.handSeconds}s shadow=${shown.handShadowSeconds}s samples=${live.length}`)
-      print(`[m6] card: ${main.debrief.lastBodyText.split("\n").join(" | ")}`)
+      const ring = main.debrief.lastStats[1]
+      print(`[m6] hand ring: ${ring.number} / ${ring.sub}`)
       expect(shown.handSeconds, "held about 3 s").toBeWithinRange(2, 4)
       expect(shown.handSeconds, "live matches recompute").toBeCloseTo(again.held, 9)
       expect(shown.handShadowSeconds, "live shadow matches recompute").toBeCloseTo(again.shadow, 9)
-      expect(main.debrief.lastBodyText.indexOf(handText(shown.handSeconds, shown.handShadowSeconds)) >= 0, "card tells it").toBe(true)
+      // R2: the hand-in-shadow moment is the "Hand held" ring stat.
+      expect(ring.number, "ring shows the hand seconds").toBe(Math.round(shown.handSeconds) + " s")
+      expect(ring.sub, "ring tells the shielded part").toBe(handSub(shown.handSeconds, shown.handShadowSeconds))
     } finally {
       rootT.setLocalPosition(origin)
       main.resetSession()
