@@ -25,7 +25,10 @@ export class R1DoctorRunsCaseScenario extends Scenario {
 
       main.autoRun = true
       if (main.started) main.resetSession()
-      else main.startCase()
+      else {
+        main.startCase()
+        main.gownUpDone() // R3a: Ready on the gown-up sign starts the time-out
+      }
       const firstWait = (TIMEOUT_S + 3) * 1000
 
       // Step 1: doctor says "Fluoro", beam on in fluoro, monitor shows it.

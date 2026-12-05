@@ -50,6 +50,11 @@ export class UmbraAudio {
   lastDoctorLine: DoctorLine | null = null
   private ticks: (AudioComponent | null)[] = []
   private ticking: boolean = false
+
+  /** The dose tick is playing (for tests: silent in Assess). */
+  get isTicking(): boolean {
+    return this.ticking
+  }
   private servo: AudioComponent | null
   private chime: AudioComponent | null
   private warn: AudioComponent | null

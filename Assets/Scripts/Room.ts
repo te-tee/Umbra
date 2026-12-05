@@ -254,11 +254,13 @@ function buildCeilingMount(m: ColorMesh, f: number, iso: vec3): void {
 }
 
 /** 200 x 60 cm top at 100 cm, on a pedestal. */
+/** Table top x = -112..93: 25 cm longer at the head end than R1 so the imported patient's head (pinned at x = -84) rests on it. */
 function buildTable(m: ColorMesh, f: number): void {
   const top = f + TABLE_TOP
-  m.addLimb(v(-82, top - 6, ISO_Z - 20), v(88, top - 6, ISO_Z - 20), 5, 5, WHITE)
-  m.addLimb(v(-82, top - 6, ISO_Z + 20), v(88, top - 6, ISO_Z + 20), 5, 5, WHITE)
-  m.addBox(3, top - 5, ISO_Z, 90, 4, 22, WHITE)
+  m.addLimb(v(-107, top - 6, ISO_Z - 20), v(88, top - 6, ISO_Z - 20), 5, 5, WHITE)
+  m.addLimb(v(-107, top - 6, ISO_Z + 20), v(88, top - 6, ISO_Z + 20), 5, 5, WHITE)
+  m.addBox(-9.5, top - 5, ISO_Z, 102.5, 4, 22, WHITE)
+  m.addEllipsoid(-90, top + 3, ISO_Z, 16, 5, 17, WHITE) // pillow under the head
   m.addLimb(v(40, f + 8, ISO_Z), v(40, top - 12, ISO_Z), 15, 12, STEEL)
   m.addEllipsoid(40, f + 5, ISO_Z, 38, 6, 26, STEEL)
 }

@@ -1,69 +1,154 @@
 /**
- * DebriefUI.ts — the debrief card (its text lives here, Hard Rule 3) with
- * Retry and Sources buttons. Placed once when shown (see CardUI).
- * Must not: compute dose or debrief maths (takes a ready DebriefView).
+ * DebriefUI.ts — the debrief card (its text lives here, Hard Rule 3). R2 play-test
+ * rewrite: what happened, what to fix, nothing else.
+ *   run label      "Run 3 · Learn" / "Run 4 · Assess"
+ *   verdict        "Low dose, but the patient was alone."
+ *   gear line      "No lead glasses: your eyes got all of it." (R3a, only if something was skipped)
+ *   two rings      Your dose (% of standing at the bed) · Hand held (s, shielded part)
+ *   next line      "Fix: when they ask, shield up and take the hand from the shadow."
+ *   buttons        Learn again · Assess · Sources
+ * R3b Assess debrief: headline = Pass / Try again (assessPass), and one line per
+ * cue ("RAO cine: out of direct scatter in 1.8 s") in place of the next line.
+ * Must not: compute dose or debrief maths (takes a ready DebriefView from Debrief.ts).
  */
-import { AMBER_TEXT, Card, CardButton, WHITE } from "./CardUI"
-import { CostGroup } from "./Debrief"
+import { AMBER_TEXT, Card, CardButton, RIM, RingStat, TEXT_DIM, TYPE } from "./CardUI"
+import { ASSESS_HOLD_S, CueResponse, LOW_SHARE, Verdict } from "./Debrief"
+import { Gear } from "./GearRack"
+import { AMBER, MAGENTA, lerpColor } from "./MeshKit"
 
 /** Everything the card shows, already computed by Debrief.ts. */
+export type RunMode = "learn" | "assess"
+
 export interface DebriefView {
   runIndex: number // 0 = first try
-  redSeconds: number
+  mode: RunMode
+  verdict: Verdict
+  /** Your dose as a share of standing unshielded at the bed (0..1+). */
+  share: number
+  /** First try's share; null on the first try. */
+  firstShare: number | null
   handSeconds: number
   handShadowSeconds: number
-  biggest: CostGroup | null
-  /** Retry / first-try total; null on the first try. */
-  ratio: number | null
+  /** What the nurse put on in Prep (R3a). */
+  gear: Gear
+  /** R3b, Assess runs only: the target result and one response per cue. */
+  pass: boolean
+  cues: CueResponse[]
 }
 
-export function ratioText(ratio: number): string {
-  // 1 significant figure below 1x so small ratios never read "0.0x".
-  const n = ratio >= 1 ? ratio.toFixed(1) : String(Number(ratio.toPrecision(1)))
-  return "Retry: " + n + "× your first dose"
+export function passText(pass: boolean): string {
+  return pass ? "Pass: you held their hand\nfrom the shadow." : "Try again: hold the hand\n" + ASSESS_HOLD_S + " s, mostly from the shadow."
 }
 
-export function biggestText(b: CostGroup | null): string {
-  if (!b) return "No scatter reached you."
-  return "Biggest cost: " + Math.round(b.share * 100) + "% of your dose,\nfrom " + Math.round(b.seconds) + " s " + b.zone + " during " + b.mode
+export function cueName(c: CueResponse): string {
+  if (c.mode === "fluoro") return "Fluoro"
+  return (c.tubeAngleDeg >= 0 ? "LAO" : "RAO") + " cine"
 }
 
-/** The human moment: time holding the patient's hand, and how much of it was shielded. */
-export function handText(handSeconds: number, shadowSeconds: number): string {
-  if (handSeconds <= 0) return "You didn't hold their hand\nwhile the beam was on."
-  return "You held their hand for " + Math.round(handSeconds) + " s of beam,\n" + Math.round(shadowSeconds) + " s of it in the shadow."
+/** "RAO cine: out of direct scatter in 1.8 s". */
+export function cueText(c: CueResponse): string {
+  const name = cueName(c) + ": "
+  if (c.seconds === null) return name + "stayed in direct scatter"
+  if (c.seconds === 0) return name + "already out of direct scatter"
+  return name + "out of direct scatter in " + c.seconds.toFixed(1) + " s"
 }
 
-export const APRON_LINE = "Apron cut ~95% of your body dose.\nYour eyes got all of it."
+/** The most important skipped item, or "" when fully gowned. Eyes first: the apron never covers them. */
+export function gearLine(g: Gear): string {
+  if (!g.glasses) return "No lead glasses: your eyes got all of it."
+  if (!g.apron) return "No apron: your body got all of it."
+  if (!g.collar) return "No thyroid collar: your thyroid got all of it."
+  if (!g.badge) return "No badge: this dose went unrecorded."
+  return ""
+}
+
+/** "4%"; below 1% "<1%" so a tiny dose never reads "0%". */
+export function pctText(share: number): string {
+  const p = share * 100
+  return p > 0 && p < 1 ? "<1%" : Math.round(p) + "%"
+}
+
+export function runLabel(runIndex: number, mode: RunMode): string {
+  return (runIndex === 0 ? "First try" : "Run " + (runIndex + 1)) + " · " + (mode === "assess" ? "Assess" : "Learn")
+}
+
+export function verdictText(v: Verdict): string {
+  switch (v) {
+    case "handShadow":
+      return "You held their hand\nfrom the shadow."
+    case "handExposed":
+      return "You held their hand,\nbut in the scatter."
+    case "aloneLow":
+      return "Low dose, but the\npatient was alone."
+    case "aloneHigh":
+      return "High dose, and the\npatient was alone."
+  }
+}
+
+/** One actionable line: what to do on the next run (Learn debrief). */
+export function nextText(v: Verdict): string {
+  switch (v) {
+    case "handShadow":
+      return "Next: prove it in Assess,\nwithout the field or the coach."
+    case "handExposed":
+      return "Fix: put the shield between you and\nthe patient first, then take the hand."
+    case "aloneLow":
+      return "Fix: when they ask, shield up and\ntake the hand from the shadow."
+    case "aloneHigh":
+      return "Fix: step back or get behind\nthe shield while the beam is on."
+  }
+}
+
+export function handSub(handSeconds: number, shadowSeconds: number): string {
+  return handSeconds <= 0 ? "not held" : Math.round(shadowSeconds) + " s of it shielded"
+}
 
 export class DebriefUI {
   readonly card: Card
-  private title: Text
-  private body: Text
-  private ratio: Text
+  private label: Text
+  private headline: Text
+  private gearText: Text
+  private next: Text
+  private ringDose: RingStat
+  private ringHand: RingStat
   private retryButton: CardButton
+  private assessButton: CardButton
   private sourcesButton: CardButton
-  private onRetry: () => void
+  private onRetry: (mode: RunMode) => void
   private onSources: () => void
   /** Last strings shown (for tests). */
-  lastRatioText: string = ""
-  lastBodyText: string = ""
+  lastVerdictText: string = ""
+  lastNextText: string = ""
+  lastGearText: string = ""
+  /** Assess only: "" on Learn debriefs. */
+  lastPassText: string = ""
+  lastCueTexts: string[] = []
+  /** Ring numbers + sub-lines shown: [dose, hand] (for tests). */
+  lastStats: { number: string; sub: string }[] = []
 
-  constructor(parent: SceneObject, material: Material, onRetry: () => void, onSources: () => void) {
+  constructor(parent: SceneObject, material: Material, onRetry: (mode: RunMode) => void, onSources: () => void) {
     this.onRetry = onRetry
     this.onSources = onSources
-    this.card = new Card(parent, "Debrief", material, 34, 28)
-    this.title = this.card.text("DebriefTitle", 42, new vec3(0, 22.5, 1))
-    this.body = this.card.text("DebriefBody", 28, new vec3(0, 3.5, 1))
-    this.ratio = this.card.text("DebriefRatio", 36, new vec3(0, -13.5, 1))
-    this.retryButton = this.card.button("RetryButton", "Retry", new vec3(-14, -22, 1), 12)
-    this.sourcesButton = this.card.button("SourcesButton", "Sources", new vec3(14, -22, 1), 12, 4, false)
+    this.card = new Card(parent, "Debrief", material, 34, 30)
+    const m = this.card.material
+    this.label = this.card.text("DebriefLabel", TYPE.label, new vec3(0, 25.5, 1), "", TEXT_DIM)
+    this.headline = this.card.text("DebriefVerdict", TYPE.title - 8, new vec3(0, 18.5, 1))
+    this.gearText = this.card.text("DebriefGear", TYPE.label + 2, new vec3(0, 11, 1), "", AMBER_TEXT)
+    this.ringDose = new RingStat(this.card.node, m, "RingDose", new vec3(-13, 0, 1))
+    this.ringHand = new RingStat(this.card.node, m, "RingHand", new vec3(13, 0, 1))
+    this.next = this.card.text("DebriefNext", TYPE.chip, new vec3(0, -16.5, 1))
+    this.retryButton = this.card.button("RetryButton", "Learn again", new vec3(-19, -24.5, 1), 11, 4, false)
+    this.assessButton = this.card.button("AssessButton", "Assess", new vec3(4, -24.5, 1), 10)
+    this.sourcesButton = this.card.button("SourcesButton", "Sources", new vec3(24, -24.5, 1), 7, 3.2, false)
   }
 
   /** Subscribe from OnStartEvent, then hide. */
   bind(): void {
     this.retryButton.bind(() => {
-      if (this.visible) this.onRetry()
+      if (this.visible) this.onRetry("learn")
+    })
+    this.assessButton.bind(() => {
+      if (this.visible) this.onRetry("assess")
     })
     this.sourcesButton.bind(() => {
       if (this.visible) this.onSources()
@@ -77,19 +162,39 @@ export class DebriefUI {
 
   /** userWorld/userForward from the camera; card stays where it was placed. */
   show(v: DebriefView, userWorld: vec3, userForward: vec3): void {
-    this.title.text = v.runIndex === 0 ? "Your first try" : "Retry " + v.runIndex
-    const lines = [Math.round(v.redSeconds) + " s in the red", handText(v.handSeconds, v.handShadowSeconds), biggestText(v.biggest), APRON_LINE]
-    this.body.text = lines.join("\n")
-    this.lastBodyText = this.body.text
-    this.lastRatioText = v.ratio === null ? "" : ratioText(v.ratio)
-    this.ratio.text = this.lastRatioText
-    this.ratio.textFill.color = v.ratio !== null && v.ratio > 1 ? AMBER_TEXT : WHITE
+    const assess = v.mode === "assess"
+    this.label.text = runLabel(v.runIndex, v.mode)
+    this.lastVerdictText = verdictText(v.verdict)
+    this.lastPassText = assess ? passText(v.pass) : ""
+    this.headline.text = assess ? this.lastPassText : this.lastVerdictText
+    this.lastGearText = gearLine(v.gear)
+    this.gearText.text = this.lastGearText
+
+    const doseNum = pctText(v.share)
+    const doseSub = v.firstShare === null ? "of standing at the bed" : "first try: " + pctText(v.firstShare)
+    // Low share stays a quiet arc; higher shares warm from amber to magenta.
+    const t = Math.min(1, Math.max(0, (v.share - LOW_SHARE) / (1 - LOW_SHARE)))
+    this.ringDose.set(Math.min(1, v.share), doseNum, "Your dose", v.share <= LOW_SHARE ? RIM : lerpColor(AMBER, MAGENTA, t), doseSub)
+
+    const handNum = Math.round(v.handSeconds) + " s"
+    const sub = handSub(v.handSeconds, v.handShadowSeconds)
+    this.ringHand.set(v.handSeconds > 0 ? v.handShadowSeconds / v.handSeconds : 0, handNum, "Hand held", RIM, sub)
+    this.lastStats = [
+      { number: doseNum, sub: doseSub },
+      { number: handNum, sub },
+    ]
+
+    this.lastNextText = nextText(v.verdict)
+    this.lastCueTexts = assess ? v.cues.map(cueText) : []
+    this.next.text = assess ? this.lastCueTexts.join("\n") : this.lastNextText
+    this.next.size = assess ? TYPE.label + 2 : TYPE.chip
+    this.next.getSceneObject().getTransform().setLocalPosition(new vec3(0, assess ? -15 : -16.5, 1)) // 3 cue lines need more room above the buttons
     this.card.showInFront(userWorld, userForward)
   }
 
   /** Bring the card back where it was (after Sources). */
   reopen(): void {
-    this.card.root.enabled = true
+    this.card.reveal()
   }
 
   hide(): void {

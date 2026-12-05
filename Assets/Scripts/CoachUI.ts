@@ -1,29 +1,59 @@
 /**
- * CoachUI.ts — the training coach panel: a small glass card that lazily follows
- * the nurse, low-left in view (never over the table), with case-step dots, a
- * short title and one instruction. Turns magenta and pulses for the exposure
- * warning. Hidden when the coach has nothing to say or a big card is open.
- * Wording for every CoachId lives here (text only in *UI.ts).
+ * CoachUI.ts — the one card that travels with you (R2 play-test: the bedside rail
+ * panel was too small from where nurses actually stand). It lazily follows your
+ * head at the upper-left of view (clear of the floor field and the table):
+ *   status   phase stepper · beam chip · your chip (covered / low / exposed, from youChip())
+ *   coach    title + one instruction, only when the coach has something to say
+ * Turns magenta and pulses (2 Hz) for the exposure warning. Hidden before Start,
+ * after the case and while a floating card is open. Wording lives here.
  */
 import { CoachAdvice, CoachId } from "./Coach"
-import { PANEL, WHITE, panelMaterial } from "./CardUI"
-import { ColorMesh, RGBA } from "./MeshKit"
+import { CLEAR, Chip, GLASS_RAISED, RIM, RIM_SOFT, RIM_W, StepDots, TEXT, TEXT_SCALE, glassSlab, panelMaterial, setOrder } from "./CardUI"
+import { YouChip } from "./Dose"
+import { AMBER, ColorMesh, MAGENTA, RGBA, lerpColor } from "./MeshKit"
 
-const HALF_W = 17
-const HALF_H = 7.5
-/** Camera-frame offset (cm): left of centre, below eye level, ~75 cm out (FOV is only ~27 cm half-wide there). */
-const OFFSET = new vec3(-11, -12, -75)
-/** Whole panel scale: ~19 x 8 cm in the world, small enough to leave the table in view. */
-const PANEL_SCALE = 0.55
+export const PHASES = ["Prep", "Fluoro", "LAO cine", "RAO cine", "Debrief"]
+export type BeamChip = "off" | "fluoro" | "cine" | "countdown"
+
+export interface StatusView {
+  /** 0..4 into PHASES. */
+  phase: number
+  beam: BeamChip
+  countdownLeft: number
+  you: YouChip
+}
+
+export function youChipText(y: YouChip): string {
+  return y.state === "covered" ? "You: covered" : y.state === "exposed" ? "You: exposed" : y.state === "low" ? "You: low" : "You: ready"
+}
+
+export function beamChipText(b: BeamChip, countdownLeft: number): string {
+  return b === "fluoro" ? "Fluoro" : b === "cine" ? "Cine" : b === "countdown" ? "Cine in " + Math.ceil(countdownLeft) : "Beam off"
+}
+
+/** Exposed fill: amber -> magenta with the dose level, dimmed a little so off-white text still reads. */
+function exposedFill(level: number): RGBA {
+  const c = lerpColor(AMBER, MAGENTA, level)
+  return [c[0] * 0.78, c[1] * 0.78, c[2] * 0.78, 0.92]
+}
+
+const HALF_W = 19
+/** Card-local layout, top edge at y = 0 (the card grows downward when the coach speaks). */
+const STATUS_HH = 7.5
+const FULL_HH = 13.5
+const STEPS_Y = -3.2
+const CHIPS_Y = -11
+const TITLE_Y = -18.6
+const BODY_Y = -23.2
+/** Camera-frame offset (cm) of the card's top centre: top-left corner, ~75 cm out (play-test: smaller and further into the corner). */
+const OFFSET = new vec3(-13, 18, -75)
+/** Whole card scale: ~16 cm wide in the world. */
+const PANEL_SCALE = 0.42
 const FOLLOW = 0.12
-const TEXT_SCALE = 4.5
-const WARN_FILL: RGBA = [0.62, 0.1, 0.4, 0.95]
-const DOT_OFF: RGBA = [0.42, 0.48, 0.56, 1]
-const DOT_ON: RGBA = [0.2, 0.9, 1.0, 1]
-const PINK = new vec4(1.0, 0.85, 0.93, 1)
-const GOOD = new vec4(0.6, 1.0, 0.85, 1)
-export const STEP_NAMES = ["Time-out", "Fluoro", "LAO cine", "RAO cine", "Debrief"]
+const WARN_FILL: RGBA = [MAGENTA[0] * 0.7, MAGENTA[1] * 0.7, MAGENTA[2] * 0.7, 0.95]
 const ORDER = 90
+/** Exposure-warning pulse rate, Hz. */
+const WARN_HZ = 2
 
 /** Title + body for each advice (body lines kept short for the narrow panel). */
 export function coachWords(a: CoachAdvice): { title: string; body: string } {
@@ -41,45 +71,52 @@ export function coachWords(a: CoachAdvice): { title: string; body: string } {
     goodHandShadow: { title: "Good", body: "Holding their hand\nfrom the shadow." },
     goodShadow: { title: "Good", body: "You're in the\nshield's shadow." },
     lowHere: { title: "Low scatter here", body: "Stay within reach\nof the patient's hand." },
+    gownUp: { title: "Gown up first", body: "Tap your gear on the rack\nto your left, then Ready." },
   }
   return words[a.id]
 }
 
 export class CoachUI {
   readonly root: SceneObject
+  private statusSlab: SceneObject
+  private fullSlab: SceneObject
   private warnBacking: SceneObject
-  private marker: SceneObject
+  private divider: SceneObject
+  private steps: StepDots
+  private beamChip: Chip
+  private youChip: Chip
   private title: Text
   private body: Text
   private pos: vec3 | null = null
   private pulse: number = 0
+  private beamPulse: number = 0
   /** Last advice shown (for tests). */
   shown: CoachAdvice | null = null
+  /** Last "you" chip text (for tests). */
+  youText: string = ""
 
   constructor(parent: SceneObject, base: Material) {
     const mat = panelMaterial(base)
     this.root = global.scene.createSceneObject("CoachPanel")
     this.root.setParent(parent)
     this.root.getTransform().setLocalScale(new vec3(PANEL_SCALE, PANEL_SCALE, PANEL_SCALE))
-    const panel = new ColorMesh()
-    panel.addRoundedRect(0, 0, 0, HALF_W, HALF_H, 3, PANEL)
-    order(panel.build(this.root, "CoachBacking", mat), ORDER)
+    this.statusSlab = glassSlab(this.root, "CoachStatusBacking", mat, 0, -STATUS_HH, HALF_W, STATUS_HH, ORDER)
+    this.fullSlab = glassSlab(this.root, "CoachBacking", mat, 0, -FULL_HH, HALF_W, FULL_HH, ORDER)
     const warn = new ColorMesh()
-    warn.addRoundedRect(0, 0, 0.05, HALF_W, HALF_H, 3, WARN_FILL)
+    warn.addRoundedRect(0, -FULL_HH, 0.05, HALF_W, FULL_HH, 5, WARN_FILL)
+    warn.addRoundedBorder(0, -FULL_HH, 0.15, HALF_W, FULL_HH, 5, RIM_W, RIM)
     this.warnBacking = warn.build(this.root, "CoachWarnBacking", mat)
-    order(this.warnBacking, ORDER + 1)
+    setOrder(this.warnBacking, ORDER + 1)
+    const div = new ColorMesh()
+    div.addRoundedRect(0, -STATUS_HH * 2, 0.1, HALF_W - 3, 0.12, 0.1, RIM_SOFT)
+    this.divider = div.build(this.root, "CoachDivider", mat)
+    setOrder(this.divider, ORDER + 2)
 
-    // Step dots along the top; a bright dot marks the current step.
-    const dots = new ColorMesh()
-    STEP_NAMES.forEach((_, i) => dots.addRoundedRect(dotX(i), HALF_H - 2.2, 0.1, 0.7, 0.7, 0.7, DOT_OFF))
-    order(dots.build(this.root, "CoachDots", mat), ORDER + 2)
-    const mk = new ColorMesh()
-    mk.addRoundedRect(0, 0, 0, 1.6, 0.8, 0.8, DOT_ON)
-    this.marker = mk.build(this.root, "CoachDotNow", mat)
-    order(this.marker, ORDER + 3)
-
-    this.title = this.text("CoachTitle", 26, new vec3(0, 1.4, 0.3))
-    this.body = this.text("CoachBody", 18, new vec3(0, -3.6, 0.3))
+    this.steps = new StepDots(this.root, mat, "CoachSteps", new vec3(0, STEPS_Y, 0), PHASES, 5.5, false)
+    this.beamChip = new Chip(this.root, mat, "CoachBeamChip", new vec3(-9, CHIPS_Y, 0), 8, true)
+    this.youChip = new Chip(this.root, mat, "CoachYouChip", new vec3(9, CHIPS_Y, 0), 8.5)
+    this.title = this.text("CoachTitle", 26, new vec3(0, TITLE_Y, 0.3))
+    this.body = this.text("CoachBody", 18, new vec3(0, BODY_Y, 0.3))
     this.root.enabled = false
   }
 
@@ -90,7 +127,7 @@ export class CoachUI {
     o.getTransform().setLocalScale(new vec3(TEXT_SCALE, TEXT_SCALE, TEXT_SCALE))
     const t = o.createComponent("Component.Text") as Text
     t.size = size
-    t.textFill.color = WHITE
+    t.textFill.color = TEXT
     t.depthTest = false
     t.renderOrder = ORDER + 5
     return t
@@ -101,30 +138,44 @@ export class CoachUI {
   }
 
   get titleText(): string {
-    return this.root.enabled ? this.title.text : ""
+    return this.root.enabled && this.title.getSceneObject().enabled ? this.title.text : ""
   }
 
-  /**
-   * Show the advice (or hide on "none"/blocked) and follow the head lazily.
-   * step: 0..4 index into STEP_NAMES.
-   */
-  update(a: CoachAdvice, step: number, blocked: boolean, cameraWorld: vec3, cameraRotation: quat, dt: number): void {
+  get phaseIndex(): number {
+    return this.steps.activeIndex
+  }
+
+  /** Show status (+ advice when there is any) and follow the head lazily; hide when !show. */
+  update(a: CoachAdvice, s: StatusView, show: boolean, cameraWorld: vec3, cameraRotation: quat, dt: number): void {
     this.shown = a
-    const show = a.id !== "none" && !blocked
     if (!show) {
       this.root.enabled = false
       this.pos = null
       return
     }
     this.root.enabled = true
-    const w = coachWords(a)
-    if (this.title.text !== w.title) this.title.text = w.title
-    if (this.body.text !== w.body) this.body.text = w.body
-    const good = a.id === "goodShadow" || a.id === "goodHandShadow"
-    this.title.textFill.color = a.warn ? PINK : good ? GOOD : WHITE
+
+    this.steps.setActive(s.phase)
+    this.beamPulse = s.beam === "fluoro" || s.beam === "cine" ? this.beamPulse + dt : 0
+    const k = 0.8 + 0.2 * Math.cos(this.beamPulse * Math.PI * 2) // 1 Hz beam-on pulse
+    const dot: RGBA = s.beam === "off" ? CLEAR : [AMBER[0] * k, AMBER[1] * k, AMBER[2] * k, 1]
+    this.beamChip.set(beamChipText(s.beam, s.countdownLeft), s.beam === "off" ? CLEAR : GLASS_RAISED, dot)
+    this.youText = youChipText(s.you)
+    this.youChip.set(this.youText, s.you.state === "exposed" ? exposedFill(s.you.level) : CLEAR)
+
+    const speaking = a.id !== "none"
+    this.statusSlab.enabled = !speaking
+    this.fullSlab.enabled = speaking
+    this.divider.enabled = speaking
+    this.title.getSceneObject().enabled = speaking
+    this.body.getSceneObject().enabled = speaking
+    if (speaking) {
+      const w = coachWords(a)
+      if (this.title.text !== w.title) this.title.text = w.title
+      if (this.body.text !== w.body) this.body.text = w.body
+    }
     this.pulse = a.warn ? this.pulse + dt : 0
-    this.warnBacking.enabled = a.warn && Math.floor(this.pulse * 3) % 2 === 0
-    this.marker.getTransform().setLocalPosition(new vec3(dotX(Math.max(0, Math.min(4, step))), HALF_H - 2.2, 0.2))
+    this.warnBacking.enabled = a.warn && Math.floor(this.pulse * WARN_HZ * 2) % 2 === 0
 
     const target = cameraWorld.add(cameraRotation.multiplyVec3(OFFSET))
     this.pos = this.pos ? vec3.lerp(this.pos, target, FOLLOW) : target
@@ -132,13 +183,4 @@ export class CoachUI {
     t.setWorldPosition(this.pos)
     t.setWorldRotation(cameraRotation)
   }
-}
-
-function dotX(i: number): number {
-  return -HALF_W + 4 + i * 3.4
-}
-
-function order(o: SceneObject, n: number): void {
-  const v = o.getComponent("Component.RenderMeshVisual") as RenderMeshVisual
-  if (v) v.renderOrder = n
 }

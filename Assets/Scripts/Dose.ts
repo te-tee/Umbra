@@ -110,6 +110,29 @@ export function doseLevel(d: number): number {
 }
 
 
+/** The coach card's "you" chip (R2). Covered = a shield is between you and the scatter source. */
+export type YouChipState = "ready" | "covered" | "low" | "exposed"
+export interface YouChip {
+  state: YouChipState
+  /** Display level 0..1 (doseLevel of your dose); 0 unless exposed. */
+  level: number
+}
+
+/**
+ * Pure: chip for a person standing at floor point (x, z). Covered when your dose
+ * with the shields is at most half of it without them (with one shield that is
+ * exactly "in the shadow", x0.1). Unshielded but below exposedAt (the coach's
+ * warning level, so chip and coach never disagree) -> "low". Beam off -> "ready".
+ */
+export function youChip(x: number, z: number, state: DoseState, exposedAt: number): YouChip {
+  if (!state.beamOn) return { state: "ready", level: 0 }
+  const d = dose(x, z, state)
+  const open = dose(x, z, { beamOn: true, mode: state.mode, tubeAngleDeg: state.tubeAngleDeg })
+  if (open > 0 && d / open <= 0.5) return { state: "covered", level: 0 }
+  if (d < exposedAt) return { state: "low", level: 0 }
+  return { state: "exposed", level: doseLevel(d) }
+}
+
 /** Isodose lines drawn on the floor: 2x and 4x the reference rate (1 m side-on, fluoro = 1). */
 export const ISODOSE_LEVELS = [2, 4]
 const ISODOSE_REF_CM = 100

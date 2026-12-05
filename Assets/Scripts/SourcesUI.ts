@@ -1,8 +1,11 @@
 /**
- * SourcesUI.ts — the sources card: disclaimer, three sources, what the floor
- * lines mean and the CC BY 4.0 model credits (R1). Opened from the debrief; Back returns to it.
+ * SourcesUI.ts — the sources card: disclaimer, the apron line (moved here from the
+ * debrief in R2), three sources, what the floor lines mean and the CC BY 4.0 model
+ * credits (R1). Opened from the debrief; Back returns to it.
  */
-import { Card, CardButton } from "./CardUI"
+import { Card, CardButton, TEXT_DIM, TYPE } from "./CardUI"
+
+export const APRON_LINE = "Apron cut ~95% of your body dose.\nYour eyes got all of it."
 
 export const DISCLAIMER =
   "A teaching model of relative scatter, simplified from\npublished data. Not a dosimeter or medical device;\nit does not replace your badge or your\nradiation-protection officer."
@@ -23,13 +26,14 @@ export class SourcesUI {
 
   constructor(parent: SceneObject, material: Material, onBack: () => void) {
     this.onBack = onBack
-    this.card = new Card(parent, "Sources", material, 36, 31)
-    this.card.text("SourcesTitle", 40, new vec3(0, 24, 1), "Sources")
-    this.card.text("SourcesDisclaimer", 24, new vec3(0, 12, 1), DISCLAIMER)
-    this.card.text("SourcesList", 22, new vec3(0, -1.5, 1), SOURCES)
-    this.card.text("SourcesLines", 22, new vec3(0, -10, 1), LINES)
-    this.card.text("SourcesCredits", 16, new vec3(0, -17, 1), CREDITS)
-    this.back = this.card.button("BackButton", "Back", new vec3(0, -24.5, 1), 12)
+    this.card = new Card(parent, "Sources", material, 36, 32)
+    this.card.text("SourcesTitle", TYPE.title - 4, new vec3(0, 26, 1), "Sources")
+    this.card.text("SourcesDisclaimer", 22, new vec3(0, 15.5, 1), DISCLAIMER)
+    this.card.text("SourcesApron", 22, new vec3(0, 6, 1), APRON_LINE)
+    this.card.text("SourcesList", 20, new vec3(0, -2.5, 1), SOURCES)
+    this.card.text("SourcesLines", 20, new vec3(0, -11, 1), LINES)
+    this.card.text("SourcesCredits", 16, new vec3(0, -18, 1), CREDITS, TEXT_DIM)
+    this.back = this.card.button("BackButton", "Back", new vec3(0, -25.5, 1), 12)
   }
 
   /** Subscribe from OnStartEvent, then hide. */
