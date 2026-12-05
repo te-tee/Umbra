@@ -1,5 +1,12 @@
 # Design notes (updated after each play-test)
 
+## 2026-12-05 — M6 hand story + shadow edge (agent preview walk-through)
+
+- **The debrief never mentioned the hand.** It now says how long you held it while the beam was on, and how much of that was in the shadow; the biggest-cost % now says "of your dose".
+- **The shadow was patchy in the glow.** A thin cool-white edge traces it, only while the beam is on.
+- **A taller card pushed the teaching label out of view.** Kept the old card size and tightened the rows.
+- LEAF 15/15 pass. Unproven on real glasses: edge brightness, seven lines of card text.
+
 ## 2026-12-05 — M5 shield and hand (Phyo's idea)
 
 - **Clear window might read as "no shield".** The window now has a blue-green lead-glass tint, three diagonal glints and a "Lead glass" label under the sill; the hand stays visible through it.

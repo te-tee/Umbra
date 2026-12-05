@@ -10,6 +10,8 @@ import { CostGroup } from "./Debrief"
 export interface DebriefView {
   runIndex: number // 0 = first try
   redSeconds: number
+  handSeconds: number
+  handShadowSeconds: number
   biggest: CostGroup | null
   /** Retry / first-try total; null on the first try. */
   ratio: number | null
@@ -23,7 +25,13 @@ export function ratioText(ratio: number): string {
 
 export function biggestText(b: CostGroup | null): string {
   if (!b) return "No scatter reached you."
-  return "Biggest cost:\n" + Math.round(b.seconds) + " s " + b.zone + " during " + b.mode + " = " + Math.round(b.share * 100) + "%"
+  return "Biggest cost: " + Math.round(b.share * 100) + "% of your dose,\nfrom " + Math.round(b.seconds) + " s " + b.zone + " during " + b.mode
+}
+
+/** The human moment: time holding the patient's hand, and how much of it was shielded. */
+export function handText(handSeconds: number, shadowSeconds: number): string {
+  if (handSeconds <= 0) return "You didn't hold their hand\nwhile the beam was on."
+  return "You held their hand for " + Math.round(handSeconds) + " s of beam,\n" + Math.round(shadowSeconds) + " s of it in the shadow."
 }
 
 export const APRON_LINE = "Apron cut ~95% of your body dose.\nYour eyes got all of it."
@@ -45,11 +53,11 @@ export class DebriefUI {
     this.onRetry = onRetry
     this.onSources = onSources
     this.card = new Card(parent, "Debrief", material, 34, 28)
-    this.title = this.card.text("DebriefTitle", 42, new vec3(0, 21.5, 1))
-    this.body = this.card.text("DebriefBody", 28, new vec3(0, 4, 1))
-    this.ratio = this.card.text("DebriefRatio", 36, new vec3(0, -12, 1))
-    this.retryButton = this.card.button("RetryButton", "Retry", new vec3(-14, -21, 1), 12)
-    this.sourcesButton = this.card.button("SourcesButton", "Sources", new vec3(14, -21, 1), 12, 4, false)
+    this.title = this.card.text("DebriefTitle", 42, new vec3(0, 22.5, 1))
+    this.body = this.card.text("DebriefBody", 28, new vec3(0, 3.5, 1))
+    this.ratio = this.card.text("DebriefRatio", 36, new vec3(0, -13.5, 1))
+    this.retryButton = this.card.button("RetryButton", "Retry", new vec3(-14, -22, 1), 12)
+    this.sourcesButton = this.card.button("SourcesButton", "Sources", new vec3(14, -22, 1), 12, 4, false)
   }
 
   /** Subscribe from OnStartEvent, then hide. */
@@ -70,7 +78,8 @@ export class DebriefUI {
   /** userWorld/userForward from the camera; card stays where it was placed. */
   show(v: DebriefView, userWorld: vec3, userForward: vec3): void {
     this.title.text = v.runIndex === 0 ? "Your first try" : "Retry " + v.runIndex
-    this.body.text = Math.round(v.redSeconds) + " s in the red\n" + biggestText(v.biggest) + "\n" + APRON_LINE
+    const lines = [Math.round(v.redSeconds) + " s in the red", handText(v.handSeconds, v.handShadowSeconds), biggestText(v.biggest), APRON_LINE]
+    this.body.text = lines.join("\n")
     this.lastBodyText = this.body.text
     this.lastRatioText = v.ratio === null ? "" : ratioText(v.ratio)
     this.ratio.text = this.lastRatioText
