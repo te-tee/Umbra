@@ -55,3 +55,6 @@ node_modules/
 leaf_plugin_settings.json
 .virtual-scene*.json
 Assets/Audio/*.m4a*
+
+# skills are synced into .claude/skills; .agents copy gets removed by the sync
+.agents/

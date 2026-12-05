@@ -72,6 +72,10 @@ export class UmbraHudUI {
     this.pedal.show(label, ready ? CYAN : GREY)
   }
 
+  hidePedal(): void {
+    this.pedal.hide()
+  }
+
   showCaption(s: string, seconds: number): void {
     this.caption.show(s, WHITE, seconds)
   }

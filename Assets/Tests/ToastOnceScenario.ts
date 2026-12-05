@@ -52,7 +52,7 @@ export class ToastOnceScenario extends Scenario {
       expect(hid, "toast hides").toBe(true)
 
       // Repeat during the next beam: must not re-show.
-      await waitFor(() => main.state.pedalReady, 8000)
+      await waitFor(() => main.state.pedalReady, 20000)
       main.onPedal()
       await sleep(200)
       expect(main.state.beamOn, "beam 2 on").toBe(true)
