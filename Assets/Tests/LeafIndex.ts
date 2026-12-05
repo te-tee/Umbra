@@ -8,6 +8,8 @@ import { LobeFollowsTubeScenario } from "./LobeFollowsTubeScenario"
 import { HandTakeReleaseScenario } from "./HandTakeReleaseScenario"
 import { ShieldDragCastsShadowScenario } from "./ShieldDragCastsShadowScenario"
 import { ToastOnceScenario } from "./ToastOnceScenario"
+import { M4DebriefMathsScenario } from "./M4DebriefMathsScenario"
+import { M4TwoRunsTwoTrailsScenario } from "./M4TwoRunsTwoTrailsScenario"
 
 @component
 export class LeafIndex extends BaseScriptComponent {
@@ -21,5 +23,7 @@ export class LeafIndex extends BaseScriptComponent {
     { id: "hand_take_release", typename: HandTakeReleaseScenario.getTypeName() },
     { id: "shield_drag_casts_shadow", typename: ShieldDragCastsShadowScenario.getTypeName() },
     { id: "toast_once", typename: ToastOnceScenario.getTypeName() },
+    { id: "m4_debrief_maths", typename: M4DebriefMathsScenario.getTypeName() },
+    { id: "m4_two_runs_two_trails", typename: M4TwoRunsTwoTrailsScenario.getTypeName() },
   ]
 }

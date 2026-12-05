@@ -7,6 +7,7 @@ import { expect } from "Leaf.lspkg/Utils/common/Expect"
 import { findSceneObjectByName, sleep } from "Leaf.lspkg/Utils/common/Utils"
 import { DefaultLeafInteractor } from "Leaf.lspkg/Interactors/interactor/DefaultLeafInteractor"
 import { findInteractableByName } from "Leaf.lspkg/Interactors/InteractableUtils"
+import { CASE_STEPS } from "../Scripts/CaseState"
 import { UmbraMain } from "../Scripts/UmbraMain"
 
 @component
@@ -41,11 +42,12 @@ export class M2PedalBloomsFieldScenario extends Scenario {
     expect(main.state.beamOn, "beam still on mid-step").toBe(true)
     expect(main.ring.currentDose, "ring dose mid-beam").toBeGreaterThan(0)
 
-    // After ~6.5 s total from pinch
-    const remaining = 6.5 - (getTime() - t0)
+    // Step 1 beam length + 0.5 s after the pinch
+    const endAt = CASE_STEPS[0].beamSeconds + 0.5
+    const remaining = endAt - (getTime() - t0)
     if (remaining > 0) await sleep(remaining * 1000)
     print(`[m2] after t=${(getTime() - t0).toFixed(2)}s: beamOn=${main.state.beamOn} isReady=${main.pedal.isReady} ringDose=${main.ring.currentDose}`)
-    expect(main.state.beamOn, "beam off after ~6.5 s").toBe(false)
+    expect(main.state.beamOn, `beam off after ~${endAt} s`).toBe(false)
     expect(main.pedal.isReady, "pedal re-armed after beam").toBe(true)
   }
 }

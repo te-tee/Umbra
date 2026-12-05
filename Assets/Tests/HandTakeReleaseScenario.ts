@@ -45,7 +45,7 @@ export class HandTakeReleaseScenario extends Scenario {
       await interactor.trigger(handI)
       await sleep(200)
       expect(main.holdingHand, "pinch during Fluoro does nothing").toBe(false)
-      const rearmed = await waitFor(() => main.state.pedalReady, 8000)
+      const rearmed = await waitFor(() => main.state.pedalReady, 20000)
       expect(rearmed, "pedal re-armed after Fluoro").toBe(true)
 
       // Step 2 (LAO): patient asks -> hand active.

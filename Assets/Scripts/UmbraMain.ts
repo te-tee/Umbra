@@ -2,11 +2,15 @@
  * UmbraMain.ts — entry point. Builds the world root and runs the case:
  * pedal -> timeline (Fluoro -> LAO -> RAO cine) -> field / ring / ticks;
  * patient asks at LAO, hand can be taken, shield casts its shadow via dose().
+ * M4: the trail is recorded from the first pedal tap; at case end the debrief
+ * (trails + card) shows; Retry resets the case and records the next run.
  * Inputs: cameraObject, vertexMaterial; optional patient voice clips.
  * Must not: compute dose (Dose.ts) or move the camera (move worldRoot instead).
  */
 import { CASE_STEPS, CaseState } from "./CaseState"
 import { CueArrow } from "./CueArrow"
+import { RunSummary, TrailRecorder, doseRatio, summarize } from "./Debrief"
+import { DebriefUI } from "./DebriefUI"
 import { ISO_X, ISO_Z, doseLevel } from "./Dose"
 import { FloorField } from "./FloorField"
 import { FootRing } from "./FootRing"
@@ -14,6 +18,7 @@ import { PatientHand } from "./PatientHand"
 import { Pedal } from "./Pedal"
 import { Room } from "./Room"
 import { Shield } from "./Shield"
+import { TrailView } from "./TrailView"
 import { UmbraAudio } from "./UmbraAudio"
 import { UmbraHudUI } from "./UmbraHudUI"
 
@@ -58,6 +63,13 @@ export class UmbraMain extends BaseScriptComponent {
   arrow!: CueArrow
   hud!: UmbraHudUI
   audio!: UmbraAudio
+  readonly recorder: TrailRecorder = new TrailRecorder()
+  trails!: TrailView
+  debrief!: DebriefUI
+  /** Summaries shown on the last debrief: [first, latest?] (for tests). */
+  lastSummaries: RunSummary[] = []
+  /** Ratio shown on the last debrief (null on the first try). */
+  lastRatio: number | null = null
   /** True once the "2× ≈ ¼" toast has been shown this run. */
   toastShown: boolean = false
   private beamMinDist: number = 1e9
@@ -90,6 +102,8 @@ export class UmbraMain extends BaseScriptComponent {
     this.hand = new PatientHand(this.worldRoot, mat, f, () => this.onHandTaken(), () => {})
     this.arrow = new CueArrow(this.worldRoot, mat)
     this.hud = new UmbraHudUI(this.worldRoot, f, pedalPos, new vec3(-85, f + 150, ISO_Z + 10), new vec3(ISO_X, f + 185, -125))
+    this.trails = new TrailView(this.worldRoot, additive, f)
+    this.debrief = new DebriefUI(this.worldRoot, mat, additive, () => this.retry())
     this.audio = new UmbraAudio(this.worldRoot, this.room.cArmPivot, this.voiceStayClip || null, this.voiceThanksClip || null)
 
     this.state.shields = [this.shield.segment]
@@ -105,11 +119,13 @@ export class UmbraMain extends BaseScriptComponent {
     if (!this.ready) return
     this.pedal.bind()
     this.hand.bind()
+    this.debrief.bind()
     this.refreshPedal()
   }
 
   /** Pedal tap: run the next step (ignored unless ready). */
   onPedal(): void {
+    if (this.state.phase === "ready" && this.state.stepIndex === 0 && !this.recorder.isRecording) this.recorder.start()
     if (!this.state.pressPedal()) return
     this.room.swingTo(this.state.step.angleDeg)
     if (this.state.phase === "countdown") this.audio.playServo()
@@ -154,10 +170,12 @@ export class UmbraMain extends BaseScriptComponent {
     if (ev === "beamStart") this.onBeamStart()
     if (ev === "beamEnd") this.audio.playChime()
     if (ev) this.refreshPedal()
+    if (ev === "caseEnd") this.showDebrief()
 
     this.room.update(dt)
     this.shield.update()
     const user = this.userLocalPosition()
+    this.recorder.tick(dt, user.x, user.z, this.state)
     this.hand.update(user)
     this.field.update(dt, this.state, this.state.beamElapsed)
     this.ring.update(user, this.state)
@@ -170,6 +188,47 @@ export class UmbraMain extends BaseScriptComponent {
 
     const ct = this.cameraObject.getTransform()
     this.hud.update(ct.getWorldPosition(), ct.getWorldRotation().multiplyVec3(new vec3(0, 0, -1)))
+  }
+
+  /** Case over: freeze the trail, draw first + latest runs, show the card. */
+  showDebrief(): void {
+    this.recorder.stop()
+    const runs = this.recorder.runs
+    if (runs.length === 0) return
+    const first = summarize(runs[0])
+    const latest = summarize(runs[runs.length - 1])
+    this.lastSummaries = runs.length > 1 ? [first, latest] : [first]
+    this.lastRatio = runs.length > 1 ? doseRatio(first, latest) : null
+    this.trails.show(runs)
+    this.pedal.sceneObject.enabled = false
+    this.hud.hidePedal()
+    this.hand.reset()
+    const ct = this.cameraObject.getTransform()
+    this.debrief.show(
+      { runIndex: runs.length - 1, redSeconds: latest.redSeconds, biggest: latest.biggest, ratio: this.lastRatio },
+      ct.getWorldPosition(),
+      ct.getWorldRotation().multiplyVec3(new vec3(0, 0, -1)),
+    )
+  }
+
+  /** Retry: back to step 1; past runs are kept for the next debrief. */
+  retry(): void {
+    this.debrief.hide()
+    this.trails.hide()
+    this.state.reset()
+    this.room.swingTo(this.state.tubeAngleDeg)
+    this.hand.reset()
+    this.pedal.sceneObject.enabled = true
+    this.refreshPedal()
+  }
+
+  /** Forget all runs (LEAF hygiene). */
+  resetSession(): void {
+    this.recorder.clear()
+    this.trails.clear()
+    this.lastSummaries = []
+    this.lastRatio = null
+    this.retry()
   }
 
   /** First time the user doubles their distance from the patient during a beam. */

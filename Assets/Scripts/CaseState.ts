@@ -15,9 +15,10 @@ export interface CaseStep {
 }
 
 export const CASE_STEPS: CaseStep[] = [
-  { label: "Fluoro", angleDeg: 15, mode: "fluoro", beamSeconds: 6, countdownSeconds: 0 },
-  { label: "LAO", angleDeg: 30, mode: "cine", beamSeconds: 6, countdownSeconds: 0 },
-  { label: "RAO cine", angleDeg: -30, mode: "cine", beamSeconds: 6, countdownSeconds: 3 },
+  // Long enough to look down, walk and watch the ring change (play-test 2026-12-05: 6 s was too short).
+  { label: "Fluoro", angleDeg: 15, mode: "fluoro", beamSeconds: 12, countdownSeconds: 0 },
+  { label: "LAO", angleDeg: 30, mode: "cine", beamSeconds: 10, countdownSeconds: 0 },
+  { label: "RAO cine", angleDeg: -30, mode: "cine", beamSeconds: 10, countdownSeconds: 3 },
 ]
 
 export type Phase = "ready" | "countdown" | "beam" | "done"
