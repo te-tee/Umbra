@@ -29,14 +29,14 @@ I press the pedal and an uneven scatter field spreads across the floor, hot on t
 - **Scatter field:** one flat layer on the floor around the table. Amber → magenta where the dose is high, nothing drawn where it's safe or in shadow. Thin isodose lines at 2× and 4×.
 - **Ring:** on the floor under my feet. Its colour and size show the relative dose where I stand.
 - **Pedal button ("Next"):** big and cyan, about waist height (~95 cm) at the table edge on my side *(default)*, within easy reach from the start spot.
-- **Rolling shield:** about 180 cm tall × 80 cm wide *(default)*, parked beside the table on my side, within reach. It slides upright across the floor.
+- **Rolling shield:** about 180 cm tall × 80 cm wide *(default)*, parked beside the table on my side, within reach. It slides upright across the floor. Like a real mobile barrier: a lead lower panel and a tinted lead-glass window I can see and reach the hand through.
 - **Patient's hand spot:** a soft floor marker next to the patient's hand, radius about 45 cm.
 - **"Teaching model, not a dosimeter" label:** always visible, small and low in view.
 - **Debrief:** my trails drawn on the floor where I walked, plus a small light translucent card about 1 m away and slightly below eye level.
 
 ## Hands and input
 - **Pedal ("Next"):** pinch (tap) the big cyan button. The beam then runs on its own for that step. The nurse doesn't control beam time; the button just moves the case on.
-- **Taking the patient's hand:** when I step within about 45 cm of the hand, it glows softly. I pinch the hand to take it and the patient says "Thank you." Stepping out of the spot lets go.
+- **Taking the patient's hand:** when I step within about 45 cm of the hand, it glows softly. I pinch the hand to take it, or just stay in the spot for about 1.5 s while a ring on the floor fills; the patient says "Thank you." Stepping out of the spot lets go.
 - **Rolling shield:** pinch to grab, then drag it across the floor. It stays upright and only slides; I don't carry it.
 - **Debrief:** one big Retry button that resets the case. A small Sources button opens the sources card.
 - Targets are big and highlight when aimed at.
@@ -59,7 +59,7 @@ I press the pedal and an uneven scatter field spreads across the floor, hot on t
 Each one can be checked in Lens Studio's preview.
 1. Pinching "Next: Fluoro" spreads a scatter field across the floor that is clearly hotter on the tube side than the detector side. (LEAF: tube side > detector side.)
 2. Stepping from about 1 m to 2 m from the patient during the beam drops the ring to about a quarter, and the "2× distance ≈ ¼" toast shows once. (LEAF: ≈¼ at 2× distance beyond 1 m.)
-3. Inside the spot the patient's hand glows; pinching it plays "Thank you"; stepping away lets go. (LEAF: holdingHand true, then false.)
+3. Inside the spot the patient's hand glows; pinching it, or staying about 1.5 s, plays "Thank you"; stepping away lets go. (LEAF: holdingHand true by pinch and by staying, then false.)
 4. Dragging the rolling shield between me and the patient casts a visible cool shadow on the floor, and the ring drops when I stand in it. (LEAF: at least 80% lower inside the shadow, about 0% change outside.)
 5. Before RAO cine I hear the servo sound and see "RAO cine in 3…"; the C-arm swings and the hot lobe moves onto the nurse side. (LEAF: the lobe follows the tube angle.)
 6. Cine is visibly hotter than fluoro at the same spot. (LEAF: cine rate is several times the fluoro rate.)

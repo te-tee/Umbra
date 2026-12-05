@@ -4,20 +4,25 @@
  * patient asks at LAO, hand can be taken, shield casts its shadow via dose().
  * M4: the trail is recorded from the first pedal tap; at case end the debrief
  * (trails + card) shows; Retry resets the case and records the next run.
- * Inputs: cameraObject, vertexMaterial; optional patient voice clips.
+ * M5: intro card gates the first pedal; isodose lines; sources card; generated
+ * room models; fixed teaching-model label.
+ * Inputs: cameraObject, vertexMaterial; optional voice clips and model prefabs.
  * Must not: compute dose (Dose.ts) or move the camera (move worldRoot instead).
  */
 import { CASE_STEPS, CaseState } from "./CaseState"
 import { CueArrow } from "./CueArrow"
 import { RunSummary, TrailRecorder, doseRatio, summarize } from "./Debrief"
 import { DebriefUI } from "./DebriefUI"
+import { IntroUI } from "./IntroUI"
+import { IsodoseLines } from "./IsodoseLines"
+import { SourcesUI } from "./SourcesUI"
 import { ISO_X, ISO_Z, doseLevel } from "./Dose"
 import { FloorField } from "./FloorField"
 import { FootRing } from "./FootRing"
 import { PatientHand } from "./PatientHand"
 import { Pedal } from "./Pedal"
 import { Room } from "./Room"
-import { Shield } from "./Shield"
+import { LEAD_TOP, Shield } from "./Shield"
 import { TrailView } from "./TrailView"
 import { UmbraAudio } from "./UmbraAudio"
 import { UmbraHudUI } from "./UmbraHudUI"
@@ -50,6 +55,22 @@ export class UmbraMain extends BaseScriptComponent {
   voiceThanksClip!: AudioTrackAsset
 
   @input
+  @allowUndefined
+  tableModel!: ObjectPrefab
+
+  @input
+  @allowUndefined
+  patientModel!: ObjectPrefab
+
+  @input
+  @allowUndefined
+  operatorModel!: ObjectPrefab
+
+  @input
+  @allowUndefined
+  cArmModel!: ObjectPrefab
+
+  @input
   debugColliders: boolean = false
 
   readonly state: CaseState = new CaseState()
@@ -66,6 +87,13 @@ export class UmbraMain extends BaseScriptComponent {
   readonly recorder: TrailRecorder = new TrailRecorder()
   trails!: TrailView
   debrief!: DebriefUI
+  intro!: IntroUI
+  sources!: SourcesUI
+  isodose!: IsodoseLines
+  /** False while the intro card is up. */
+  started: boolean = false
+  private introPlaced: boolean = false
+  private sinceStart: number = 0
   /** Summaries shown on the last debrief: [first, latest?] (for tests). */
   lastSummaries: RunSummary[] = []
   /** Ratio shown on the last debrief (null on the first try). */
@@ -94,16 +122,25 @@ export class UmbraMain extends BaseScriptComponent {
     const f = this.floorY
     const mat = this.vertexMaterial
     const pedalPos = new vec3(45, f + 95, -105)
-    this.room = new Room(this.worldRoot, mat, f)
+    this.room = new Room(this.worldRoot, mat, additive, f, {
+      table: this.tableModel || null,
+      patient: this.patientModel || null,
+      operator: this.operatorModel || null,
+      cArm: this.cArmModel || null,
+    })
     this.field = new FloorField(this.worldRoot, additive, f)
+    this.isodose = new IsodoseLines(this.worldRoot, additive, f)
     this.ring = new FootRing(this.worldRoot, mat, f)
     this.pedal = new Pedal(this.worldRoot, mat, pedalPos, () => this.onPedal())
-    this.shield = new Shield(this.worldRoot, mat, f, 95, -60)
-    this.hand = new PatientHand(this.worldRoot, mat, f, () => this.onHandTaken(), () => {})
+    this.shield = new Shield(this.worldRoot, mat, additive, f, 95, -60)
+    this.hand = new PatientHand(this.worldRoot, mat, additive, f, () => this.onHandTaken(), () => {})
     this.arrow = new CueArrow(this.worldRoot, mat)
-    this.hud = new UmbraHudUI(this.worldRoot, f, pedalPos, new vec3(-85, f + 150, ISO_Z + 10), new vec3(ISO_X, f + 185, -125))
+    this.hud = new UmbraHudUI(this.worldRoot, mat, f, pedalPos, new vec3(-85, f + 150, ISO_Z + 10), new vec3(ISO_X, f + 185, -125))
+    this.hud.labelShield(this.shield.panel, LEAD_TOP)
     this.trails = new TrailView(this.worldRoot, additive, f)
-    this.debrief = new DebriefUI(this.worldRoot, mat, additive, () => this.retry())
+    this.debrief = new DebriefUI(this.worldRoot, mat, () => this.retry(), () => this.openSources())
+    this.sources = new SourcesUI(this.worldRoot, mat, () => this.closeSources())
+    this.intro = new IntroUI(this.worldRoot, mat, () => this.startCase())
     this.audio = new UmbraAudio(this.worldRoot, this.room.cArmPivot, this.voiceStayClip || null, this.voiceThanksClip || null)
 
     this.state.shields = [this.shield.segment]
@@ -120,11 +157,41 @@ export class UmbraMain extends BaseScriptComponent {
     this.pedal.bind()
     this.hand.bind()
     this.debrief.bind()
+    this.sources.bind()
+    this.intro.bind()
+    this.placeIntro()
+    this.pedal.sceneObject.enabled = false
+    this.hud.hidePedal()
+  }
+
+  private placeIntro(): void {
+    const ct = this.cameraObject.getTransform()
+    this.intro.card.showInFront(ct.getWorldPosition(), ct.getWorldRotation().multiplyVec3(new vec3(0, 0, -1)))
+  }
+
+  /** Start button: hide the intro and offer the first pedal step. */
+  startCase(): void {
+    if (this.started) return
+    this.started = true
+    this.intro.card.hide()
+    this.pedal.sceneObject.enabled = true
     this.refreshPedal()
+  }
+
+  private openSources(): void {
+    this.debrief.hide()
+    const ct = this.cameraObject.getTransform()
+    this.sources.card.showInFront(ct.getWorldPosition(), ct.getWorldRotation().multiplyVec3(new vec3(0, 0, -1)))
+  }
+
+  private closeSources(): void {
+    this.sources.card.hide()
+    this.debrief.reopen()
   }
 
   /** Pedal tap: run the next step (ignored unless ready). */
   onPedal(): void {
+    if (!this.started) return
     if (this.state.phase === "ready" && this.state.stepIndex === 0 && !this.recorder.isRecording) this.recorder.start()
     if (!this.state.pressPedal()) return
     this.room.swingTo(this.state.step.angleDeg)
@@ -176,8 +243,10 @@ export class UmbraMain extends BaseScriptComponent {
     this.shield.update()
     const user = this.userLocalPosition()
     this.recorder.tick(dt, user.x, user.z, this.state)
-    this.hand.update(user)
+    this.hand.update(user, dt)
     this.field.update(dt, this.state, this.state.beamElapsed)
+    this.isodose.update(dt, this.state, this.state.beamElapsed)
+    for (let i = 0; i < 2; i++) this.hud.setIsodoseLabel(i, this.isodose.labelPoint(i))
     this.ring.update(user, this.state)
     this.audio.setDoseLevel(doseLevel(this.ring.currentDose), this.state.beamOn)
 
@@ -188,6 +257,15 @@ export class UmbraMain extends BaseScriptComponent {
 
     const ct = this.cameraObject.getTransform()
     this.hud.update(ct.getWorldPosition(), ct.getWorldRotation().multiplyVec3(new vec3(0, 0, -1)))
+    const card = [this.intro.card, this.debrief.card, this.sources.card].find((c) => c.visible)
+    this.hud.followHead(ct.getWorldPosition(), ct.getWorldRotation(), card ? card.root : null, card ? card.halfH : 0)
+
+    // The head pose settles just after start: re-place the intro once.
+    this.sinceStart += dt
+    if (!this.introPlaced && this.sinceStart > 0.5) {
+      this.introPlaced = true
+      if (!this.started) this.placeIntro()
+    }
   }
 
   /** Case over: freeze the trail, draw first + latest runs, show the card. */
@@ -214,12 +292,13 @@ export class UmbraMain extends BaseScriptComponent {
   /** Retry: back to step 1; past runs are kept for the next debrief. */
   retry(): void {
     this.debrief.hide()
+    this.sources.card.hide()
     this.trails.hide()
     this.state.reset()
     this.room.swingTo(this.state.tubeAngleDeg)
     this.hand.reset()
-    this.pedal.sceneObject.enabled = true
-    this.refreshPedal()
+    this.pedal.sceneObject.enabled = this.started
+    if (this.started) this.refreshPedal()
   }
 
   /** Forget all runs (LEAF hygiene). */

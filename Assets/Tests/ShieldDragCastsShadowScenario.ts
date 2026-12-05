@@ -18,6 +18,7 @@ export class ShieldDragCastsShadowScenario extends Scenario {
   async run(): Promise<void> {
     await sleep(1500)
     const main = getMain()
+    main.startCase()
     const hand = main.hand
     const si = findInteractableByName("Shield", undefined, true)
     expect(si, "Shield interactable").toBeTruthy()

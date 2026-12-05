@@ -10,6 +10,9 @@ import { ShieldDragCastsShadowScenario } from "./ShieldDragCastsShadowScenario"
 import { ToastOnceScenario } from "./ToastOnceScenario"
 import { M4DebriefMathsScenario } from "./M4DebriefMathsScenario"
 import { M4TwoRunsTwoTrailsScenario } from "./M4TwoRunsTwoTrailsScenario"
+import { M5IntroSourcesScenario } from "./M5IntroSourcesScenario"
+import { M5IsodoseScenario } from "./M5IsodoseScenario"
+import { M5HandBehindShieldScenario } from "./M5HandBehindShieldScenario"
 
 @component
 export class LeafIndex extends BaseScriptComponent {
@@ -25,5 +28,8 @@ export class LeafIndex extends BaseScriptComponent {
     { id: "toast_once", typename: ToastOnceScenario.getTypeName() },
     { id: "m4_debrief_maths", typename: M4DebriefMathsScenario.getTypeName() },
     { id: "m4_two_runs_two_trails", typename: M4TwoRunsTwoTrailsScenario.getTypeName() },
+    { id: "m5_intro_start_sources", typename: M5IntroSourcesScenario.getTypeName() },
+    { id: "m5_isodose_lines", typename: M5IsodoseScenario.getTypeName() },
+    { id: "m5_hand_behind_shield", typename: M5HandBehindShieldScenario.getTypeName() },
   ]
 }

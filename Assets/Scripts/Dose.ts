@@ -109,3 +109,24 @@ export function doseLevel(d: number): number {
   return Math.min(1, Math.max(0, t))
 }
 
+
+/** Isodose lines drawn on the floor: 2x and 4x the reference rate (1 m side-on, fluoro = 1). */
+export const ISODOSE_LEVELS = [2, 4]
+const ISODOSE_REF_CM = 100
+
+/**
+ * Distance from the source at which dose() equals `level` along the floor
+ * direction `angleRad` (x = cos, z = sin). Null where there is no line: beam
+ * off, inside the clamped table zone, or in a shield's shadow (kept empty).
+ */
+export function isodoseRadius(angleRad: number, level: number, state: DoseState): number | null {
+  if (!state.beamOn) return null
+  const cx = Math.cos(angleRad)
+  const cz = Math.sin(angleRad)
+  const open: DoseState = { beamOn: true, mode: state.mode, tubeAngleDeg: state.tubeAngleDeg }
+  const ref = dose(ISO_X + cx * ISODOSE_REF_CM, ISO_Z + cz * ISODOSE_REF_CM, open)
+  const r = ISODOSE_REF_CM * Math.sqrt(ref / level) // inverse square
+  if (r < R_MIN_CM) return null
+  if (inShadow(ISO_X + cx * r, ISO_Z + cz * r, state.shields)) return null
+  return r
+}

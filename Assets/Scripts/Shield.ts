@@ -3,6 +3,9 @@
  * slides on the floor and auto-turns to face the scatter source, so the user
  * decides WHERE it goes, never its angle. Publishes its floor footprint as a
  * ShieldSegment for dose() (rule 3).
+ * Like a real mobile barrier it has a lead lower panel and a clear lead-glass
+ * window: the nurse sees and pinches the patient's hand through the window, so
+ * only the lower panel and the top rail are grabbable.
  * Must not: compute dose.
  */
 import { Interactable } from "InteractionKit.lspkg/Components/Interaction/Interactable/Interactable"
@@ -13,22 +16,28 @@ import { ColorMesh, RGBA } from "./MeshKit"
 
 const HALF_W = 40
 const HEIGHT = 180
-const GLASS: RGBA = [0.55, 0.8, 0.95, 1]
+const LEAD: RGBA = [0.36, 0.55, 0.68, 1]
+const WINDOW: RGBA = [0.04, 0.15, 0.15, 1] // additive: blue-green lead glass, still see-through
+const GLINT: RGBA = [0.16, 0.3, 0.32, 1]
+/** Lead panel height; the window above it must stay clear of the line of sight to the hand. */
+export const LEAD_TOP = 98
 const FRAME: RGBA = [0.2, 0.9, 1.0, 1] // cyan frame = interactable
-/** Handle (collider centre) sits at mid-panel height above the floor. */
-const HANDLE_Y = 105
+/** Handle (drag origin) sits on the lead panel, this far above the floor. */
+const HANDLE_Y = 60
+const GRAB_DEPTH = 14
 
 export class Shield {
   readonly sceneObject: SceneObject
   readonly interactable: Interactable
   readonly manipulation: InteractableManipulation
-  private panel: SceneObject
+  /** Yawing panel; its local +Z faces the source, -Z faces the nurse. */
+  readonly panel: SceneObject
   private floorY: number
   readonly segment: ShieldSegment = { ax: 0, az: 0, bx: 0, bz: 0 }
 
-  constructor(parent: SceneObject, material: Material, floorY: number, x: number, z: number) {
+  constructor(parent: SceneObject, material: Material, additive: Material, floorY: number, x: number, z: number) {
     this.floorY = floorY
-    // Unrotated handle carries collider + IK; the visual panel child does the yaw.
+    // Unrotated handle carries IK; the panel child (visuals + colliders) does the yaw.
     const root = global.scene.createSceneObject("Shield")
     root.setParent(parent)
     root.getTransform().setLocalPosition(new vec3(x, floorY + HANDLE_Y, z))
@@ -38,17 +47,25 @@ export class Shield {
     this.panel.setParent(root)
     this.panel.getTransform().setLocalPosition(new vec3(0, -HANDLE_Y, 0))
     const m = new ColorMesh()
-    m.addBox(0, HEIGHT / 2 + 15, 0, HALF_W - 3, HEIGHT / 2 - 3, 1.5, GLASS) // glass
-    m.addBox(0, HEIGHT + 13, 0, HALF_W, 2.5, 2.5, FRAME) // top rail
-    m.addBox(-HALF_W, HEIGHT / 2 + 15, 0, 2.5, HEIGHT / 2, 2.5, FRAME)
-    m.addBox(HALF_W, HEIGHT / 2 + 15, 0, 2.5, HEIGHT / 2, 2.5, FRAME)
+    m.addBox(0, (15 + LEAD_TOP) / 2, 0, HALF_W - 1.5, (LEAD_TOP - 15) / 2, 1.5, LEAD)
+    m.addBox(0, LEAD_TOP, 0, HALF_W, 1.5, 2.2, FRAME) // window sill
+    m.addBox(0, HEIGHT + 13, 0, HALF_W, 2, 2.2, FRAME) // top rail
+    m.addBox(-HALF_W, HEIGHT / 2 + 15, 0, 1.5, HEIGHT / 2, 2.2, FRAME)
+    m.addBox(HALF_W, HEIGHT / 2 + 15, 0, 1.5, HEIGHT / 2, 2.2, FRAME)
     m.addBox(0, 8, 0, HALF_W + 5, 7, 18, [0.4, 0.42, 0.45, 1]) // wheeled base
     m.build(this.panel, "ShieldMesh", material)
 
-    const collider = root.createComponent("Physics.ColliderComponent") as ColliderComponent
-    const shape = Shape.createBoxShape()
-    shape.size = new vec3(HALF_W * 2 + 10, HEIGHT, HALF_W * 2 + 10)
-    collider.shape = shape
+    const glass = new ColorMesh()
+    glass.addBox(0, (LEAD_TOP + HEIGHT + 13) / 2, 0, HALF_W - 1.5, (HEIGHT + 13 - LEAD_TOP) / 2, 0.3, WINDOW)
+    // Diagonal glints: the usual cue that a pane is glass.
+    addStripe(glass, -24, 128, 20, 40, 5)
+    addStripe(glass, -12, 126, 20, 40, 2)
+    addStripe(glass, 6, 148, 16, 32, 3.5)
+    glass.build(this.panel, "ShieldWindow", additive)
+
+    this.addGrabBox("ShieldLeadGrab", LEAD_TOP / 2, LEAD_TOP)
+    this.addGrabBox("ShieldRailGrab", HEIGHT + 13, 12)
+
     this.interactable = root.createComponent(Interactable.getTypeName()) as Interactable
     this.manipulation = root.createComponent(InteractableManipulation.getTypeName()) as InteractableManipulation
     this.manipulation.setCanRotate(false)
@@ -58,6 +75,17 @@ export class Shield {
     this.manipulation.enableStretchZ = false
     this.manipulation.useFilter = false
     this.update()
+  }
+
+  /** Thin box collider on the panel; the Interactable on the root picks up child colliders. */
+  private addGrabBox(name: string, centreY: number, height: number): void {
+    const o = global.scene.createSceneObject(name)
+    o.setParent(this.panel)
+    o.getTransform().setLocalPosition(new vec3(0, centreY, 0))
+    const collider = o.createComponent("Physics.ColliderComponent") as ColliderComponent
+    const shape = Shape.createBoxShape()
+    shape.size = new vec3(HALF_W * 2 + 8, height, GRAB_DEPTH)
+    collider.shape = shape
   }
 
   /** Keep it on the floor, face the source, refresh the footprint. Call every frame. */
@@ -81,4 +109,14 @@ export class Shield {
   get position(): vec3 {
     return this.sceneObject.getTransform().getLocalPosition()
   }
+}
+
+/** Slanted band from (x, y) rising by (dx, dy), `width` cm wide, visible from both sides. */
+function addStripe(m: ColorMesh, x: number, y: number, dx: number, dy: number, width: number): void {
+  const i = m.vertexCount
+  for (const p of [[x, y], [x + width, y], [x + dx + width, y + dy], [x + dx, y + dy]]) m.addVertex(p[0], p[1], -0.5, 0, 0, -1, GLINT)
+  m.addTri(i, i + 1, i + 2)
+  m.addTri(i, i + 2, i + 3)
+  m.addTri(i, i + 2, i + 1)
+  m.addTri(i, i + 3, i + 2)
 }

@@ -29,9 +29,13 @@
   ExportUid: 00000000-0000-0000-0000-000000000000
   PackagePolicy: CanBeUnpacked
   ScriptInputsHidden:
+    cArmModel: false
     cameraObject: false
     debugColliders: false
     floorY: false
+    operatorModel: false
+    patientModel: false
+    tableModel: false
     vertexMaterial: false
     voiceStayClip: false
     voiceThanksClip: false
@@ -49,6 +53,10 @@
       floorY: !<float> -160.000000
       voiceStayClip: !<reference.AudioTrackAsset> 00000000-0000-0000-0000-000000000000
       voiceThanksClip: !<reference.AudioTrackAsset> 00000000-0000-0000-0000-000000000000
+      tableModel: !<reference.ObjectPrefab> 00000000-0000-0000-0000-000000000000
+      patientModel: !<reference.ObjectPrefab> 00000000-0000-0000-0000-000000000000
+      operatorModel: !<reference.ObjectPrefab> 00000000-0000-0000-0000-000000000000
+      cArmModel: !<reference.ObjectPrefab> 00000000-0000-0000-0000-000000000000
       debugColliders: false
   ScriptTypes:
     -
@@ -59,4 +67,8 @@
     - '// @input float floorY = -160 {"hint":"Floor height relative to the head at start, cm"}'
     - '// @input Asset.AudioTrackAsset voiceStayClip {"hint":"Patient line: Can you stay with me?"}'
     - '// @input Asset.AudioTrackAsset voiceThanksClip {"hint":"Patient line: Thank you"}'
+    - // @input Asset.ObjectPrefab tableModel
+    - // @input Asset.ObjectPrefab patientModel
+    - // @input Asset.ObjectPrefab operatorModel
+    - // @input Asset.ObjectPrefab cArmModel
     - // @input bool debugColliders
