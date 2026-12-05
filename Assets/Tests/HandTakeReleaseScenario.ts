@@ -1,14 +1,15 @@
 /**
  * LEAF: hand_take_release — preview interaction. Pinching the patient's hand
  * does nothing before the patient asks; after LAO starts (step index 1) the
- * hand can be taken from inside the spot and is released on leaving it.
+ * hand can be taken from inside the spot (pinch, or stay DWELL_S) and is
+ * released on leaving it.
  */
 import { Scenario } from "Leaf.lspkg/Scenarios/scenario/Scenario"
 import { expect } from "Leaf.lspkg/Utils/common/Expect"
 import { sleep } from "Leaf.lspkg/Utils/common/Utils"
 import { DefaultLeafInteractor } from "Leaf.lspkg/Interactors/interactor/DefaultLeafInteractor"
 import { findInteractableByName } from "Leaf.lspkg/Interactors/InteractableUtils"
-import { SPOT_RADIUS_CM } from "../Scripts/PatientHand"
+import { DWELL_S, SPOT_RADIUS_CM } from "../Scripts/PatientHand"
 import { fmt, getMain, placeUserAt, waitFor } from "./UmbraTestUtils"
 
 @component
@@ -16,6 +17,7 @@ export class HandTakeReleaseScenario extends Scenario {
   async run(): Promise<void> {
     await sleep(1500)
     const main = getMain()
+    main.startCase()
     const hand = main.hand
     const rootT = main.worldRoot.getTransform()
     const origin = rootT.getLocalPosition()
@@ -76,6 +78,23 @@ export class HandTakeReleaseScenario extends Scenario {
       await sleep(200)
       print(`[hand] pinch outside spot: holding=${main.holdingHand}`)
       expect(main.holdingHand, "pinch outside spot does nothing").toBe(false)
+      expect(hand.progress, "no count outside the spot").toBe(0)
+
+      // Staying in the spot takes the hand without a pinch; a short pass does not.
+      await placeUserAt(main, hand.spotX, hand.spotZ)
+      await sleep(500)
+      expect(main.holdingHand, "not taken by passing through").toBe(false)
+      expect(hand.progress, "ring is filling").toBeGreaterThan(0)
+      await placeUserAt(main, hand.spotX + SPOT_RADIUS_CM + 40, hand.spotZ + 30)
+      await sleep(200)
+      expect(hand.progress, "count resets on leaving").toBe(0)
+      await placeUserAt(main, hand.spotX, hand.spotZ)
+      const dwelled = await waitFor(() => main.holdingHand, (DWELL_S + 2) * 1000)
+      print(`[hand] stayed in spot: holding=${main.holdingHand}`)
+      expect(dwelled, "hand taken by staying").toBe(true)
+      await placeUserAt(main, hand.spotX + SPOT_RADIUS_CM + 40, hand.spotZ + 30)
+      await sleep(100)
+      expect(main.holdingHand, "released after staying").toBe(false)
     } finally {
       rootT.setLocalPosition(origin)
     }

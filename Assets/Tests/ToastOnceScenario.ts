@@ -29,6 +29,7 @@ export class ToastOnceScenario extends Scenario {
   async run(): Promise<void> {
     await sleep(1500)
     const main = getMain()
+    main.startCase()
     const rootT = main.worldRoot.getTransform()
     const origin = rootT.getLocalPosition()
     try {

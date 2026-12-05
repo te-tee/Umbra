@@ -78,6 +78,87 @@ export class ColorMesh {
     this.builder.setVertexInterleaved(i, this.data.slice(o, o + STRIDE))
   }
 
+  /** Move one vertex (keeps normal/colour). Call commit() after a batch. */
+  setPosition(i: number, x: number, y: number, z: number): void {
+    const o = i * STRIDE
+    this.data[o] = x
+    this.data[o + 1] = y
+    this.data[o + 2] = z
+    this.builder.setVertexInterleaved(i, this.data.slice(o, o + STRIDE))
+  }
+
+  /** Rounded rectangle in the XY plane at depth z, facing +z. */
+  addRoundedRect(cx: number, cy: number, z: number, hw: number, hh: number, radius: number, c: RGBA): void {
+    const centre = this.addVertex(cx, cy, z, 0, 0, 1, c)
+    const rim = roundedOutline(hw, hh, radius).map((p) => this.addVertex(cx + p[0], cy + p[1], z, 0, 0, 1, c))
+    for (let k = 0; k < rim.length; k++) this.addTri(centre, rim[k], rim[(k + 1) % rim.length])
+  }
+
+  /** Rounded outline (a border `width` cm wide, growing outward). */
+  addRoundedBorder(cx: number, cy: number, z: number, hw: number, hh: number, radius: number, width: number, c: RGBA): void {
+    const inner = roundedOutline(hw, hh, radius)
+    const outer = roundedOutline(hw + width, hh + width, radius + width)
+    const first = this.count
+    for (let k = 0; k < inner.length; k++) {
+      this.addVertex(cx + inner[k][0], cy + inner[k][1], z, 0, 0, 1, c)
+      this.addVertex(cx + outer[k][0], cy + outer[k][1], z, 0, 0, 1, c)
+    }
+    for (let k = 0; k < inner.length; k++) {
+      const a = first + k * 2
+      const b = first + ((k + 1) % inner.length) * 2
+      this.addTri(a, a + 1, b + 1)
+      this.addTri(a, b + 1, b)
+    }
+  }
+
+  /** Smooth ellipsoid centred at (cx,cy,cz) with radii (rx,ry,rz). */
+  addEllipsoid(cx: number, cy: number, cz: number, rx: number, ry: number, rz: number, c: RGBA): void {
+    const lat = 8, lon = 14
+    const first = this.count
+    for (let j = 0; j <= lat; j++) {
+      const t = (j / lat) * Math.PI
+      for (let i = 0; i <= lon; i++) {
+        const p = (i / lon) * Math.PI * 2
+        const nx = Math.sin(t) * Math.cos(p), ny = Math.cos(t), nz = Math.sin(t) * Math.sin(p)
+        this.addVertex(cx + nx * rx, cy + ny * ry, cz + nz * rz, nx, ny, nz, shade(c, nx, ny, nz))
+      }
+    }
+    for (let j = 0; j < lat; j++) {
+      for (let i = 0; i < lon; i++) {
+        const a = first + j * (lon + 1) + i
+        const b = a + lon + 1
+        this.addTri(a, a + 1, b)
+        this.addTri(a + 1, b + 1, b)
+      }
+    }
+  }
+
+  /** Rounded limb: tapered tube from a (radius ra) to b (radius rb) with ball ends. */
+  addLimb(a: vec3, b: vec3, ra: number, rb: number, c: RGBA): void {
+    const sides = 12
+    const d = b.sub(a).normalize()
+    const side = Math.abs(d.y) < 0.9 ? vec3.up() : vec3.right()
+    const u = side.cross(d).normalize()
+    const v = d.cross(u)
+    const first = this.count
+    for (const end of [[a, ra], [b, rb]] as [vec3, number][]) {
+      for (let i = 0; i <= sides; i++) {
+        const t = (i / sides) * Math.PI * 2
+        const n = u.uniformScale(Math.cos(t)).add(v.uniformScale(Math.sin(t)))
+        const p = end[0].add(n.uniformScale(end[1]))
+        this.addVertex(p.x, p.y, p.z, n.x, n.y, n.z, shade(c, n.x, n.y, n.z))
+      }
+    }
+    for (let i = 0; i < sides; i++) {
+      const p = first + i
+      const q = p + sides + 1
+      this.addTri(p, p + 1, q)
+      this.addTri(p + 1, q + 1, q)
+    }
+    this.addEllipsoid(a.x, a.y, a.z, ra, ra, ra, c)
+    this.addEllipsoid(b.x, b.y, b.z, rb, rb, rb, c)
+  }
+
   setColorAll(c: RGBA): void {
     for (let i = 0; i < this.count; i++) this.setColor(i, c)
   }
@@ -85,6 +166,31 @@ export class ColorMesh {
   commit(): void {
     this.builder.updateMesh()
   }
+}
+
+/** CCW outline of a rounded rectangle centred on the origin. */
+function roundedOutline(hw: number, hh: number, radius: number): number[][] {
+  const steps = 6
+  const corners = [
+    [hw - radius, hh - radius, 0],
+    [-hw + radius, hh - radius, 90],
+    [-hw + radius, -hh + radius, 180],
+    [hw - radius, -hh + radius, 270],
+  ]
+  const out: number[][] = []
+  for (const c of corners) {
+    for (let s = 0; s <= steps; s++) {
+      const a = ((c[2] + (90 * s) / steps) * Math.PI) / 180
+      out.push([c[0] + Math.cos(a) * radius, c[1] + Math.sin(a) * radius])
+    }
+  }
+  return out
+}
+
+/** Baked soft light from above and the user's side (the vertex material is flat). */
+function shade(c: RGBA, nx: number, ny: number, nz: number): RGBA {
+  const k = 0.55 + 0.45 * Math.max(0, 0.25 * nx + 0.8 * ny + 0.55 * nz)
+  return [c[0] * k, c[1] * k, c[2] * k, c[3]]
 }
 
 export function lerpColor(a: RGBA, b: RGBA, t: number): RGBA {

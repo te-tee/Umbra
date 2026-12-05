@@ -19,6 +19,9 @@ export class M2PedalBloomsFieldScenario extends Scenario {
     const main = rootObj.getComponent(UmbraMain.getTypeName()) as UmbraMain
     expect(main, "UmbraMain component on UmbraRoot").toBeTruthy()
 
+    main.startCase() // past the intro card
+    await sleep(200)
+
     // Before pinch
     print(`[m2] before: beamOn=${main.state.beamOn} isReady=${main.pedal.isReady} ringDose=${main.ring.currentDose}`)
     expect(main.state.beamOn, "beam off before pinch").toBe(false)
