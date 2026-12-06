@@ -42,6 +42,7 @@ import { ShadowEdge } from "./ShadowEdge"
 import { SourcesUI } from "./SourcesUI"
 import { ISO_X, ISO_Z, YouChip, doseLevel, inShadow, youChip } from "./Dose"
 import { FloorField } from "./FloorField"
+import { FloorSpecks } from "./FloorSpecks"
 import { Gear, GearId, GearRack } from "./GearRack"
 import { Tooltips } from "./Tooltips"
 import { FootRing } from "./FootRing"
@@ -153,6 +154,7 @@ export class UmbraMain extends BaseScriptComponent {
   /** Virtual lab walls/floor/ceiling; null on device unless labShellOnDevice. */
   labShell: LabShell | null = null
   field!: FloorField
+  specks!: FloorSpecks
   ring!: FootRing
   shield!: Shield
   hand!: PatientHand
@@ -260,6 +262,7 @@ export class UmbraMain extends BaseScriptComponent {
       cart: this.cartModel || null,
     })
     this.field = new FloorField(this.worldRoot, additive, f)
+    this.specks = new FloorSpecks(this.worldRoot, additive, f)
     this.isodose = new IsodoseLines(this.worldRoot, additive, f)
     this.shadowEdge = new ShadowEdge(this.worldRoot, additive, f)
     this.ring = new FootRing(this.worldRoot, mat, f)
@@ -503,6 +506,7 @@ export class UmbraMain extends BaseScriptComponent {
     this.edgeWarn.update(dt)
     this.recorder.tick(dt, user.x, user.z, this.state, this.hand.holding)
     this.field.update(dt, this.state, this.state.beamElapsed)
+    this.specks.update(dt, this.state)
     this.isodose.update(dt, this.state, this.state.beamElapsed)
     this.shadowEdge.update(dt, this.state, this.state.beamElapsed)
     for (let i = 0; i < 2; i++) this.hud.setIsodoseLabel(i, this.assess ? null : this.isodose.labelPoint(i))
@@ -510,11 +514,13 @@ export class UmbraMain extends BaseScriptComponent {
     if (this.assess) {
       // Assess: only the doctor's voice and the patient remain.
       this.field.sceneObject.enabled = false
+      this.specks.sceneObject.enabled = false
       this.isodose.sceneObject.enabled = false
       this.shadowEdge.sceneObject.enabled = false
       this.ring.sceneObject.enabled = false
     } else {
       this.field.sceneObject.enabled = true
+      this.specks.sceneObject.enabled = true
       this.ring.sceneObject.enabled = true
     }
     this.audio.setDoseLevel(doseLevel(this.ring.currentDose), this.state.beamOn && !this.assess)
