@@ -25,7 +25,8 @@ import { CaseState } from "./CaseState"
 import { CoachAdvice, WARN_DOSE, coach } from "./Coach"
 import { CoachUI } from "./CoachUI"
 import { CueArrow } from "./CueArrow"
-import { RunSummary, TrailRecorder, assessPass, cueResponses, doseRatio, summarize, verdict } from "./Debrief"
+import { RunSummary, TrailRecorder, assessPass, assessResult, cueResponses, doseRatio, letGoForRao, sessionSummary, summarize, verdict } from "./Debrief"
+import { FinishUI } from "./FinishUI"
 import { DebriefUI, RunMode } from "./DebriefUI"
 import { Notes } from "./Notes"
 import { NotesUI, RunNotesStrip } from "./NotesUI"
@@ -157,6 +158,10 @@ export class UmbraMain extends BaseScriptComponent {
   notesUI!: NotesUI
   /** N1: collapsed notes strip above the coach card during the run. */
   runNotes!: RunNotesStrip
+  /** Session end card (Finish on the debrief). */
+  finish!: FinishUI
+  /** Mode of each recorded run (index = run), for the Finish card. */
+  runModes: RunMode[] = []
   intro!: IntroUI
   sources!: SourcesUI
   isodose!: IsodoseLines
@@ -250,7 +255,8 @@ export class UmbraMain extends BaseScriptComponent {
     this.hud.labelShield(this.shield.panel, LEAD_TOP)
     if (this.labShell) this.hud.placeSign("XraySign", "X-RAY IN USE", this.labShell.signPos, this.labShell.signYawDeg)
     this.trails = new TrailView(this.worldRoot, additive, f)
-    this.debrief = new DebriefUI(this.worldRoot, mat, (mode) => this.retry(mode), () => this.openSources())
+    this.debrief = new DebriefUI(this.worldRoot, mat, (mode) => this.retry(mode), () => this.openSources(), () => this.finishSession())
+    this.finish = new FinishUI(this.worldRoot, mat, () => this.startOver())
     this.notesUI = new NotesUI(this.debrief.card.root, this.debrief.card.material, this.notes, () => this.runNumber)
     this.sources = new SourcesUI(this.worldRoot, mat, () => this.closeSources())
     this.intro = new IntroUI(this.worldRoot, mat, () => this.startCase())
@@ -276,6 +282,7 @@ export class UmbraMain extends BaseScriptComponent {
     this.runNotes.bind()
     this.debrief.bind()
     this.sources.bind()
+    this.finish.bind()
     this.intro.bind()
     this.rack.bind()
     this.placeIntro()
@@ -361,7 +368,7 @@ export class UmbraMain extends BaseScriptComponent {
     this.timers = this.timers.filter((t) => t.at > this.clock)
     for (const t of due) t.fn()
     if (!this.autoRun || !this.started || this.prep || this.state.phase !== "ready" || this.cueQueued) return
-    if (this.debrief.card.visible || this.sources.card.visible) return
+    if (this.debrief.card.visible || this.sources.card.visible || this.finish.card.visible) return
     this.cueWait -= dt
     if (this.cueWait <= 0) this.cueStep()
   }
@@ -470,9 +477,9 @@ export class UmbraMain extends BaseScriptComponent {
 
     const ct = this.cameraObject.getTransform()
     this.hud.update(ct.getWorldPosition(), ct.getWorldRotation().multiplyVec3(new vec3(0, 0, -1)))
-    for (const c of [this.intro.card, this.debrief.card, this.sources.card]) c.tick(dt)
+    for (const c of [this.intro.card, this.debrief.card, this.sources.card, this.finish.card]) c.tick(dt)
     this.notesUI.tick(dt)
-    const card = [this.intro.card, this.debrief.card, this.sources.card].find((c) => c.visible)
+    const card = [this.intro.card, this.debrief.card, this.sources.card, this.finish.card].find((c) => c.visible)
     this.updateCoach(user, dt, card !== undefined, ct)
     this.hud.followHead(ct.getWorldPosition(), ct.getWorldRotation(), card ? card.root : null, card ? card.halfH : 0, this.started && this.state.phase !== "done")
 
@@ -537,6 +544,7 @@ export class UmbraMain extends BaseScriptComponent {
     this.lastRatio = runs.length > 1 ? doseRatio(first, latest) : null
     this.trails.show(runs)
     this.hand.reset()
+    this.runModes[runs.length - 1] = this.mode
     const ct = this.cameraObject.getTransform()
     this.debrief.show(
       {
@@ -549,12 +557,35 @@ export class UmbraMain extends BaseScriptComponent {
         handShadowSeconds: latest.handShadowSeconds,
         gear: { ...this.rack.worn },
         pass: assessPass(latest),
+        result: assessResult(latest),
         cues: cueResponses(runs[runs.length - 1], WARN_DOSE),
+        letGo: letGoForRao(latest),
       },
       ct.getWorldPosition(),
       ct.getWorldRotation().multiplyVec3(new vec3(0, 0, -1)),
     )
     this.notesUI.onDebriefShown()
+  }
+
+  /** Finish on the debrief: end the session with a summary card (no more cases until Start over). */
+  finishSession(): void {
+    const runs = this.recorder.runs
+    const ref = { x: this.hand.spotX, z: this.hand.spotZ }
+    const sums = runs.map((r) => summarize(r, ref))
+    const modes = runs.map((_, i) => this.runModes[i] || "learn")
+    this.debrief.hide()
+    this.sources.card.hide()
+    this.trails.hide()
+    const ct = this.cameraObject.getTransform()
+    this.finish.show(sessionSummary(sums, modes), this.notes.all(), ct.getWorldPosition(), ct.getWorldRotation().multiplyVec3(new vec3(0, 0, -1)))
+  }
+
+  /** Start over on the Finish card: a fresh session for the next person (runs and notes cleared), back to the intro. */
+  startOver(): void {
+    this.finish.hide()
+    this.resetSession()
+    this.started = false
+    this.placeIntro()
   }
 
   /** Retry: back to step 1; past runs are kept for the next debrief. mode: Learn (coached, field) or Assess. */
@@ -587,6 +618,8 @@ export class UmbraMain extends BaseScriptComponent {
     this.lastRatio = null
     this.notes.clear()
     this.notesUI.refresh()
+    this.runModes = []
+    this.finish.hide()
     this.retry("learn", false) // LEAF hygiene: no Prep, the doctor may cue right away
     this.runNumber = 0
   }

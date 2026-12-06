@@ -94,3 +94,9 @@
 - **Teaching label too big during the run** (Phyo): smaller while the case runs (2.6 → 1.6), full size under cards.
 - **Note count** removed from both strips (Phyo: just "Notes").
 - Open (next branch): Assess "Try again" at 9 s held — the 10 s bar equals the LAO beam, so it silently required holding during RAO; and a Finish button to end the session.
+
+## 2026-12-06 — N2 fair Assess + Finish (Phyo's play-test)
+
+- **Assess said "Try again" at 9 s held, 1% dose** (Phyo let go for RAO cine on purpose). Cause: the 10 s bar equalled the LAO beam, so it silently required holding through RAO. Now 6 s (≥ 70 % shielded); Try again names what is missing; letting go for RAO gets a tip ("behind the shield you could stay"), not a fail.
+- **No way to end** (Phyo): Finish on the debrief → "Session complete" card (runs, Assess result, best dose, best hand hold, notes, how to close the Lens) → Start over clears runs and notes for the next person.
+- LEAF 24/24 (new n2_finish found a tie bug in "best hand hold": fixed).

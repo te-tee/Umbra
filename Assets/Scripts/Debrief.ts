@@ -74,6 +74,9 @@ export interface RunSummary {
   handSeconds: number
   /** The part of handSeconds spent in a shield's shadow. */
   handShadowSeconds: number
+  /** Beam-on seconds with the tube on the nurse's side (RAO), and the part of them holding the hand. */
+  hotBeamSeconds: number
+  hotHandSeconds: number
   /** Beam-on seconds, and the part of them you stood in a shield's shadow (R2 ring stat). */
   beamSeconds: number
   shadowSeconds: number
@@ -93,6 +96,8 @@ export function summarize(samples: TrailSample[], ref: FloorPoint = BEDSIDE_REF)
   let heldShadowed = 0
   let beam = 0
   let shadowed = 0
+  let hotBeam = 0
+  let hotHeld = 0
   const map: { [k: string]: { zone: Zone; mode: BeamMode; n: number; dose: number } } = {}
   for (const s of samples) {
     total += s.dose * SAMPLE_DT
@@ -105,6 +110,10 @@ export function summarize(samples: TrailSample[], ref: FloorPoint = BEDSIDE_REF)
     if (s.beamOn && s.holding) {
       held++
       if (s.shadowed) heldShadowed++
+    }
+    if (s.beamOn && s.tubeAngleDeg < 0) {
+      hotBeam++
+      if (s.holding) hotHeld++
     }
     if (!s.beamOn || s.dose <= 0) continue
     const zone = zoneOf(s.x, s.z)
@@ -126,6 +135,8 @@ export function summarize(samples: TrailSample[], ref: FloorPoint = BEDSIDE_REF)
     redSeconds: red * SAMPLE_DT,
     handSeconds: held * SAMPLE_DT,
     handShadowSeconds: heldShadowed * SAMPLE_DT,
+    hotBeamSeconds: hotBeam * SAMPLE_DT,
+    hotHandSeconds: hotHeld * SAMPLE_DT,
     beamSeconds: beam * SAMPLE_DT,
     shadowSeconds: shadowed * SAMPLE_DT,
     refTotal,
@@ -145,11 +156,64 @@ export function verdict(r: RunSummary): Verdict {
   return r.share <= LOW_SHARE ? "aloneLow" : "aloneHigh"
 }
 
-/** R3b Assess target: hold the hand at least this many beam seconds, SHIELDED_FRACTION of it in the shadow. */
-export const ASSESS_HOLD_S = 10
+/**
+ * R3b Assess target: hold the hand at least this many beam seconds, SHIELDED_FRACTION of it in the shadow.
+ * 6 s (was 10 s, Phyo play-test): 10 s equals the LAO beam, so it silently required holding through RAO cine.
+ * 6 s = more than half of LAO: you answered the patient. Letting go for RAO is allowed (a tip says why you could stay).
+ */
+export const ASSESS_HOLD_S = 6
+
+export type AssessResult = "pass" | "short" | "exposed"
+
+/** short = not held long enough; exposed = held, but mostly in the scatter. */
+export function assessResult(r: RunSummary): AssessResult {
+  if (r.handSeconds < ASSESS_HOLD_S) return "short"
+  return r.handShadowSeconds / r.handSeconds >= SHIELDED_FRACTION ? "pass" : "exposed"
+}
 
 export function assessPass(r: RunSummary): boolean {
-  return r.handSeconds >= ASSESS_HOLD_S && r.handShadowSeconds / r.handSeconds >= SHIELDED_FRACTION
+  return assessResult(r) === "pass"
+}
+
+/** You held the hand, but not during the RAO beam (the tube on your side): behind the shield you could have stayed. */
+export function letGoForRao(r: RunSummary): boolean {
+  return r.handSeconds >= HELD_MIN_S && r.hotBeamSeconds > 0 && r.hotHandSeconds < SAMPLE_DT
+}
+
+/** Finish card: the whole session at a glance. */
+export interface SessionSummary {
+  runs: number
+  learnRuns: number
+  assessRuns: number
+  /** Lowest share of the bedside dose over all runs; null with no runs. */
+  bestShare: number | null
+  /** null = no Assess run yet. */
+  assessPassed: boolean | null
+  /** The run with the most hand time in the shadow (ties: longer hold): its hand seconds and shielded seconds. */
+  bestHandSeconds: number
+  bestHandShadowSeconds: number
+}
+
+export function sessionSummary(runs: RunSummary[], modes: ("learn" | "assess")[]): SessionSummary {
+  let bestShare: number | null = null
+  let assessPassed: boolean | null = null
+  let best: RunSummary | null = null
+  runs.forEach((r, i) => {
+    if (r.refTotal > 0 && (bestShare === null || r.share < bestShare)) bestShare = r.share
+    if (modes[i] === "assess") assessPassed = assessPassed === true || assessPass(r)
+    // Most shielded hand time; ties (e.g. none shielded) go to the longer hold.
+    if (!best || r.handShadowSeconds > best.handShadowSeconds || (r.handShadowSeconds === best.handShadowSeconds && r.handSeconds > best.handSeconds)) best = r
+  })
+  const b = best as RunSummary | null
+  return {
+    runs: runs.length,
+    learnRuns: modes.filter((m) => m === "learn").length,
+    assessRuns: modes.filter((m) => m === "assess").length,
+    bestShare,
+    assessPassed,
+    bestHandSeconds: b ? b.handSeconds : 0,
+    bestHandShadowSeconds: b ? b.handShadowSeconds : 0,
+  }
 }
 
 /** One beam start (a cue: the doctor fires) and how long you took to get out of direct scatter. */

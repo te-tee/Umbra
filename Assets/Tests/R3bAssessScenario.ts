@@ -2,7 +2,7 @@
  * LEAF: r3b_assess — the Assess run proves the lesson transfers.
  * Pure: cueResponses() finds each beam start and the time until you are out of
  * direct scatter (shadowed or below WARN_DOSE), recomputed here from dose();
- * assessPass() = hand held >= 10 s, >= 70 % of it shielded.
+ * assessResult() = pass (hand held >= ASSESS_HOLD_S = 6 s, >= 70 % shielded) / short / exposed.
  * Live: the debrief's Assess button starts an Assess run; during its beam nothing
  * dose-related is visible (field, ring, isodose lines, shadow edge, coach card,
  * tooltips, tick); its debrief shows Pass / Try again and cue lines that match a
@@ -14,7 +14,7 @@ import { sleep } from "Leaf.lspkg/Utils/common/Utils"
 import { DefaultLeafInteractor } from "Leaf.lspkg/Interactors/interactor/DefaultLeafInteractor"
 import { findInteractableByName } from "Leaf.lspkg/Interactors/InteractableUtils"
 import { WARN_DOSE } from "../Scripts/Coach"
-import { ASSESS_HOLD_S, BEDSIDE_REF, SAMPLE_DT, TrailSample, assessPass, cueResponses, sampleAt, summarize } from "../Scripts/Debrief"
+import { ASSESS_HOLD_S, BEDSIDE_REF, SAMPLE_DT, TrailSample, assessPass, assessResult, cueResponses, sampleAt, summarize } from "../Scripts/Debrief"
 import { cueText, passText } from "../Scripts/DebriefUI"
 import { DoseState, ISO_X, ISO_Z, ShieldSegment, dose } from "../Scripts/Dose"
 import { getMain, placeUserAt } from "./UmbraTestUtils"
@@ -56,9 +56,11 @@ export class R3bAssessScenario extends Scenario {
       return summarize(r)
     }
     const need = Math.ceil(ASSESS_HOLD_S / SAMPLE_DT)
-    expect(assessPass(held(true, need)), "10 s held from the shadow -> Pass").toBe(true)
-    expect(assessPass(held(true, need - 4)), "too short -> Try again").toBe(false)
-    expect(assessPass(held(false, need)), "held in the open -> Try again").toBe(false)
+    expect(ASSESS_HOLD_S < 10, "bar is below the 10 s LAO beam (no hidden RAO requirement)").toBe(true)
+    expect(assessPass(held(true, need)), "6 s held from the shadow -> Pass").toBe(true)
+    expect(assessResult(held(true, need - 4)), "too short -> short").toBe("short")
+    expect(assessResult(held(false, need)), "held in the open -> exposed").toBe("exposed")
+    expect(passText("short") !== passText("exposed"), "Try again names what is missing").toBe(true)
 
     // 3. Live Assess run.
     const interactor = new DefaultLeafInteractor()
@@ -98,7 +100,7 @@ export class R3bAssessScenario extends Scenario {
       const sum = summarize(last, { x: main.hand.spotX, z: main.hand.spotZ })
       const want = cueResponses(last, WARN_DOSE).map(cueText)
       print(`[r3b] card: "${main.debrief.lastPassText.replace(/\n/g, " ")}" | ${main.debrief.lastCueTexts.join(" | ")}`)
-      expect(main.debrief.lastPassText, "Pass / Try again matches assessPass()").toBe(passText(assessPass(sum)))
+      expect(main.debrief.lastPassText, "Pass / Try again matches assessResult()").toBe(passText(assessResult(sum)))
       expect(main.debrief.lastCueTexts.join("|"), "cue lines match a recompute").toBe(want.join("|"))
       expect(main.trails.visibleCount > 0, "the Assess trail is revealed").toBe(true)
     } finally {
