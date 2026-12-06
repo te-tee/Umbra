@@ -133,14 +133,14 @@ export class CardButton {
 }
 
 /** Capsule face (fill + cyan rim) + label, drawn over a UIKit button that supplies the interaction. */
-export function capsuleButton(parent: SceneObject, material: Material, name: string, label: string, pos: vec3, halfW: number, halfH: number = 4, primary: boolean = true): CardButton {
+export function capsuleButton(parent: SceneObject, material: Material, name: string, label: string, pos: vec3, halfW: number, halfH: number = 4, primary: boolean = true, labelSize: number = TYPE.body): CardButton {
   const fills = primary ? PRIMARY : SECONDARY
   const face = new ColorMesh()
   face.addRoundedRect(pos.x, pos.y, pos.z + 1.4, halfW, halfH, halfH, fills[0])
   const faceVertices = face.vertexCount
   face.addRoundedBorder(pos.x, pos.y, pos.z + 1.5, halfW, halfH, halfH, RIM_W, CYAN)
   setOrder(face.build(parent, name + "Face", material), ORDER_FACE)
-  makeText(parent, name + "Label", TYPE.body, pos.add(new vec3(0, 0, 2.5)), label)
+  makeText(parent, name + "Label", labelSize, pos.add(new vec3(0, 0, 2.5)), label)
   return new CardButton(parent, name, pos, halfW, halfH, face, faceVertices, fills)
 }
 
@@ -319,8 +319,8 @@ export class Card {
     return makeText(this.content, name, size, pos, s, color)
   }
 
-  button(name: string, label: string, pos: vec3, halfW: number, halfH: number = 4, primary: boolean = true): CardButton {
-    return capsuleButton(this.content, this.material, name, label, pos, halfW, halfH, primary)
+  button(name: string, label: string, pos: vec3, halfW: number, halfH: number = 4, primary: boolean = true, labelSize: number = TYPE.body): CardButton {
+    return capsuleButton(this.content, this.material, name, label, pos, halfW, halfH, primary, labelSize)
   }
 
   get node(): SceneObject {

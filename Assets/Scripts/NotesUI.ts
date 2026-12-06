@@ -17,6 +17,10 @@ import { VoiceNote, VoiceState } from "./VoiceNote"
 /** Debrief card half-height (DebriefUI: Card 34 × 30). */
 const CARD_HH = 30
 const STRIP_HH = 4.5
+const STRIP_HW = 34
+/** Strip buttons (Notes toggle, Speak a note): one size for both. */
+const STRIP_BTN_HW = 9
+const STRIP_BTN_HH = 3.2
 const STRIP_Y = CARD_HH + 2 + STRIP_HH
 const PANEL_HW = 32
 const PANEL_HH = 15
@@ -63,13 +67,16 @@ export class NotesUI {
     this.root.setParent(card)
 
     // ---- strip ----
-    glassSlab(this.root, "NotesStripPanel", mat, 0, STRIP_Y, 34, STRIP_HH)
-    this.toggleButton = capsuleButton(this.root, mat, "NotesToggle", "", new vec3(-24, STRIP_Y, 1), 8.5, 3.2, false)
-    this.chevron = this.buildChevron(this.root, mat, new vec3(-29.5, STRIP_Y, 3.5))
-    this.toggleLabel = makeText(this.root, "NotesToggleText", TYPE.chip, new vec3(-22.5, STRIP_Y, 3.5), "Notes")
-    this.middle = makeText(this.root, "NotesHint", TYPE.label, new vec3(-1, STRIP_Y, 1), STRIP_HINT, TEXT_DIM)
-    this.micButton = capsuleButton(this.root, mat, "NotesMic", "", new vec3(24, STRIP_Y, 1), 9, 3.2)
-    this.micLabel = makeText(this.root, "NotesMicText", TYPE.label + 2, new vec3(24, STRIP_Y, 3.5), "Speak a note")
+    glassSlab(this.root, "NotesStripPanel", mat, 0, STRIP_Y, STRIP_HW, STRIP_HH)
+    // Polish 1: both buttons the same size, inset from the strip's rounded ends by the same gap as top/bottom
+    // (concentric with the strip's end caps: inset = strip half-height - button half-height).
+    const bx = STRIP_HW - (STRIP_HH - STRIP_BTN_HH) - STRIP_BTN_HW
+    this.toggleButton = capsuleButton(this.root, mat, "NotesToggle", "", new vec3(-bx, STRIP_Y, 1), STRIP_BTN_HW, STRIP_BTN_HH, false)
+    this.chevron = this.buildChevron(this.root, mat, new vec3(-bx - 5.5, STRIP_Y, 3.5))
+    this.toggleLabel = makeText(this.root, "NotesToggleText", TYPE.chip, new vec3(-bx + 1.5, STRIP_Y, 3.5), "Notes")
+    this.middle = makeText(this.root, "NotesHint", TYPE.label, new vec3(0, STRIP_Y, 1), STRIP_HINT, TEXT_DIM)
+    this.micButton = capsuleButton(this.root, mat, "NotesMic", "", new vec3(bx, STRIP_Y, 1), STRIP_BTN_HW, STRIP_BTN_HH)
+    this.micLabel = makeText(this.root, "NotesMicText", TYPE.label + 2, new vec3(bx, STRIP_Y, 3.5), "Speak a note")
 
     // ---- drop-down panel ----
     this.panel = global.scene.createSceneObject("NotesPanel")

@@ -115,4 +115,4 @@ TypeScript components extending `BaseScriptComponent`, using the Spectacles Inte
 | [IV Stand and Bag](https://sketchfab.com/3d-models/iv-stand-and-bag-a93a8e70ecd2459c99e7812c6e09b88c) | Somar52 |
 | [Pediatric Code Cart](https://sketchfab.com/3d-models/pediatric-code-cart-e55eb8ea1d6c47f1a4880e5532983850) | Mikpultro |
 
-Doctor and patient voices: [Kokoro TTS](https://github.com/hexgrad/kokoro) (Apache 2.0), generated locally. Sound effects: generated with CLAD's local synthesis.
+Doctor voice: [Kokoro TTS](https://github.com/hexgrad/kokoro) (Apache 2.0), generated locally. Patient voice: [ElevenLabs](https://elevenlabs.io) v3 ("George", with emotion tags for pain and fear). Sound effects: generated with CLAD's local synthesis.

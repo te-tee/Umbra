@@ -15,9 +15,9 @@ const SOURCES =
 
 const LINES = "Floor lines: 2× and 4× the fluoro rate 1 m side-on.\nWhite edge: the shield's shadow."
 
-/** CC BY 4.0 requires attribution (Sketchfab authors); doctor and patient voices are local Kokoro TTS. */
+/** CC BY 4.0 requires attribution (Sketchfab authors); doctor voice local Kokoro TTS, patient voice ElevenLabs. */
 export const CREDITS =
-  "3D models, CC BY 4.0 (Sketchfab): Box Games, Elite engineer, laurentiubodisteanu,\nkareem.elgayyar, demagdev, Somar52, Mikpultro. Voices: Kokoro TTS."
+  "3D models, CC BY 4.0 (Sketchfab): Box Games, Elite engineer, laurentiubodisteanu,\nkareem.elgayyar, demagdev, Somar52, Mikpultro. Voices: Kokoro, ElevenLabs."
 
 export class SourcesUI {
   readonly card: Card

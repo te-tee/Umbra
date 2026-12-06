@@ -456,7 +456,7 @@ export class UmbraMain extends BaseScriptComponent {
 
   /** Patient asks the moment Fluoro ends (Phyo's play-test): before the doctor's "Going LAO". */
   private patientAsks(): void {
-    this.hud.showCaption("“Can you stay with me?”", 4)
+    this.hud.showCaption("“Nurse… can you stay with me?”", 4)
     this.audio.playStay()
     this.hand.activate()
     this.carePause = true

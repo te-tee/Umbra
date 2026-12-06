@@ -25,6 +25,7 @@ import { R3bAssessScenario } from "./R3bAssessScenario"
 import { N1NotesScenario } from "./N1NotesScenario"
 import { N2FinishScenario } from "./N2FinishScenario"
 import { N3ComfortScenario } from "./N3ComfortScenario"
+import { P1DebriefLayoutScenario } from "./P1DebriefLayoutScenario"
 
 @component
 export class LeafIndex extends BaseScriptComponent {
@@ -55,5 +56,6 @@ export class LeafIndex extends BaseScriptComponent {
     { id: "n1_reflection_notes", typename: N1NotesScenario.getTypeName() },
     { id: "n2_finish", typename: N2FinishScenario.getTypeName() },
     { id: "n3_comfort_between_runs", typename: N3ComfortScenario.getTypeName() },
+    { id: "p1_debrief_layout", typename: P1DebriefLayoutScenario.getTypeName() },
   ]
 }
