@@ -75,3 +75,9 @@
 - **Assess hides everything dose-related**: field, ring, isodose lines, shadow edge, coach card, tooltips, toast, countdown, cue arrow, tick. Doctor subtitles and the ceiling monitors stay (real cues a nurse has).
 - **Assess debrief**: Pass / Try again + one line per cue ("RAO cine: stayed in direct scatter"); trail revealed. Cue lines lifted 1.5 cm off the buttons.
 - Open: coach lines that still name the answer ("Shield up before it fires") vs the R3a rule "name the cue, never the answer".
+
+## 2026-12-06 — M7 judge walk-through (Phyo's play-test)
+
+- **Nothing felt off** across Prep → Learn → debrief → Assess → reveal. LEAF 22/22 pass; GLB models ~184k tris.
+- **Bed feels closer than it is in the preview.** Phyo felt "at the bed" while still short of the hand circle. Cause: the preview's narrow Specs field of view with no feet or body in view, not the circle (real scale, correct for a nurse at a real bed). Not changed: moving the circle would put the hand out of real reach and shift the debrief's bedside reference. Cue that already exists: the hand glows cyan once you are in reach. Feel unproven: depth judgement on real glasses.
+- Coach wording kept as built (decision in `DECISIONS.md`): the Learn coach may name the answer; Assess has no coach.
