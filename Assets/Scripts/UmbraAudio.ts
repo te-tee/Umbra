@@ -1,6 +1,6 @@
 /**
  * UmbraAudio.ts — dosimeter ticks (4 loops crossfaded by dose level), C-arm
- * servo, ready chime, the patient's voice lines (optional clips Phyo records) and
+ * servo, ready chime, the patient's voice lines (Kokoro TTS, bm_lewis) and
  * the doctor's cues (R1: Kokoro TTS clips, spatial from the doctor's head).
  * Must not: decide WHEN things happen (main calls these).
  */

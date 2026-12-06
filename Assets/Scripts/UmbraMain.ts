@@ -44,7 +44,7 @@ import { TrailView } from "./TrailView"
 import { DoctorLine, UmbraAudio } from "./UmbraAudio"
 import { UmbraHudUI } from "./UmbraHudUI"
 
-const PATIENT_ASKS_AT_STEP = 1 // LAO
+const PATIENT_ASKS_AT_STEP = 1 // asks when Fluoro ends, as LAO becomes next
 const TOAST_TEXT = "2× the distance ≈ ¼ the dose"
 /** Seconds from Start to the first beam: the time-out line (~9 s) plays first. */
 export const TIMEOUT_S = 10
@@ -390,11 +390,13 @@ export class UmbraMain extends BaseScriptComponent {
   private onBeamStart(): void {
     this.beamMinDist = 1e9
     if (this.autoRun && this.state.mode === "cine") this.say("cine", "“Cine!”", 1.5)
-    if (this.state.stepIndex === PATIENT_ASKS_AT_STEP) {
-      this.hud.showCaption("“Can you stay with me?”", 4)
-      this.audio.playStay()
-      this.hand.activate()
-    }
+  }
+
+  /** Patient asks the moment Fluoro ends (Phyo's play-test): before the doctor's "Going LAO". */
+  private patientAsks(): void {
+    this.hud.showCaption("“Can you stay with me?”", 4)
+    this.audio.playStay()
+    this.hand.activate()
   }
 
   private onHandTaken(): void {
@@ -415,6 +417,8 @@ export class UmbraMain extends BaseScriptComponent {
     if (ev === "beamStart") this.onBeamStart()
     if (ev === "beamEnd") {
       this.audio.playChime()
+      // stepIndex has already advanced: 1 = Fluoro just ended.
+      if (this.state.stepIndex === PATIENT_ASKS_AT_STEP) this.patientAsks()
       this.armCue(CUE_GAP_S)
     }
     if (ev === "caseEnd") {
