@@ -22,6 +22,7 @@ import { R2DebriefVerdictScenario } from "./R2DebriefVerdictScenario"
 import { R2OnePanelScenario } from "./R2OnePanelScenario"
 import { R3aGownUpScenario } from "./R3aGownUpScenario"
 import { R3bAssessScenario } from "./R3bAssessScenario"
+import { N1NotesScenario } from "./N1NotesScenario"
 
 @component
 export class LeafIndex extends BaseScriptComponent {
@@ -49,5 +50,6 @@ export class LeafIndex extends BaseScriptComponent {
     { id: "r2_one_panel_in_beam", typename: R2OnePanelScenario.getTypeName() },
     { id: "r3a_gown_up_tips", typename: R3aGownUpScenario.getTypeName() },
     { id: "r3b_assess", typename: R3bAssessScenario.getTypeName() },
+    { id: "n1_reflection_notes", typename: N1NotesScenario.getTypeName() },
   ]
 }

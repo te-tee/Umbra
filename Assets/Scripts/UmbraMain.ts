@@ -27,6 +27,8 @@ import { CoachUI } from "./CoachUI"
 import { CueArrow } from "./CueArrow"
 import { RunSummary, TrailRecorder, assessPass, cueResponses, doseRatio, summarize, verdict } from "./Debrief"
 import { DebriefUI, RunMode } from "./DebriefUI"
+import { Notes } from "./Notes"
+import { NotesUI, RunNotesStrip } from "./NotesUI"
 import { IntroUI } from "./IntroUI"
 import { IsodoseLines } from "./IsodoseLines"
 import { LabShell } from "./LabShell"
@@ -150,6 +152,11 @@ export class UmbraMain extends BaseScriptComponent {
   readonly recorder: TrailRecorder = new TrailRecorder()
   trails!: TrailView
   debrief!: DebriefUI
+  /** N1: the nurse's reflection notes (session only) and the strip on the debrief card. */
+  readonly notes: Notes = new Notes()
+  notesUI!: NotesUI
+  /** N1: collapsed notes strip above the coach card during the run. */
+  runNotes!: RunNotesStrip
   intro!: IntroUI
   sources!: SourcesUI
   isodose!: IsodoseLines
@@ -244,9 +251,11 @@ export class UmbraMain extends BaseScriptComponent {
     if (this.labShell) this.hud.placeSign("XraySign", "X-RAY IN USE", this.labShell.signPos, this.labShell.signYawDeg)
     this.trails = new TrailView(this.worldRoot, additive, f)
     this.debrief = new DebriefUI(this.worldRoot, mat, (mode) => this.retry(mode), () => this.openSources())
+    this.notesUI = new NotesUI(this.debrief.card.root, this.debrief.card.material, this.notes, () => this.runNumber)
     this.sources = new SourcesUI(this.worldRoot, mat, () => this.closeSources())
     this.intro = new IntroUI(this.worldRoot, mat, () => this.startCase())
     this.coachUI = new CoachUI(this.worldRoot, mat)
+    this.runNotes = new RunNotesStrip(this.coachUI.root, this.debrief.card.material)
     this.rack = new GearRack(this.worldRoot, mat, f, (id) => this.onGearTaken(id), () => this.gownUpDone())
     this.tips = new Tooltips(mat, this.room.cArmPivot, this.shield.panel)
     this.audio = new UmbraAudio(this.worldRoot, this.room.cArmPivot, this.room.doctorHead, this.voiceStayClip || null, this.voiceThanksClip || null)
@@ -263,6 +272,8 @@ export class UmbraMain extends BaseScriptComponent {
   private onStart(): void {
     if (!this.ready) return
     this.hand.bind()
+    this.notesUI.bind() // before debrief.bind() hides the card
+    this.runNotes.bind()
     this.debrief.bind()
     this.sources.bind()
     this.intro.bind()
@@ -460,9 +471,10 @@ export class UmbraMain extends BaseScriptComponent {
     const ct = this.cameraObject.getTransform()
     this.hud.update(ct.getWorldPosition(), ct.getWorldRotation().multiplyVec3(new vec3(0, 0, -1)))
     for (const c of [this.intro.card, this.debrief.card, this.sources.card]) c.tick(dt)
+    this.notesUI.tick(dt)
     const card = [this.intro.card, this.debrief.card, this.sources.card].find((c) => c.visible)
     this.updateCoach(user, dt, card !== undefined, ct)
-    this.hud.followHead(ct.getWorldPosition(), ct.getWorldRotation(), card ? card.root : null, card ? card.halfH : 0)
+    this.hud.followHead(ct.getWorldPosition(), ct.getWorldRotation(), card ? card.root : null, card ? card.halfH : 0, this.started && this.state.phase !== "done")
 
     // The head pose settles just after start: re-place the intro once.
     this.sinceStart += dt
@@ -495,6 +507,7 @@ export class UmbraMain extends BaseScriptComponent {
     const status = { phase: this.phaseIndex(), beam, countdownLeft: this.state.countdownLeft, you: this.you } as const
     const show = this.started && p !== "done" && !cardOpen && (!this.assess || this.prep)
     this.coachUI.update(shown, status, show, ct.getWorldPosition(), ct.getWorldRotation(), dt)
+    this.runNotes.update(this.notes, shown.warn)
     // Learn-run tooltips: coached runs only, after Prep, while the case runs and no card is open.
     this.tips.setVisible(this.coached && show && !this.prep)
     this.tips.update(ct.getWorldPosition())
@@ -505,9 +518,9 @@ export class UmbraMain extends BaseScriptComponent {
     this.wasWarning = advice.warn
   }
 
-  /** Stepper index into PHASES: Prep until the first beam, then the running/next step, Debrief at the end. */
+  /** Stepper index into PHASES: Prep until the first beam, then the running/next step (last step once done; the card is hidden then). */
   phaseIndex(): number {
-    if (this.state.phase === "done") return 4
+    if (this.state.phase === "done") return 3
     const firstBeamDone = this.state.stepIndex > 0 || this.state.phase !== "ready"
     return firstBeamDone ? this.state.stepIndex + 1 : 0
   }
@@ -541,6 +554,7 @@ export class UmbraMain extends BaseScriptComponent {
       ct.getWorldPosition(),
       ct.getWorldRotation().multiplyVec3(new vec3(0, 0, -1)),
     )
+    this.notesUI.onDebriefShown()
   }
 
   /** Retry: back to step 1; past runs are kept for the next debrief. mode: Learn (coached, field) or Assess. */
@@ -571,6 +585,8 @@ export class UmbraMain extends BaseScriptComponent {
     this.trails.clear()
     this.lastSummaries = []
     this.lastRatio = null
+    this.notes.clear()
+    this.notesUI.refresh()
     this.retry("learn", false) // LEAF hygiene: no Prep, the doctor may cue right away
     this.runNumber = 0
   }

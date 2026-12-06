@@ -19,6 +19,10 @@ import { ColorMesh } from "./MeshKit"
 export const TEACHING_LABEL = "Teaching model, not a dosimeter · All people fictional"
 /** Teaching label offset from the head, cm (camera frame): low in view, ~1 m out. */
 const TEACHING_OFFSET = new vec3(0, -29, -100)
+/** Teaching label scale: full under a card, smaller during the run (Phyo play-test: it was too big over the room). */
+const TEACHING_SCALE = 2.6
+const TEACHING_RUN_SCALE = 1.6
+const TEACHING_RUN_OFFSET = new vec3(0, -31, -100)
 
 class Label {
   readonly obj: SceneObject
@@ -101,7 +105,7 @@ export class UmbraHudUI {
     this.countdown = new Label(this.root, "Countdown", 64, 7)
     this.countdown.obj.getTransform().setLocalPosition(countdownPos)
     this.toast = new Label(this.root, "Toast", 44, 5)
-    this.teaching = new Label(this.root, "TeachingLabel", 30, 2.6)
+    this.teaching = new Label(this.root, "TeachingLabel", 30, TEACHING_SCALE)
     this.teaching.text.depthTest = false
     this.teaching.text.renderOrder = 200
     this.teaching.show(TEACHING_LABEL, WHITE)
@@ -190,15 +194,17 @@ export class UmbraHudUI {
    * Keep the teaching label fixed low in the user's view. While a card is open
    * it sits just under that card instead, so the two never overlap.
    */
-  followHead(cameraWorld: vec3, cameraRotation: quat, openCard: SceneObject | null = null, cardHalfH: number = 0): void {
+  followHead(cameraWorld: vec3, cameraRotation: quat, openCard: SceneObject | null = null, cardHalfH: number = 0, running: boolean = false): void {
     const t = this.teaching.obj.getTransform()
+    const k = running && !openCard ? TEACHING_RUN_SCALE : TEACHING_SCALE
+    t.setLocalScale(new vec3(k, k, k))
     if (openCard) {
       const c = openCard.getTransform()
       t.setWorldPosition(c.getWorldTransform().multiplyPoint(new vec3(0, -cardHalfH - 4, 1)))
       t.setWorldRotation(c.getWorldRotation())
       return
     }
-    t.setWorldPosition(cameraWorld.add(cameraRotation.multiplyVec3(TEACHING_OFFSET)))
+    t.setWorldPosition(cameraWorld.add(cameraRotation.multiplyVec3(running ? TEACHING_RUN_OFFSET : TEACHING_OFFSET)))
     t.setWorldRotation(cameraRotation)
   }
 

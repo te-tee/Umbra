@@ -80,8 +80,9 @@ export function setOrder(obj: SceneObject, renderOrder: number): void {
 /** Glass slab: GLASS fill + bright RIM, centred at (cx, cy). */
 export function glassSlab(parent: SceneObject, name: string, material: Material, cx: number, cy: number, halfW: number, halfH: number, order: number = ORDER_CARD): SceneObject {
   const m = new ColorMesh()
-  m.addRoundedRect(cx, cy, 0, halfW, halfH, RADIUS, GLASS)
-  m.addRoundedBorder(cx, cy, 0.1, halfW, halfH, RADIUS, RIM_W, RIM)
+  const r = Math.min(RADIUS, halfH, halfW) // a radius past the half-height draws broken corners on thin strips
+  m.addRoundedRect(cx, cy, 0, halfW, halfH, r, GLASS)
+  m.addRoundedBorder(cx, cy, 0.1, halfW, halfH, r, RIM_W, RIM)
   const o = m.build(parent, name, material)
   setOrder(o, order)
   return o
