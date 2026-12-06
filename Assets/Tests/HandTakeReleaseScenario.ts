@@ -48,8 +48,11 @@ export class HandTakeReleaseScenario extends Scenario {
       expect(main.holdingHand, "pinch during Fluoro does nothing").toBe(false)
       const rearmed = await waitFor(() => main.state.pedalReady, 20000)
       expect(rearmed, "pedal re-armed after Fluoro").toBe(true)
+      // Patient asks the moment Fluoro ends, before the LAO pedal.
+      expect(main.state.beamOn, "beam off between Fluoro and LAO").toBe(false)
+      expect(hand.active, "patient asks as soon as Fluoro ends").toBe(true)
 
-      // Step 2 (LAO): patient asks -> hand active.
+      // Step 2 (LAO): hand stays active.
       main.onPedal()
       await sleep(300)
       print(`[hand] after LAO pedal: stepIndex=${main.state.stepIndex} beamOn=${main.state.beamOn} active=${hand.active}`)
