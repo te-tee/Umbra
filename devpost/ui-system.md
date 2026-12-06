@@ -31,18 +31,24 @@ Every panel in the Lens follows this file. The source of truth for the code is `
 Rules: no green "good" colour (the safe state is *empty*, so Covered is an outlined chip with no fill). Cyan never marks status. Amber/magenta never mark a button.
 
 ### Type (world-space `Text`, `TEXT_SCALE = 4.5`; size 30 ≈ 1.35 cm cap width)
-| Role | Size | Colour |
-|---|---|---|
-| Title | 44 | TEXT |
-| Stat number (ring centre) | 40 | TEXT |
-| Body / instruction | 28 | TEXT |
-| Chip label | 24 | TEXT |
-| Label / footer | 18 | TEXT_DIM |
+| Role | Token | Size | Colour |
+|---|---|---|---|
+| Brand title (intro "Umbra" only) | `hero` | 52 | TEXT |
+| Title | `title` | 44 | TEXT |
+| Stat number (ring centre) | `stat` | 40 | TEXT |
+| Card heading (verdict, finish, sources) | `headline` | 36 | TEXT |
+| Body / instruction, button label | `body` | 28 | TEXT |
+| Chip label, coach title | `chip` | 24 | TEXT |
+| Secondary lines (notes rows, sources text, cues) | `small` | 20 | TEXT |
+| Label / footer | `label` | 18 | TEXT_DIM |
+
+Polish 3: these are the **only** sizes on panels (`TYPE` in `CardUI.ts`; LEAF `p3_design_system` checks every card). No `TYPE.x + 2` offsets. World-anchored HUD labels (monitor, countdown, isodose, signs) keep their own scale.
 
 Readability floor: nothing under size 18 on a panel ≥ 1 m away. Body lines ≤ 34 characters, ≤ 3 lines per block.
 
 ### Shape and space (cm, panel-local at scale 1)
 - Panel corner radius 5, rim 0.35. Chips: capsule, half-height 2.2. Buttons: capsule, half-height 4 (≥ 8 cm targets, which pinch reliably).
+- Card buttons (Polish 3): `BTN_HH = 4`; a single bottom button has half-width `BTN_HW = 12` and sits `CARD_INSET = 3` above the card's bottom edge (`Card.bottomButton`). Rows of buttons use the same inset at the sides and between buttons. The only smaller pressable on a card is the Sources ⓘ corner chip (same inset).
 - Spacing steps: 1.5 · 3 · 5 · 8. Panel padding is 4 and the gap between blocks is 3.
 - Render order: room 0 < field/ring < panel 100 < chip/tile 104 < button face 110 < text 120 < head label 200. Panels use `panelMaterial` (normal blend, depth test off).
 

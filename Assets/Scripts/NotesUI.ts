@@ -9,7 +9,7 @@
  * when voice is unavailable (the quick notes are the fallback).
  * Must not: compute anything about the run (notes are the nurse's own words).
  */
-import { AMBER_TEXT, CardButton, TEXT, TEXT_DIM, TYPE, capsuleButton, glassSlab, makeText, setOrder } from "./CardUI"
+import { CardButton, TEXT, TEXT_DIM, TYPE, capsuleButton, glassSlab, makeText, setOrder } from "./CardUI"
 import { CYAN, ColorMesh } from "./MeshKit"
 import { Note, NoteSource, Notes, QUICK_NOTES, clip, noteRow, wrapText } from "./Notes"
 import { VoiceNote, VoiceState } from "./VoiceNote"
@@ -76,21 +76,21 @@ export class NotesUI {
     this.toggleLabel = makeText(this.root, "NotesToggleText", TYPE.chip, new vec3(-bx + 1.5, STRIP_Y, 3.5), "Notes")
     this.middle = makeText(this.root, "NotesHint", TYPE.label, new vec3(0, STRIP_Y, 1), STRIP_HINT, TEXT_DIM)
     this.micButton = capsuleButton(this.root, mat, "NotesMic", "", new vec3(bx, STRIP_Y, 1), STRIP_BTN_HW, STRIP_BTN_HH)
-    this.micLabel = makeText(this.root, "NotesMicText", TYPE.label + 2, new vec3(bx, STRIP_Y, 3.5), "Speak a note")
+    this.micLabel = makeText(this.root, "NotesMicText", TYPE.small, new vec3(bx, STRIP_Y, 3.5), "Speak a note")
 
     // ---- drop-down panel ----
     this.panel = global.scene.createSceneObject("NotesPanel")
     this.panel.setParent(this.root)
     glassSlab(this.panel, "NotesPanelBacking", mat, 0, PANEL_Y, PANEL_HW, PANEL_HH)
     const top = PANEL_Y + PANEL_HH
-    this.status = makeText(this.panel, "NotesStatus", TYPE.label + 2, new vec3(0, top - 3.5, 1), "Your notes", TEXT_DIM)
+    this.status = makeText(this.panel, "NotesStatus", TYPE.small, new vec3(0, top - 3.5, 1), "Your notes", TEXT_DIM)
     for (let i = 0; i < ROWS; i++) {
       const y = top - 8.5 - i * 4.2
-      this.rows.push(makeText(this.panel, "NotesRow" + i, TYPE.label + 4, new vec3(-5, y, 1), ""))
+      this.rows.push(makeText(this.panel, "NotesRow" + i, TYPE.small, new vec3(-5, y, 1), ""))
       const holder = global.scene.createSceneObject("NotesDeleteRow" + i)
       holder.setParent(this.panel)
       this.deleteButtons.push(capsuleButton(holder, mat, "NotesDelete" + i, "", new vec3(PANEL_HW - 6, y, 1), 4.6, 1.8, false))
-      makeText(holder, "NotesDeleteText" + i, TYPE.label - 2, new vec3(PANEL_HW - 6, y, 3.5), "Delete")
+      makeText(holder, "NotesDeleteText" + i, TYPE.label, new vec3(PANEL_HW - 6, y, 3.5), "Delete")
       this.deleteHolders.push(holder)
     }
     makeText(this.panel, "NotesQuickLabel", TYPE.label, new vec3(0, PANEL_Y - PANEL_HH + 10, 1), "Quick notes", TEXT_DIM)
@@ -200,7 +200,7 @@ export class NotesUI {
     this.voice.tick(dt)
     if (this.flashT > 0) {
       this.flashT -= dt
-      if (this.flashT <= 0 && !this.voice.listening) this.setMiddle(this.voice.state === "unavailable" ? "Voice unavailable" : STRIP_HINT, this.voice.state === "unavailable" ? AMBER_TEXT : TEXT_DIM)
+      if (this.flashT <= 0 && !this.voice.listening) this.setMiddle(this.voice.state === "unavailable" ? "Voice unavailable" : STRIP_HINT, this.voice.state === "unavailable" ? TEXT : TEXT_DIM)
     }
   }
 
@@ -213,9 +213,9 @@ export class NotesUI {
       this.status.textFill.color = TEXT
     } else if (s === "unavailable") {
       this.flashT = 0
-      this.setMiddle("Voice unavailable", AMBER_TEXT)
+      this.setMiddle("Voice unavailable", TEXT)
       this.status.text = VOICE_OFF_TEXT
-      this.status.textFill.color = AMBER_TEXT
+      this.status.textFill.color = TEXT
       this.setExpanded(true) // fallback: show the quick notes
     } else {
       if (this.flashT <= 0) this.setMiddle(STRIP_HINT, TEXT_DIM)
@@ -320,7 +320,7 @@ export class RunNotesStrip {
     this.label = makeText(this.stripNode, "RunNotesLabel", TYPE.chip, new vec3(0, 0, 3), "Notes")
     this.panel = global.scene.createSceneObject("RunNotesPanel")
     this.panel.setParent(this.root)
-    this.body = makeText(this.panel, "RunNotesBody", 20, new vec3(0, -10, 1), "", TEXT, RUN_PANEL_ORDER + 5)
+    this.body = makeText(this.panel, "RunNotesBody", TYPE.small, new vec3(0, -10, 1), "", TEXT, RUN_PANEL_ORDER + 5)
     this.panel.enabled = false
   }
 

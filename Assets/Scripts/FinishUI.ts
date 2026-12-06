@@ -55,13 +55,13 @@ export class FinishUI {
     this.onStartOver = onStartOver
     this.card = new Card(parent, "Finish", material, 34, 30)
     this.card.text("FinishLabel", TYPE.label, new vec3(0, 25.5, 1), "Session complete", TEXT_DIM)
-    this.headline = this.card.text("FinishHeadline", TYPE.title - 8, new vec3(0, 19, 1))
+    this.headline = this.card.text("FinishHeadline", TYPE.headline, new vec3(0, 19, 1))
     this.dose = this.card.text("FinishDose", TYPE.chip, new vec3(0, 11.5, 1))
     this.hand = this.card.text("FinishHand", TYPE.chip, new vec3(0, 7, 1))
     this.card.text("FinishNotesLabel", TYPE.label, new vec3(0, 1, 1), "Your notes", TEXT_DIM)
-    for (let i = 0; i < ROWS; i++) this.rows.push(this.card.text("FinishNote" + i, TYPE.label + 4, new vec3(0, -3.5 - i * 4, 1)))
-    this.card.text("FinishHint", TYPE.label, new vec3(0, -17.5, 1), CLOSE_HINT, TEXT_DIM)
-    this.startButton = this.card.button("StartOverButton", "Start over", new vec3(0, -24.5, 1), 11)
+    for (let i = 0; i < ROWS; i++) this.rows.push(this.card.text("FinishNote" + i, TYPE.small, new vec3(0, -3.5 - i * 4, 1)))
+    this.card.text("FinishHint", TYPE.label, new vec3(0, -16, 1), CLOSE_HINT, TEXT_DIM)
+    this.startButton = this.card.bottomButton("StartOverButton", "Start over")
   }
 
   /** Subscribe from OnStartEvent, then hide. */

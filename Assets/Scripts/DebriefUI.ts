@@ -13,7 +13,7 @@
  * cue ("RAO cine: out of direct scatter in 1.8 s") in place of the next line.
  * Must not: compute dose or debrief maths (takes a ready DebriefView from Debrief.ts).
  */
-import { AMBER_TEXT, Card, CardButton, RIM, RingStat, TEXT, TEXT_DIM, TYPE } from "./CardUI"
+import { AMBER_TEXT, BTN_HH, CARD_INSET, Card, CardButton, RIM, RingStat, TEXT, TEXT_DIM, TYPE } from "./CardUI"
 import { AssessResult, COMFORT_MIN_S, CueResponse, LOW_SHARE, Verdict } from "./Debrief"
 import { Gear } from "./GearRack"
 import { AMBER, MAGENTA, lerpColor } from "./MeshKit"
@@ -131,10 +131,9 @@ export function comfortNumber(comfortSeconds: number, minSeconds: number): strin
 /** Card half-size; button row and Sources chip layout (Polish 1). */
 const CARD_HW = 34
 const CARD_HH = 30
-const BTN_INSET = 3
+const BTN_INSET = CARD_INSET
 /** (2 * CARD_HW - 4 * BTN_INSET) / 3 buttons / 2 = equal thirds between the insets. */
 const BTN_HW = (2 * CARD_HW - 4 * BTN_INSET) / 6
-const BTN_HH = 3.5
 const CHIP_HW = 6.5
 const CHIP_HH = 2.4
 
@@ -170,11 +169,11 @@ export class DebriefUI {
     this.card = new Card(parent, "Debrief", material, CARD_HW, CARD_HH)
     const m = this.card.material
     this.label = this.card.text("DebriefLabel", TYPE.label, new vec3(0, 25.5, 1), "", TEXT_DIM)
-    this.headline = this.card.text("DebriefVerdict", TYPE.title - 8, new vec3(0, 18.5, 1))
-    this.gearText = this.card.text("DebriefGear", TYPE.label + 2, new vec3(0, 11, 1), "", AMBER_TEXT)
-    this.ringDose = new RingStat(this.card.node, m, "RingDose", new vec3(-13, 0, 1))
-    this.ringHand = new RingStat(this.card.node, m, "RingHand", new vec3(13, 0, 1))
-    this.next = this.card.text("DebriefNext", TYPE.chip, new vec3(0, -16.5, 1))
+    this.headline = this.card.text("DebriefVerdict", TYPE.headline, new vec3(0, 18.5, 1))
+    this.gearText = this.card.text("DebriefGear", TYPE.small, new vec3(0, 11, 1), "", AMBER_TEXT)
+    this.ringDose = new RingStat(this.card.node, m, "RingDose", new vec3(-13, 1.5, 1))
+    this.ringHand = new RingStat(this.card.node, m, "RingHand", new vec3(13, 1.5, 1))
+    this.next = this.card.text("DebriefNext", TYPE.chip, new vec3(0, -15, 1))
     // Three equal buttons: the card edge inset (from the bottom too) equals the gap between buttons.
     const bx = (i: number) => -CARD_HW + BTN_INSET + BTN_HW + i * (2 * BTN_HW + BTN_INSET)
     const by = -CARD_HH + BTN_INSET + BTN_HH
@@ -236,8 +235,8 @@ export class DebriefUI {
     this.lastNextText = nextText(v.verdict)
     this.lastCueTexts = assess ? v.cues.map(cueText) : []
     this.next.text = assess ? this.lastCueTexts.join("\n") : this.lastNextText
-    this.next.size = assess ? TYPE.label + 2 : TYPE.chip
-    this.next.getSceneObject().getTransform().setLocalPosition(new vec3(0, assess ? -15 : -16.5, 1)) // 3 cue lines need more room above the buttons
+    this.next.size = assess ? TYPE.small : TYPE.chip
+    this.next.getSceneObject().getTransform().setLocalPosition(new vec3(0, assess ? -13.5 : -15, 1)) // 3 cue lines need more room above the buttons
     this.card.showInFront(userWorld, userForward)
   }
 

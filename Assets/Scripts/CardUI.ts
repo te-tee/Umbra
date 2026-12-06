@@ -28,7 +28,12 @@ const PRIMARY: RGBA[] = [[0.06, 0.46, 0.6, 1], [0.1, 0.62, 0.78, 1]]
 const SECONDARY: RGBA[] = [GLASS_RAISED, [0.12, 0.42, 0.54, 1]]
 
 // ---- Type tokens (size at TEXT_SCALE) ----
-export const TYPE = { title: 44, stat: 40, body: 28, chip: 24, label: 18 }
+/**
+ * The only text sizes in the Lens (Polish 3). hero = the "Umbra" title on the intro only;
+ * headline = a card's heading; small = secondary lines; label = footers / captions (floor 18).
+ */
+export const TYPE = { hero: 52, title: 44, stat: 40, headline: 36, body: 28, chip: 24, small: 20, label: 18 }
+export const TYPE_SIZES: number[] = Object.keys(TYPE).map((k) => (TYPE as { [k: string]: number })[k])
 /** World-space Text scale; size 30 at this scale is ~1.35 cm per character. */
 export const TEXT_SCALE = 4.5
 
@@ -40,6 +45,11 @@ export const ORDER_CHIP = 104
 export const ORDER_BUTTON = 102
 export const ORDER_FACE = 110
 export const ORDER_TEXT = 120
+/** Capsule button half-height (8 cm targets pinch reliably) and the single-button half-width. */
+export const BTN_HH = 4
+export const BTN_HW = 12
+/** Inset of a card's bottom buttons (and corner chip) from its edges. */
+export const CARD_INSET = 3
 
 /** Floating cards open this far ahead (play-test: 1 m felt too close and clipped the buttons). */
 const DISTANCE = 140
@@ -133,7 +143,7 @@ export class CardButton {
 }
 
 /** Capsule face (fill + cyan rim) + label, drawn over a UIKit button that supplies the interaction. */
-export function capsuleButton(parent: SceneObject, material: Material, name: string, label: string, pos: vec3, halfW: number, halfH: number = 4, primary: boolean = true, labelSize: number = TYPE.body): CardButton {
+export function capsuleButton(parent: SceneObject, material: Material, name: string, label: string, pos: vec3, halfW: number, halfH: number = BTN_HH, primary: boolean = true, labelSize: number = TYPE.body): CardButton {
   const fills = primary ? PRIMARY : SECONDARY
   const face = new ColorMesh()
   face.addRoundedRect(pos.x, pos.y, pos.z + 1.4, halfW, halfH, halfH, fills[0])
@@ -300,6 +310,7 @@ export class RingStat {
 
 export class Card {
   readonly root: SceneObject
+  readonly halfW: number
   readonly halfH: number
   readonly material: Material
   private content: SceneObject
@@ -307,6 +318,7 @@ export class Card {
 
   constructor(parent: SceneObject, name: string, base: Material, halfW: number, halfH: number) {
     this.material = panelMaterial(base)
+    this.halfW = halfW
     this.halfH = halfH
     this.root = global.scene.createSceneObject(name)
     this.root.setParent(parent)
@@ -319,7 +331,17 @@ export class Card {
     return makeText(this.content, name, size, pos, s, color)
   }
 
-  button(name: string, label: string, pos: vec3, halfW: number, halfH: number = 4, primary: boolean = true, labelSize: number = TYPE.body): CardButton {
+  /** The y of a bottom-row button's centre: CARD_INSET above the card's bottom edge. */
+  get bottomY(): number {
+    return -this.halfH + CARD_INSET + BTN_HH
+  }
+
+  /** A single centred button on the card's bottom row (intro Start, sources Back, finish Start over). */
+  bottomButton(name: string, label: string, halfW: number = BTN_HW, primary: boolean = true): CardButton {
+    return this.button(name, label, new vec3(0, this.bottomY, 1), halfW, BTN_HH, primary)
+  }
+
+  button(name: string, label: string, pos: vec3, halfW: number, halfH: number = BTN_HH, primary: boolean = true, labelSize: number = TYPE.body): CardButton {
     return capsuleButton(this.content, this.material, name, label, pos, halfW, halfH, primary, labelSize)
   }
 

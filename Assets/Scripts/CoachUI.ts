@@ -9,7 +9,7 @@
  * N1: the run notes strip (NotesUI.RunNotesStrip) is a child of this card, above its top edge.
  */
 import { CoachAdvice, CoachId } from "./Coach"
-import { CLEAR, Chip, GLASS_RAISED, RIM, RIM_SOFT, RIM_W, StepDots, TEXT, TEXT_SCALE, glassSlab, panelMaterial, setOrder } from "./CardUI"
+import { CLEAR, Chip, GLASS_RAISED, RIM, RIM_SOFT, RIM_W, StepDots, TEXT, TEXT_SCALE, TYPE, glassSlab, panelMaterial, setOrder } from "./CardUI"
 import { YouChip } from "./Dose"
 import { AMBER, ColorMesh, MAGENTA, RGBA, lerpColor } from "./MeshKit"
 
@@ -118,8 +118,8 @@ export class CoachUI {
     this.steps = new StepDots(this.root, mat, "CoachSteps", new vec3(0, STEPS_Y, 0), PHASES, 6.5, false)
     this.beamChip = new Chip(this.root, mat, "CoachBeamChip", new vec3(-9, CHIPS_Y, 0), 8, true)
     this.youChip = new Chip(this.root, mat, "CoachYouChip", new vec3(9, CHIPS_Y, 0), 8.5)
-    this.title = this.text("CoachTitle", 26, new vec3(0, TITLE_Y, 0.3))
-    this.body = this.text("CoachBody", 18, new vec3(0, BODY_Y, 0.3))
+    this.title = this.text("CoachTitle", TYPE.chip, new vec3(0, TITLE_Y, 0.3))
+    this.body = this.text("CoachBody", TYPE.label, new vec3(0, BODY_Y, 0.3))
     this.root.enabled = false
   }
 
