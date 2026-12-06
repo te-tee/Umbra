@@ -3,6 +3,9 @@
  * hand; inside it the hand glows cyan and can be pinched to take it, or is
  * taken by staying DWELL_S (an inner ring fills while it counts). Stepping out
  * of the spot lets go. Only active after the patient has asked.
+ * N3: takeable (glow, pinch, dwell) only while main says so = beam off, no
+ * countdown. Cyan means "touch this", so it never invites touching during an
+ * exposure. Holding on into the beam is allowed until main calls release().
  * Must not: compute dose or play audio (main reacts to onTaken/onReleased).
  */
 import { Interactable } from "InteractionKit.lspkg/Components/Interaction/Interactable/Interactable"
@@ -35,6 +38,8 @@ export class PatientHand {
   active: boolean = false
   holding: boolean = false
   inSpot: boolean = false
+  /** Main: true only between runs (beam off, no countdown). */
+  takeable: boolean = true
   private hand: ColorMesh
   private glowing: boolean = false
   private dwell: number = 0
@@ -110,7 +115,7 @@ export class PatientHand {
   }
 
   private take(): void {
-    if (!this.active || !this.inSpot || this.holding) return
+    if (!this.active || !this.takeable || !this.inSpot || this.holding) return
     this.holding = true
     this.setGlow(false)
     this.onTaken()
@@ -120,6 +125,14 @@ export class PatientHand {
   activate(): void {
     this.active = true
     this.spotObject.enabled = true
+  }
+
+  /** Let go on main's word (beam fired while holding). Leaving the spot is still the normal way. */
+  release(): void {
+    if (!this.holding) return
+    this.holding = false
+    this.dwell = 0
+    this.onReleased()
   }
 
   /** Reset for a new run. */
@@ -141,10 +154,13 @@ export class PatientHand {
       this.holding = false
       this.onReleased()
     }
-    this.dwell = this.active && this.inSpot ? this.dwell + dt : 0
+    this.dwell = this.active && this.takeable && this.inSpot && !this.holding ? this.dwell + dt : 0
     if (this.dwell >= DWELL_S) this.take()
     this.showProgress()
-    this.setGlow(this.active && this.inSpot && !this.holding)
+    this.setGlow(this.active && this.takeable && this.inSpot && !this.holding)
+    // The cyan floor spot means "stand here to hold the hand": hide it with the beam on.
+    const showSpot = this.active && this.takeable
+    if (this.spotObject.enabled !== showSpot) this.spotObject.enabled = showSpot
   }
 
   private showProgress(): void {

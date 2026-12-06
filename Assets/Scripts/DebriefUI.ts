@@ -4,16 +4,16 @@
  *   run label      "Run 3 · Learn" / "Run 4 · Assess"
  *   verdict        "Low dose, but the patient was alone."
  *   gear line      "No lead glasses: your eyes got all of it." (R3a, only if something was skipped)
- *                  else the RAO tip "You let go for RAO cine: behind the shield you could stay."
- *   two rings      Your dose (% of standing at the bed) · Hand held (s, shielded part)
- *   next line      "Fix: when they ask, shield up and take the hand from the shadow."
+ *   two rings      Your dose (% of standing at the bed) · Comforted between runs (s) with
+ *                  "Hand during beam: 0 s ✓" under it (N3: comfort with the beam off, never during it)
+ *   next line      "Fix: when they ask, comfort them between runs."
  *   buttons        Learn again · Assess · Sources · Finish (ends the session: summary card)
  * R3b Assess debrief: headline = Pass / Try again naming what is missing (assessResult), and one line per
  * cue ("RAO cine: out of direct scatter in 1.8 s") in place of the next line.
  * Must not: compute dose or debrief maths (takes a ready DebriefView from Debrief.ts).
  */
 import { AMBER_TEXT, Card, CardButton, RIM, RingStat, TEXT, TEXT_DIM, TYPE } from "./CardUI"
-import { AssessResult, CueResponse, LOW_SHARE, Verdict } from "./Debrief"
+import { AssessResult, COMFORT_MIN_S, CueResponse, LOW_SHARE, Verdict } from "./Debrief"
 import { Gear } from "./GearRack"
 import { AMBER, MAGENTA, lerpColor } from "./MeshKit"
 
@@ -28,31 +28,30 @@ export interface DebriefView {
   share: number
   /** First try's share; null on the first try. */
   firstShare: number | null
-  handSeconds: number
-  handShadowSeconds: number
+  /** N3: seconds holding the hand with the beam off / on. */
+  comfortSeconds: number
+  handBeamSeconds: number
   /** What the nurse put on in Prep (R3a). */
   gear: Gear
   /** R3b, Assess runs only: the target result and one response per cue. */
   pass: boolean
   result: AssessResult
   cues: CueResponse[]
-  /** Held the hand but let go for the RAO beam (tip line). */
-  letGo: boolean
 }
 
 /** Assess headline: Pass, or Try again naming what was missing. */
 export function passText(r: AssessResult): string {
   switch (r) {
     case "pass":
-      return "Pass: you held their hand\nfrom the shadow."
+      return "Pass: you comforted them\nbetween runs, shielded in the beam."
+    case "handInBeam":
+      return "Try again: you held the hand\nwith the beam on. Let go first."
     case "short":
-      return "Try again: the patient asked for you.\nTake the hand from the shadow."
+      return "Try again: the patient asked for you.\nComfort them while the beam is off."
     case "exposed":
-      return "Try again: you held the hand\nin the scatter. Shield first."
+      return "Try again: on the countdown,\nstep behind the shield."
   }
 }
-
-export const LET_GO_TIP = "You let go for RAO cine: behind the shield you could stay."
 
 
 export function cueName(c: CueResponse): string {
@@ -89,10 +88,12 @@ export function runLabel(runIndex: number, mode: RunMode): string {
 
 export function verdictText(v: Verdict): string {
   switch (v) {
-    case "handShadow":
-      return "You held their hand\nfrom the shadow."
-    case "handExposed":
-      return "You held their hand,\nbut in the scatter."
+    case "comforted":
+      return "You comforted them between\nruns, then shielded up."
+    case "comfortedExposed":
+      return "You comforted them, then\nstayed in the scatter."
+    case "handInBeam":
+      return "You held their hand\nwith the beam on."
     case "aloneLow":
       return "Low dose, but the\npatient was alone."
     case "aloneHigh":
@@ -103,19 +104,27 @@ export function verdictText(v: Verdict): string {
 /** One actionable line: what to do on the next run (Learn debrief). */
 export function nextText(v: Verdict): string {
   switch (v) {
-    case "handShadow":
+    case "comforted":
       return "Next: prove it in Assess,\nwithout the field or the coach."
-    case "handExposed":
-      return "Fix: put the shield between you and\nthe patient first, then take the hand."
+    case "comfortedExposed":
+      return "Fix: on the countdown, let go and\nstep behind the shield."
+    case "handInBeam":
+      return "Fix: comfort them while the beam is off;\nlet go and shield up on the countdown."
     case "aloneLow":
-      return "Fix: when they ask, shield up and\ntake the hand from the shadow."
+      return "Fix: when they ask, comfort them\nbetween runs, while the beam is off."
     case "aloneHigh":
       return "Fix: step back or get behind\nthe shield while the beam is on."
   }
 }
 
-export function handSub(handSeconds: number, shadowSeconds: number): string {
-  return handSeconds <= 0 ? "not held" : Math.round(shadowSeconds) + " s of it shielded"
+/** "Hand during beam: 0 s ✓" (the goal) or "Hand during beam: 2 s ✗". Rounded up so any beam hold shows. */
+export function handBeamSub(handBeamSeconds: number): string {
+  return handBeamSeconds <= 0 ? "Hand during beam: 0 s ✓" : "Hand during beam: " + Math.ceil(handBeamSeconds) + " s ✗"
+}
+
+/** "4 s ✓" once comfort reaches minSeconds, else "1 s". */
+export function comfortNumber(comfortSeconds: number, minSeconds: number): string {
+  return Math.round(comfortSeconds) + " s" + (comfortSeconds >= minSeconds ? " ✓" : "")
 }
 
 export class DebriefUI {
@@ -137,8 +146,6 @@ export class DebriefUI {
   lastVerdictText: string = ""
   lastNextText: string = ""
   lastGearText: string = ""
-  /** RAO let-go tip shown ("" when not). */
-  lastTipText: string = ""
   /** Assess only: "" on Learn debriefs. */
   lastPassText: string = ""
   lastCueTexts: string[] = []
@@ -192,10 +199,9 @@ export class DebriefUI {
     this.lastPassText = assess ? passText(v.result) : ""
     this.headline.text = assess ? this.lastPassText : this.lastVerdictText
     this.lastGearText = gearLine(v.gear)
-    // One line under the headline: a skipped item (amber) beats the RAO tip (off-white).
-    this.lastTipText = this.lastGearText === "" && v.letGo ? LET_GO_TIP : ""
-    this.gearText.text = this.lastGearText || this.lastTipText
-    this.gearText.textFill.color = this.lastGearText ? AMBER_TEXT : TEXT
+    // One line under the headline: a skipped item (amber), else nothing.
+    this.gearText.text = this.lastGearText
+    this.gearText.textFill.color = AMBER_TEXT
 
     const doseNum = pctText(v.share)
     const doseSub = v.firstShare === null ? "of standing at the bed" : "first try: " + pctText(v.firstShare)
@@ -203,9 +209,10 @@ export class DebriefUI {
     const t = Math.min(1, Math.max(0, (v.share - LOW_SHARE) / (1 - LOW_SHARE)))
     this.ringDose.set(Math.min(1, v.share), doseNum, "Your dose", v.share <= LOW_SHARE ? RIM : lerpColor(AMBER, MAGENTA, t), doseSub)
 
-    const handNum = Math.round(v.handSeconds) + " s"
-    const sub = handSub(v.handSeconds, v.handShadowSeconds)
-    this.ringHand.set(v.handSeconds > 0 ? v.handShadowSeconds / v.handSeconds : 0, handNum, "Hand held", RIM, sub)
+    const handNum = comfortNumber(v.comfortSeconds, COMFORT_MIN_S)
+    const sub = handBeamSub(v.handBeamSeconds)
+    // Full ring at COMFORT_MIN_S; magenta when the hand was held into the beam.
+    this.ringHand.set(v.comfortSeconds / COMFORT_MIN_S, handNum, "Comforted between runs", v.handBeamSeconds > 0 ? MAGENTA : RIM, sub)
     this.lastStats = [
       { number: doseNum, sub: doseSub },
       { number: handNum, sub },

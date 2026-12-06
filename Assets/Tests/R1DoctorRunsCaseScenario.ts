@@ -1,6 +1,7 @@
 /**
  * LEAF: r1_doctor_runs_case — R1 done criterion. With no nurse pedal, the doctor
- * runs the whole case by voice after Start: Fluoro -> LAO cine -> RAO cine
+ * runs the whole case by voice after Start: Fluoro -> care pause (N3: he waits up to
+ * CARE_MAX_S for the nurse to comfort the patient) -> LAO cine (countdown) -> RAO cine
  * (countdown) -> debrief. Checks his spoken cue and the ceiling-monitor state at
  * each step, and that the lab models are in the scene.
  */
@@ -9,7 +10,7 @@ import { expect } from "Leaf.lspkg/Utils/common/Expect"
 import { findSceneObjectByName, sleep } from "Leaf.lspkg/Utils/common/Utils"
 import { findInteractableByName } from "Leaf.lspkg/Interactors/InteractableUtils"
 import { CASE_STEPS } from "../Scripts/CaseState"
-import { CUE_GAP_S, TIMEOUT_S } from "../Scripts/UmbraMain"
+import { CARE_MAX_S, CUE_GAP_S, TIMEOUT_S } from "../Scripts/UmbraMain"
 import { getMain, waitFor } from "./UmbraTestUtils"
 
 @component
@@ -41,7 +42,10 @@ export class R1DoctorRunsCaseScenario extends Scenario {
       // Step 2: beam off, then "Going LAO" ... "Cine!" and the cine beam.
       expect(await waitFor(() => !main.state.beamOn, (CASE_STEPS[0].beamSeconds + 2) * 1000), "Fluoro ends").toBe(true)
       expect(main.hud.monitorText.indexOf("BEAM OFF") === 0, "monitor shows BEAM OFF between steps").toBe(true)
-      expect(await waitFor(() => main.state.beamOn, (CUE_GAP_S + 4) * 1000), "doctor fires LAO cine").toBe(true)
+      // Nobody takes the hand here: he waits CARE_MAX_S, says "Going LAO", counts down 3 s.
+      expect(await waitFor(() => main.state.phase === "countdown", (CARE_MAX_S + 4) * 1000), "LAO countdown after the care pause").toBe(true)
+      expect(main.hud.monitorText.indexOf("CINE IN") === 0, "monitor counts down for LAO").toBe(true)
+      expect(await waitFor(() => main.state.beamOn, 5000), "doctor fires LAO cine").toBe(true)
       print(`[r1] step2 line=${main.audio.lastDoctorLine} monitor="${main.hud.monitorText}"`)
       expect(main.state.mode).toBe("cine")
       expect(main.audio.lastDoctorLine, "doctor called Cine").toBe("cine")

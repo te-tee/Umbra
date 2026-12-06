@@ -1,8 +1,9 @@
 /**
  * LEAF: hand_take_release — preview interaction. Pinching the patient's hand
- * does nothing before the patient asks; after LAO starts (step index 1) the
- * hand can be taken from inside the spot (pinch, or stay DWELL_S) and is
- * released on leaving it.
+ * does nothing before the patient asks; once Fluoro ends (beam off, N3 care pause)
+ * the hand can be taken from inside the spot (pinch, or stay DWELL_S) and is
+ * released on leaving it. N3: from the LAO countdown on it is not takeable and
+ * does not glow (pinch and staying do nothing).
  */
 import { Scenario } from "Leaf.lspkg/Scenarios/scenario/Scenario"
 import { expect } from "Leaf.lspkg/Utils/common/Expect"
@@ -52,12 +53,7 @@ export class HandTakeReleaseScenario extends Scenario {
       expect(main.state.beamOn, "beam off between Fluoro and LAO").toBe(false)
       expect(hand.active, "patient asks as soon as Fluoro ends").toBe(true)
 
-      // Step 2 (LAO): hand stays active.
-      main.onPedal()
-      await sleep(300)
-      print(`[hand] after LAO pedal: stepIndex=${main.state.stepIndex} beamOn=${main.state.beamOn} active=${hand.active}`)
-      expect(main.state.stepIndex).toBe(1)
-      expect(hand.active, "hand active after patient asks").toBe(true)
+      expect(hand.takeable, "N3: takeable in the care pause").toBe(true)
 
       // Pinch from inside the spot -> holding.
       u = await placeUserAt(main, hand.spotX + 10, hand.spotZ - 10)
@@ -97,6 +93,24 @@ export class HandTakeReleaseScenario extends Scenario {
       await placeUserAt(main, hand.spotX + SPOT_RADIUS_CM + 40, hand.spotZ + 30)
       await sleep(100)
       expect(main.holdingHand, "released after staying").toBe(false)
+
+      // N3: LAO pedal -> countdown, then beam: not takeable, no glow, pinch and staying do nothing.
+      main.onPedal()
+      await sleep(300)
+      print(`[hand] after LAO pedal: stepIndex=${main.state.stepIndex} phase=${main.state.phase} takeable=${hand.takeable}`)
+      expect(main.state.stepIndex).toBe(1)
+      expect(main.state.phase, "LAO counts down").toBe("countdown")
+      expect(hand.active, "hand still active").toBe(true)
+      expect(hand.takeable, "not takeable on the countdown").toBe(false)
+      await placeUserAt(main, hand.spotX, hand.spotZ)
+      await interactor.trigger(handI)
+      await sleep(200)
+      expect(main.holdingHand, "pinch on the countdown does nothing").toBe(false)
+      expect(await waitFor(() => main.state.beamOn, 5000), "LAO beam fires").toBe(true)
+      await sleep((DWELL_S + 0.5) * 1000)
+      expect(main.holdingHand, "staying in the spot during the beam does not take it").toBe(false)
+      expect(hand.progress, "no count during the beam").toBe(0)
+      expect(hand.spotObject.enabled, "spot hidden during the beam").toBe(false)
     } finally {
       rootT.setLocalPosition(origin)
     }

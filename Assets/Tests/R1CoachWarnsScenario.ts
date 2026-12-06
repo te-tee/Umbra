@@ -1,8 +1,8 @@
 /**
  * LEAF: r1_coach_warns — the training coach. Pure rules: unshielded in RAO cine at
  * the hand spot -> exposure warning with a step count that matches dose() +
- * inverse square; behind the shield -> no warning, "good"; holding the hand ->
- * "shield, don't let go"; in RAO (tube on the nurse's side) never "stay near the
+ * inverse square; behind the shield -> no warning, "good"; N3: holding the hand with
+ * the beam on (even shielded) -> "Beam on: let go"; beam off -> "comfort them now"; in RAO (tube on the nurse's side) never "stay near the
  * patient"; the uncoached retry gets warnings only. Then in the
  * running Lens: the panel shows "Direct scatter!" when the warning is on.
  */
@@ -48,17 +48,24 @@ export class R1CoachWarnsScenario extends Scenario {
     expect(b.warn, "no warning in the shadow").toBe(false)
     expect(b.id).toBe("goodShadow")
 
-    // 3. Holding the hand unshielded: shield advice, never "step back".
-    expect(coach({ ...base, holding: true }).id).toBe("warnShield")
+    // 3. N3: holding the hand with the beam on is always the warning, shielded or not.
+    expect(coach({ ...base, holding: true }).id).toBe("beamLetGo")
+    expect(coach({ ...base, holding: true }).warn).toBe(true)
+    expect(coach({ ...base, state: { ...rao, shields: [shield] }, holding: true }).id, "shielded hold is still wrong").toBe("beamLetGo")
+    expect(coach({ ...base, edgeWarning: true, coached: false }).id, "edge warning -> let go, every run").toBe("beamLetGo")
+    const care: DoseState = { beamOn: false, mode: "fluoro", tubeAngleDeg: 15, shields: [] }
+    expect(coach({ ...base, state: care, phase: "ready", handActive: true }).id, "care pause: comfort now").toBe("comfortNow")
+    expect(coach({ ...base, state: care, phase: "ready", handActive: true, holding: true }).id, "holding between runs: good").toBe("goodComfort")
+    expect(coach({ ...base, state: { ...care, tubeAngleDeg: 30 }, phase: "countdown", handActive: true, holding: true }).id, "LAO countdown: let go").toBe("letGoCountdown")
 
     // 3b. RAO puts the tube on the nurse's side: never "stay near the patient" then.
     const farX = hx + ((hx - ISO_X) / r) * 400
     const farZ = hz + ((hz - ISO_Z) / r) * 400
     expect(dose(farX, farZ, rao) < WARN_DOSE, "far point is below the warning").toBe(true)
-    expect(coach({ ...base, userX: farX, userZ: farZ, handActive: true }).id, "RAO: hand only from the shadow").toBe("handFromShadow")
+    expect(coach({ ...base, userX: farX, userZ: farZ, handActive: true }).id, "RAO beam, hand asked: keep your distance").toBe("keepBack")
     expect(coach({ ...base, userX: farX, userZ: farZ }).id, "RAO: keep your distance").toBe("keepBack")
     const lao: DoseState = { beamOn: true, mode: "cine", tubeAngleDeg: 30, shields: [] }
-    expect(coach({ ...base, state: lao, userX: farX, userZ: farZ, handActive: true }).id, "LAO: shield first, then the hand").toBe("handAsk")
+    expect(coach({ ...base, state: lao, userX: farX, userZ: farZ, handActive: true }).id, "LAO beam: no comfort prompt").toBe("lowHere")
     expect(coach({ ...base, state: lao, userX: farX, userZ: farZ }).id, "LAO: low scatter here").toBe("lowHere")
 
     // 4. Uncoached retry: warning stays, instructions go.

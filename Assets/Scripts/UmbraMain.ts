@@ -19,13 +19,18 @@
  * R3b: two run modes. Learn = coach, tooltips, field, ring, isodose lines, tick.
  * Assess = only the doctor's voice and the patient (nothing dose-related shows);
  * its debrief reveals the trail, Pass / Try again and one line per cue.
+ * N3: comfort between runs. After Fluoro the patient asks; the doctor waits until the
+ * hand has been held COMFORT_MIN_S (or CARE_MAX_S), then "Going LAO" + a 3 s countdown.
+ * The hand is takeable only in "ready" (beam off). Beam fires while holding or unshielded
+ * at the patient -> red edge pulse (EdgeWarning) + coach, then the hand lets go.
  * Must not: compute dose (Dose.ts) or move the camera (move worldRoot instead).
  */
 import { CaseState } from "./CaseState"
 import { CoachAdvice, WARN_DOSE, coach } from "./Coach"
 import { CoachUI } from "./CoachUI"
 import { CueArrow } from "./CueArrow"
-import { RunSummary, TrailRecorder, assessPass, assessResult, cueResponses, doseRatio, letGoForRao, sessionSummary, summarize, verdict } from "./Debrief"
+import { COMFORT_MIN_S, RunSummary, TrailRecorder, assessPass, assessResult, cueResponses, doseRatio, sessionSummary, summarize, verdict, zoneOf } from "./Debrief"
+import { EDGE_WARN_S, EdgeWarning } from "./EdgeWarning"
 import { FinishUI } from "./FinishUI"
 import { DebriefUI, RunMode } from "./DebriefUI"
 import { Notes } from "./Notes"
@@ -35,7 +40,7 @@ import { IsodoseLines } from "./IsodoseLines"
 import { LabShell } from "./LabShell"
 import { ShadowEdge } from "./ShadowEdge"
 import { SourcesUI } from "./SourcesUI"
-import { ISO_X, ISO_Z, YouChip, doseLevel, youChip } from "./Dose"
+import { ISO_X, ISO_Z, YouChip, doseLevel, inShadow, youChip } from "./Dose"
 import { FloorField } from "./FloorField"
 import { Gear, GearId, GearRack } from "./GearRack"
 import { Tooltips } from "./Tooltips"
@@ -53,6 +58,10 @@ const TOAST_TEXT = "2× the distance ≈ ¼ the dose"
 export const TIMEOUT_S = 10
 /** Seconds between a beam ending and the doctor's next cue. */
 export const CUE_GAP_S = 4
+/** N3 care pause: the doctor waits at most this long for the nurse to comfort the patient. */
+export const CARE_MAX_S = 12
+/** After COMFORT_MIN_S of comfort, the doctor waits this beat before "Going LAO". */
+const CARE_BEAT_S = 1
 /** Seconds after Retry before the doctor's first cue (no second time-out). */
 const RETRY_GAP_S = 3
 /** Minimum seconds between two warning beeps. */
@@ -147,6 +156,13 @@ export class UmbraMain extends BaseScriptComponent {
   ring!: FootRing
   shield!: Shield
   hand!: PatientHand
+  /** N3: red edge pulse when the beam fires while you hold the hand or stand unshielded at the patient. */
+  edgeWarn!: EdgeWarning
+  /** N3: true from the patient's ask until the doctor cues LAO. */
+  carePause: boolean = false
+  /** Seconds of the care pause so far, and of it holding the hand. */
+  careElapsed: number = 0
+  careComfort: number = 0
   arrow!: CueArrow
   hud!: UmbraHudUI
   audio!: UmbraAudio
@@ -249,6 +265,7 @@ export class UmbraMain extends BaseScriptComponent {
     this.ring = new FootRing(this.worldRoot, mat, f)
     this.shield = new Shield(this.worldRoot, mat, additive, f, 95, -60)
     this.hand = new PatientHand(this.worldRoot, mat, additive, f, () => this.onHandTaken(), () => {})
+    this.edgeWarn = new EdgeWarning(this.cameraObject, additive)
     this.arrow = new CueArrow(this.worldRoot, mat)
     const doctorPos = this.room.doctorHead.getTransform().getLocalPosition()
     this.hud = new UmbraHudUI(this.worldRoot, mat, f, doctorPos, this.room.monitorAnchor, new vec3(-85, f + 150, ISO_Z + 10), new vec3(ISO_X, f + 185, -125))
@@ -369,8 +386,22 @@ export class UmbraMain extends BaseScriptComponent {
     for (const t of due) t.fn()
     if (!this.autoRun || !this.started || this.prep || this.state.phase !== "ready" || this.cueQueued) return
     if (this.debrief.card.visible || this.sources.card.visible || this.finish.card.visible) return
+    if (this.carePause) {
+      this.updateCarePause(dt)
+      return
+    }
     this.cueWait -= dt
     if (this.cueWait <= 0) this.cueStep()
+  }
+
+  /** N3: the doctor waits for the nurse to comfort the patient (or CARE_MAX_S), then cues LAO after a beat. */
+  private updateCarePause(dt: number): void {
+    this.careElapsed += dt
+    if (this.hand.holding) this.careComfort += dt
+    if (this.careComfort >= COMFORT_MIN_S || this.careElapsed >= CARE_MAX_S) {
+      this.carePause = false
+      this.armCue(this.careComfort >= COMFORT_MIN_S ? CARE_BEAT_S : 0)
+    }
   }
 
   /** Beam state for the ceiling monitors. */
@@ -408,6 +439,19 @@ export class UmbraMain extends BaseScriptComponent {
   private onBeamStart(): void {
     this.beamMinDist = 1e9
     if (this.autoRun && this.state.mode === "cine") this.say("cine", "“Cine!”", 1.5)
+    if (this.atPatientWhenBeamFires()) {
+      this.edgeWarn.fire()
+      // Still holding after the warning: the hand lets go (nobody holds a patient through an exposure).
+      this.after(EDGE_WARN_S, () => this.hand.release())
+    }
+  }
+
+  /** N3: holding the hand, or unshielded at the table edge / in the hand spot, as the beam fires. */
+  atPatientWhenBeamFires(): boolean {
+    if (this.hand.holding) return true
+    const u = this.userLocalPosition()
+    if (inShadow(u.x, u.z, this.state.shields)) return false
+    return this.hand.inSpot || zoneOf(u.x, u.z) === "at the table edge"
   }
 
   /** Patient asks the moment Fluoro ends (Phyo's play-test): before the doctor's "Going LAO". */
@@ -415,6 +459,9 @@ export class UmbraMain extends BaseScriptComponent {
     this.hud.showCaption("“Can you stay with me?”", 4)
     this.audio.playStay()
     this.hand.activate()
+    this.carePause = true
+    this.careElapsed = 0
+    this.careComfort = 0
   }
 
   private onHandTaken(): void {
@@ -451,7 +498,9 @@ export class UmbraMain extends BaseScriptComponent {
     this.shield.update()
     this.shield.setWindowGrabbable(!this.hand.active)
     const user = this.userLocalPosition()
+    this.hand.takeable = this.state.phase === "ready" // N3: only between runs
     this.hand.update(user, dt)
+    this.edgeWarn.update(dt)
     this.recorder.tick(dt, user.x, user.z, this.state, this.hand.holding)
     this.field.update(dt, this.state, this.state.beamElapsed)
     this.isodose.update(dt, this.state, this.state.beamElapsed)
@@ -503,6 +552,7 @@ export class UmbraMain extends BaseScriptComponent {
       holding: this.hand.holding,
       swinging: this.room.isSwinging,
       coached: this.coached,
+      edgeWarning: this.edgeWarn.visible,
     })
     if (this.prep && this.state.phase !== "ready") this.endPrep() // a beam started some other way
     // Prep overrides the coach: gown up first (every run that starts in Prep, coached or not).
@@ -553,13 +603,12 @@ export class UmbraMain extends BaseScriptComponent {
         verdict: verdict(latest),
         share: latest.share,
         firstShare: runs.length > 1 ? first.share : null,
-        handSeconds: latest.handSeconds,
-        handShadowSeconds: latest.handShadowSeconds,
+        comfortSeconds: latest.comfortSeconds,
+        handBeamSeconds: latest.handBeamSeconds,
         gear: { ...this.rack.worn },
         pass: assessPass(latest),
         result: assessResult(latest),
         cues: cueResponses(runs[runs.length - 1], WARN_DOSE),
-        letGo: letGoForRao(latest),
       },
       ct.getWorldPosition(),
       ct.getWorldRotation().multiplyVec3(new vec3(0, 0, -1)),
@@ -596,6 +645,8 @@ export class UmbraMain extends BaseScriptComponent {
     this.state.reset()
     this.room.swingTo(this.state.tubeAngleDeg)
     this.hand.reset()
+    this.edgeWarn.reset()
+    this.carePause = false
     this.timers = []
     this.armCue(RETRY_GAP_S)
     this.runNumber++

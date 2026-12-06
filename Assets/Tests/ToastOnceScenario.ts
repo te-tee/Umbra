@@ -55,8 +55,7 @@ export class ToastOnceScenario extends Scenario {
       // Repeat during the next beam: must not re-show.
       await waitFor(() => main.state.pedalReady, 20000)
       main.onPedal()
-      await sleep(200)
-      expect(main.state.beamOn, "beam 2 on").toBe(true)
+      expect(await waitFor(() => main.state.beamOn, 5000), "beam 2 on (after the N3 LAO countdown)").toBe(true)
       await closeThenBack(main, "beam 2 repeat")
       expect(main.hud.toastVisible, "toast not re-shown").toBe(false)
       expect(main.toastShown).toBe(true)

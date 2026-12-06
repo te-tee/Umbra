@@ -1,10 +1,8 @@
 /**
  * LEAF: n2_finish — the session can end, and Assess feedback is fair.
- * Pure: letGoForRao() is true only when you held the hand but not during the RAO
- * beam; sessionSummary() counts runs per mode, the lowest share, the best hand
- * hold and whether any Assess passed.
- * Live: holding through LAO only (9 s, shielded) -> the debrief shows the RAO tip;
- * Finish -> summary card (debrief, coach and trails gone, notes listed); Start over
+ * Pure: sessionSummary() counts runs per mode, the lowest share, the best comfort
+ * time (N3: only runs with 0 s hand during beam) and whether any Assess passed.
+ * Live: a comforted run -> debrief with no tip line (N3 removed the RAO tip); Finish -> summary card (debrief, coach and trails gone, notes listed); Start over
  * -> intro card, runs and notes cleared.
  */
 import { Scenario } from "Leaf.lspkg/Scenarios/scenario/Scenario"
@@ -12,8 +10,8 @@ import { expect } from "Leaf.lspkg/Utils/common/Expect"
 import { sleep } from "Leaf.lspkg/Utils/common/Utils"
 import { DefaultLeafInteractor } from "Leaf.lspkg/Interactors/interactor/DefaultLeafInteractor"
 import { findInteractableByName } from "Leaf.lspkg/Interactors/InteractableUtils"
-import { SAMPLE_DT, TrailSample, letGoForRao, sampleAt, sessionSummary, summarize } from "../Scripts/Debrief"
-import { LET_GO_TIP } from "../Scripts/DebriefUI"
+import { SAMPLE_DT, TrailSample, sampleAt, sessionSummary, summarize } from "../Scripts/Debrief"
+import { bestHandText } from "../Scripts/FinishUI"
 import { DoseState } from "../Scripts/Dose"
 import { getMain } from "./UmbraTestUtils"
 
@@ -32,23 +30,24 @@ export class N2FinishScenario extends Scenario {
     const rao: DoseState = { beamOn: true, mode: "cine", tubeAngleDeg: -30, shields: [] }
 
     // ---- pure ----
-    const run = (laoHold: boolean, raoHold: boolean): TrailSample[] => {
+    const off: DoseState = { ...lao, beamOn: false }
+    const run = (comfortS: number, laoHold: boolean): TrailSample[] => {
       const out: TrailSample[] = []
-      for (let i = 0; i < seconds(9); i++) out.push(sampleAt(hx, hz, lao, laoHold))
-      for (let i = 0; i < seconds(10); i++) out.push(sampleAt(hx, hz + 120, rao, raoHold))
+      for (let i = 0; i < seconds(comfortS); i++) out.push(sampleAt(hx, hz, off, true))
+      for (let i = 0; i < seconds(9); i++) out.push(sampleAt(hx, hz + 120, lao, laoHold))
+      for (let i = 0; i < seconds(10); i++) out.push(sampleAt(hx, hz + 120, rao, false))
       return out
     }
-    expect(letGoForRao(summarize(run(true, false))), "held in LAO, let go for RAO -> tip").toBe(true)
-    expect(letGoForRao(summarize(run(true, true))), "held through RAO -> no tip").toBe(false)
-    expect(letGoForRao(summarize(run(false, false))), "never held -> no tip (verdict covers it)").toBe(false)
-
-    const a = summarize(run(true, false))
-    const b = summarize(run(true, true))
+    const a = summarize(run(4, false))
+    const b = summarize(run(8, true)) // longer comfort, but held into the beam: does not count
     const s = sessionSummary([a, b], ["learn", "assess"])
-    print(`[n2] session: runs=${s.runs} learn=${s.learnRuns} assess=${s.assessRuns} best=${s.bestShare} pass=${s.assessPassed} hand=${s.bestHandSeconds}/${s.bestHandShadowSeconds}`)
+    print(`[n2] session: runs=${s.runs} learn=${s.learnRuns} assess=${s.assessRuns} best=${s.bestShare} pass=${s.assessPassed} comfort=${s.bestComfortSeconds}`)
     expect(s.runs === 2 && s.learnRuns === 1 && s.assessRuns === 1, "runs per mode").toBe(true)
     expect(s.bestShare, "lowest share").toBe(Math.min(a.share, b.share))
-    expect(s.bestHandSeconds, "best hand hold = the longest shielded hold").toBe(b.handSeconds)
+    expect(s.bestComfortSeconds, "best comfort = longest with 0 s hand during beam").toBeCloseTo(4, 9)
+    expect(s.assessPassed, "the Assess run held the hand in the beam -> not passed").toBe(false)
+    expect(bestHandText(s), "finish line").toBe("Best comfort between runs: 4 s")
+    expect(bestHandText(sessionSummary([b], ["learn"])), "only beam holds -> never").toBe("Comforted between runs: never")
     expect(sessionSummary([a], ["learn"]).assessPassed, "no Assess yet -> null").toBe(null)
 
     // ---- live ----
@@ -63,9 +62,9 @@ export class N2FinishScenario extends Scenario {
     if (main.started) main.resetSession()
     else main.startCase()
     try {
-      // A recorded run that held the hand in LAO only (fed straight to the recorder, like m4_debrief_maths).
+      // A recorded comforted run (fed straight to the recorder, like m4_debrief_maths).
       main.recorder.start()
-      for (const smp of run(true, false)) main.recorder.runs[main.recorder.runs.length - 1].push(smp)
+      for (const smp of run(4, false)) main.recorder.runs[main.recorder.runs.length - 1].push(smp)
       main.notesUI.submit("Stay behind the shield for RAO", "chip")
       const w = main.rack.worn // fully gowned, so the gear line is empty and the tip line shows
       w.apron = true
@@ -74,9 +73,9 @@ export class N2FinishScenario extends Scenario {
       w.badge = true
       main.showDebrief()
       await sleep(400)
-      print(`[n2] tip: "${main.debrief.lastTipText}" gear: "${main.debrief.lastGearText}"`)
+      print(`[n2] gear: "${main.debrief.lastGearText}" ring: ${JSON.stringify(main.debrief.lastStats[1])}`)
       expect(main.debrief.lastGearText, "fully gowned").toBe("")
-      expect(main.debrief.lastTipText, "RAO tip on the debrief").toBe(LET_GO_TIP)
+      expect(main.debrief.lastStats[1].sub, "comforted run: no hand in the beam").toBe("Hand during beam: 0 s ✓")
 
       await press("FinishButton")
       print(`[n2] finish: ${JSON.stringify(main.finish.lastLines)}`)
