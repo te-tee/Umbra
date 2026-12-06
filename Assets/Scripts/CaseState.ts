@@ -2,6 +2,7 @@
  * CaseState.ts — shared case state + the case timeline (plain data, no scene access).
  * Timeline: Fluoro (LAO 15, fluoro) -> LAO (LAO 30, cine) -> RAO cine (RAO 30, cine).
  * A step with a countdown first swings the C-arm, then fires its beam.
+ * N3: both cine runs count down 3 s: time to let go of the hand and step behind the shield.
  * Owns: beam on/off, mode, tube angle, step index, phase timers, shields list.
  */
 import { BeamMode, DoseState, ShieldSegment } from "./Dose"
@@ -17,7 +18,7 @@ export interface CaseStep {
 export const CASE_STEPS: CaseStep[] = [
   // Long enough to look down, walk and watch the ring change (play-test 2026-12-05: 6 s was too short).
   { label: "Fluoro", angleDeg: 15, mode: "fluoro", beamSeconds: 12, countdownSeconds: 0 },
-  { label: "LAO", angleDeg: 30, mode: "cine", beamSeconds: 10, countdownSeconds: 0 },
+  { label: "LAO", angleDeg: 30, mode: "cine", beamSeconds: 10, countdownSeconds: 3 },
   { label: "RAO cine", angleDeg: -30, mode: "cine", beamSeconds: 10, countdownSeconds: 3 },
 ]
 

@@ -4,7 +4,7 @@
  * and Start over (a fresh session for the next person). Wording lives here.
  *   label      "Session complete"
  *   headline   "3 runs · Assess: Pass"
- *   two lines  best dose (% of standing at the bed) · best hand hold (shielded part)
+ *   two lines  best dose (% of standing at the bed) · best comfort between runs (N3)
  *   notes      newest 3 notes, or "No notes this session."
  *   footnote   how to close the Lens
  *   button     Start over
@@ -34,8 +34,8 @@ export function bestDoseText(s: SessionSummary): string {
 }
 
 export function bestHandText(s: SessionSummary): string {
-  if (s.bestHandSeconds <= 0) return "Hand held: never"
-  return "Best hand hold: " + Math.round(s.bestHandSeconds) + " s, " + Math.round(s.bestHandShadowSeconds) + " s shielded"
+  if (s.bestComfortSeconds <= 0) return "Comforted between runs: never"
+  return "Best comfort between runs: " + Math.round(s.bestComfortSeconds) + " s"
 }
 
 export const CLOSE_HINT = "Close the Lens any time from the Specs system menu."

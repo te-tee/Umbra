@@ -2,8 +2,9 @@
  * LEAF: r2_debrief_verdict — the debrief tells you what happened and what to fix.
  * Pure: share = your total / the total standing unshielded at the bed, recomputed
  * from dose(); four runs give the four verdicts (stood back alone -> aloneLow at a
- * few %, stood at the bed alone -> aloneHigh, held the hand in the open ->
- * handExposed, held it from the shadow -> handShadow). Live: the debrief's
+ * few %, stood at the bed alone -> aloneHigh; N3: held the hand during a beam ->
+ * handInBeam, comforted with the beam off then shielded -> comforted, comforted
+ * then stayed unshielded -> comfortedExposed). Live: the debrief's
  * "Learn again" button starts a Learn (coached) run, "Assess" an Assess run.
  */
 import { Scenario } from "Leaf.lspkg/Scenarios/scenario/Scenario"
@@ -16,9 +17,11 @@ import { BEDSIDE_REF, LOW_SHARE, SAMPLE_DT, TrailSample, sampleAt, summarize, ve
 import { DoseState, ISO_X, ISO_Z, ShieldSegment, dose } from "../Scripts/Dose"
 import { fmt, getMain } from "./UmbraTestUtils"
 
-/** One whole case (every step's beam seconds) standing still at (x, z), holding the hand for `holdSteps`. */
-function caseAt(x: number, z: number, shields: ShieldSegment[], holdSteps: number[] = []): TrailSample[] {
+/** One whole case (every step's beam seconds) standing still at (x, z), holding the hand for `holdSteps`; comfortS = beam-off hold first. */
+function caseAt(x: number, z: number, shields: ShieldSegment[], holdSteps: number[] = [], comfortS: number = 0): TrailSample[] {
   const out: TrailSample[] = []
+  const offSt: DoseState = { beamOn: false, mode: "fluoro", tubeAngleDeg: 15, shields }
+  for (let k = 0; k < Math.round(comfortS / SAMPLE_DT); k++) out.push(sampleAt(x, z, offSt, true))
   CASE_STEPS.forEach((step, i) => {
     const st: DoseState = { beamOn: true, mode: step.mode, tubeAngleDeg: step.angleDeg, shields }
     const n = Math.round(step.beamSeconds / SAMPLE_DT)
@@ -53,17 +56,20 @@ export class R2DebriefVerdictScenario extends Scenario {
     expect(bed.share, "standing at the reference = 100%").toBeCloseTo(1, 6)
     expect(verdict(bed)).toBe("aloneHigh")
 
-    // 3. Holding the hand from LAO on, in the open -> handExposed.
-    const open = summarize(caseAt(BEDSIDE_REF.x, BEDSIDE_REF.z, [], [1, 2]))
-    expect(verdict(open)).toBe("handExposed")
-
-    // 4. Same, with a shield between the patient and you -> handShadow.
+    // 3. Holding the hand during LAO + RAO beams -> handInBeam (even with a shield).
     const midX = (ISO_X + BEDSIDE_REF.x) / 2
     const midZ = (ISO_Z + BEDSIDE_REF.z) / 2
     const shield: ShieldSegment = { ax: midX - 40, az: midZ, bx: midX + 40, bz: midZ }
-    const shaded = summarize(caseAt(BEDSIDE_REF.x, BEDSIDE_REF.z, [shield], [1, 2]))
-    print(`[r2] shaded: share=${fmt(shaded.share)} hand=${shaded.handSeconds}s shadow=${shaded.handShadowSeconds}s -> ${verdict(shaded)}`)
-    expect(verdict(shaded)).toBe("handShadow")
+    expect(verdict(summarize(caseAt(BEDSIDE_REF.x, BEDSIDE_REF.z, [], [1, 2])))).toBe("handInBeam")
+    expect(verdict(summarize(caseAt(BEDSIDE_REF.x, BEDSIDE_REF.z, [shield], [1, 2], 4))), "a shield does not make a beam hold right").toBe("handInBeam")
+
+    // 4. Comforted 4 s with the beam off, shielded for every beam -> comforted.
+    const good = summarize(caseAt(BEDSIDE_REF.x, BEDSIDE_REF.z, [shield], [], 4))
+    print(`[r2] comforted: share=${fmt(good.share)} comfort=${good.comfortSeconds}s handBeam=${good.handBeamSeconds}s -> ${verdict(good)}`)
+    expect(verdict(good)).toBe("comforted")
+
+    // 4b. Comforted, then stayed at the bed unshielded -> comfortedExposed.
+    expect(verdict(summarize(caseAt(BEDSIDE_REF.x, BEDSIDE_REF.z, [], [], 4)))).toBe("comfortedExposed")
 
     // 5. Live: debrief buttons pick a coached or an uncoached retry.
     const interactor = new DefaultLeafInteractor()

@@ -5,6 +5,8 @@
  * instructions show only on the coached run (the first try); the retry is
  * uncoached so the debrief ratio shows what you kept (Phyo, 2026-12-05).
  * Step counts come from dose() and inverse square, never from a fixed table.
+ * N3: comfort the patient between runs (beam off), let go on the countdown; any hand
+ * hold during the beam is a warning ("beamLetGo"), on every run.
  * Wording lives in CoachUI.ts (text only in *UI.ts).
  */
 import { DoseState, ISO_X, ISO_Z, dose, inShadow } from "./Dose"
@@ -20,14 +22,15 @@ export const MAX_STEPS = 4
 export type CoachId =
   | "none"
   | "warnStepBack" // direct scatter: step back N steps or shield
-  | "warnShield" // direct scatter while holding the hand: shield, don't let go
+  | "warnShield" // direct scatter, too far to step out: get behind the shield
+  | "beamLetGo" // N3: beam on while holding the hand / at the patient: let go, shield, talk from there
   | "beforeBeam" // the doctor is about to start: where to stand
+  | "letGoCountdown" // N3: LAO cine coming: let go, step behind the shield
   | "cineCountdown" // RAO cine coming: the hot side swings to you
   | "armSwinging" // C-arm moving: the hot side follows the tube
-  | "handAsk" // patient asks: shield first, then the hand (tube on the doctor's side)
-  | "handFromShadow" // patient asks while the tube is on the nurse's side: only from behind the shield
+  | "comfortNow" // N3: patient asks, beam off: comfort them now, between runs
+  | "goodComfort" // N3: holding the hand with the beam off
   | "keepBack" // tube on the nurse's side, out of direct scatter but unshielded: don't go closer
-  | "goodHandShadow" // holding the hand from the shadow
   | "goodShadow" // in the shadow
   | "lowHere" // beam on, low scatter, tube on the doctor's side
   | "gownUp" // R3a Prep: put on the gear from the rack (set by main, not by coach())
@@ -44,6 +47,8 @@ export interface CoachInput {
   swinging: boolean
   /** First run = coached; later runs get warnings only. */
   coached: boolean
+  /** N3: the red edge pulse is on (beam fired while at the patient). */
+  edgeWarning?: boolean
 }
 
 export interface CoachAdvice {
@@ -75,18 +80,18 @@ export function coach(input: CoachInput): CoachAdvice {
   const out = (id: CoachId, warn: boolean = false, steps: number = 0): CoachAdvice => ({ id, warn, steps, dose: here })
   if (!input.running) return out("none")
 
+  if (state.beamOn && (input.holding || input.edgeWarning)) return out("beamLetGo", true)
   if (state.beamOn && !shadowed && here >= WARN_DOSE) {
-    if (input.holding) return out("warnShield", true)
     const steps = stepsToSafety(userX, userZ, here)
     return steps > MAX_STEPS ? out("warnShield", true) : out("warnStepBack", true, steps)
   }
   if (!input.coached) return out("none")
 
   const hot = nurseSideHot(state)
-  if (input.phase === "countdown") return out("cineCountdown")
+  if (input.phase === "countdown") return out(hot ? "cineCountdown" : "letGoCountdown")
   if (input.swinging) return out("armSwinging")
-  if (input.handActive && !input.holding) return out(hot ? "handFromShadow" : "handAsk")
-  if (input.holding && shadowed) return out("goodHandShadow")
+  if (input.phase === "ready" && input.holding) return out("goodComfort")
+  if (input.phase === "ready" && input.handActive) return out("comfortNow")
   if (state.beamOn && shadowed) return out("goodShadow")
   if (state.beamOn) return out(hot ? "keepBack" : "lowHere")
   if (input.phase === "ready") return out("beforeBeam")
