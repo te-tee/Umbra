@@ -24,12 +24,12 @@ New nurses learn the rules from slides: the tube side is hotter, double the dist
 
 1. **A real-scale cath lab around you.** There's a table, a patient under a drape, a C-arm, ceiling monitors and a cardiologist in a lead apron, on the floor you're really standing on.
 2. **The doctor runs the case.** After the time-out he calls *"Fluoro"*, *"Going LAO"*, *"Cine!"* and *"Going RAO"*. Each call is a cue the nurse must answer. The doctor never tells you where to stand.
-3. **The scatter blooms on the floor** while the beam is on. It glows amber to magenta where the dose is high, is hot on the tube side, and stays empty where you're safe or in shadow. A ring under your feet shows the relative dose where you stand.
-4. **The patient asks, "Can you stay with me?"** You take their hand, then drag the rolling lead shield into place. Its cool shadow (traced by a white edge) falls over you and the ring drops.
+3. **The scatter blooms on the floor** while the beam is on. A ripple runs out from the patient when the beam fires (with a gap where the shield's shadow falls), then the field glows amber to magenta where the dose is high, hot on the tube side, with faint specks rising from the hottest floor. It stays empty where you're safe or in shadow. A ring under your feet shows the relative dose where you stand.
+4. **The patient asks, "Can you stay with me?"** Between runs, while the beam is off, the doctor pauses so you can take their hand. On his *"Cine in 3"* countdown you let go and step behind the rolling lead shield. Its cool shadow (traced by a white edge) falls over you and the ring drops. Still holding the hand, or standing unshielded at the table edge, when the beam fires? A red frame pulses at the edge of your view and the hand lets go. (Staff shouldn't hold patients during exposures; real practice is to comfort them, then step out before the beam comes back.)
 5. **The C-arm swings to RAO.** The hot lobe slides onto your side and you have to move again.
-6. **Debrief.** Your trail is drawn on the floor where you walked, coloured by dose. The card shows seconds in red, your biggest single cost (e.g. *"6 s at the table edge during cine = 70% of your dose"*), how long you held the hand and how much of that was in the shadow. After a retry it shows both trails and the ratio between them.
-7. **Learn → Assess.** The **Learn** run is coached. The **Assess** run hides the field and the coach: you have to answer the doctor's cues from memory (hold the hand ≥ 6 s with ≥ 70% of that time shielded).
-8. **Reflect and finish.** You can speak a short note at the debrief (Specs speech-to-text) or tap a quick note. Your notes sit in a strip during the next run. **Finish** shows a session card (runs, Assess result, best dose, notes), and **Start over** clears it for the next nurse.
+6. **Debrief.** Your trail is drawn on the floor where you walked, coloured by dose. The card shows seconds in red, your biggest single cost (e.g. *"6 s at the table edge during cine = 70% of your dose"*), how long you comforted the patient between runs and whether your hand was in the beam (it should be 0 s). After a retry it shows both trails and the ratio between them.
+7. **Learn → Assess.** The **Learn** run is coached. The **Assess** run hides the field and the coach: you have to answer the doctor's cues from memory. To pass: comfort the patient ≥ 3 s while the beam is off, 0 s of hand during the beam, and ≥ 70% of beam time in the shield's shadow.
+8. **Reflect and finish.** You can speak a short note at the debrief (Specs speech-to-text) or tap a quick note. Your notes sit in a strip during the next run. **Finish** shows a session card (runs, Assess result, best dose, best comfort between runs, notes), and **Start over** clears it for the next nurse.
 
 ### Why glasses, not a phone
 On a screen, scatter is a heat map you look at from above. On glasses you're standing in it. **Where you put your feet is the lesson**, and a nurse's real job is choosing where to stand and where the shield goes while their hands are busy. Existing trainers are VR headsets, iPad maps or simulator add-ons. None of them puts the field on the floor you're actually walking on.
@@ -48,7 +48,7 @@ Only **relative units** are shown, never absolute µSv: the numbers change from 
 
 ## Results
 
-- **24 / 24 LEAF scenarios pass** in the Lens Studio preview ([`Assets/Tests/`](Assets/Tests)). They cover the physics rules, the hand (by pinch and by staying in the spot), the shield shadow, the doctor's case timeline, the coach warnings, the debrief maths, the Assess pass rule, reflection notes and the Finish card.
+- **28 / 28 LEAF scenarios pass** in the Lens Studio preview ([`Assets/Tests/`](Assets/Tests)). They cover the physics rules, the hand (by pinch and by staying in the spot), comfort between runs and the edge warning, the shield shadow, the doctor's case timeline, the coach warnings, the debrief maths, the Assess pass rule, reflection notes, the Finish card, the floor field's ripple and specks, and the panel design system.
 - Each milestone was signed off with a preview walk-through and play-test; findings are in [`devpost/design-notes.md`](devpost/design-notes.md).
 - About 184k triangles in the imported models.
 - **Proven in the preview, not yet on a device:** comfort over a full case, real hand tracking while dragging the shield, and how readable the floor field is on real glasses. We had no SPECS device.
@@ -61,7 +61,7 @@ Only **relative units** are shown, never absolute µSv: the numbers change from 
 1. Clone the repo and open `Umbra.esproj` in Lens Studio 5.25.1.
 2. In the **Preview** panel, choose the SPECS device and **Interactive Preview**.
 3. Controls: **WASD** to move, **Q/E** down/up, **right-drag** to look, **click** to pinch.
-4. Press **Start**, stand back or behind the shield when the doctor calls the beam, take the patient's hand when they ask, and watch the floor.
+4. Press **Start** and gown up. When the patient asks, take their hand while the beam is off; on the countdown, let go and step behind the shield. Watch the floor.
 
 Voice notes need you to be logged in to Lens Studio with your Snap account, macOS microphone permission and a visible Preview panel. The quick-note chips work without them.
 
@@ -78,16 +78,16 @@ TypeScript components extending `BaseScriptComponent`, using the Spectacles Inte
 | `Dose.ts` | Pure `dose(x, z, state)` teaching model: lobe, inverse square, cine factor, shield shadow |
 | `CaseState.ts` | Case timeline: time-out → Fluoro → LAO → RAO cine → debrief |
 | `UmbraMain.ts` | Entry point: builds the world root and wires everything |
-| `FloorField.ts` | One floor plane with a ~32×32 procedural texture, updated ~10×/s from `dose()` |
+| `FloorField.ts`, `FloorSpecks.ts` | One vertex-coloured floor mesh (48×48 cells) from `dose()`, ~10×/s (30×/s during the beam-start ripple); rising specks from hot floor |
 | `FootRing.ts`, `IsodoseLines.ts`, `ShadowEdge.ts` | Ring under your feet, 2× / 4× floor lines, shield shadow edge |
-| `Shield.ts`, `PatientHand.ts` | Rolling lead shield (drag), patient's hand (pinch or stay) |
+| `Shield.ts`, `PatientHand.ts`, `EdgeWarning.ts` | Rolling lead shield (drag), patient's hand (pinch or stay, only with the beam off), red edge warning when the beam fires on you |
 | `Room.ts`, `RigPose.ts`, `LabShell.ts` | Imported models, doctor pose, preview-only lab walls |
 | `Coach.ts`, `Tooltips.ts` | Learn-run coach, step-back warnings (N steps from inverse square) |
 | `Debrief.ts` | Pure debrief maths: trails, ratio, biggest cost, Assess result, session summary |
 | `Notes.ts`, `VoiceNote.ts` | Reflection notes store; ASR wrapper with a chips fallback |
 
 **Design choices worth knowing:**
-- **One textured floor plane, not hundreds of tiles.** It's cheap enough to update 10×/s on glasses.
+- **One vertex-coloured floor mesh, not hundreds of tiles.** One draw call, cheap enough to recolour 10×/s on glasses.
 - **Shield occlusion is a 2D segment test on the floor, not raycasts.** It's exact for an upright shield and easy to test.
 - **The camera never moves; only the world root does.** That's the SPECS rule for comfort.
 - **Additive display:** black renders as transparent, so safe ground is simply *empty*, cyan means interactable, and panels are mid-tone glass, never black.
