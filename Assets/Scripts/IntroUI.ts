@@ -14,9 +14,9 @@ export class IntroUI {
   constructor(parent: SceneObject, material: Material, onStart: () => void) {
     this.onStart = onStart
     this.card = new Card(parent, "Intro", material, 34, 24)
-    this.card.text("IntroTitle", TYPE.title + 8, new vec3(0, 16, 1), "Umbra")
+    this.card.text("IntroTitle", TYPE.hero, new vec3(0, 16, 1), "Umbra")
     this.card.text("IntroStory", TYPE.body, new vec3(0, 1, 1), STORY)
-    this.start = this.card.button("StartButton", "Start", new vec3(0, -15.5, 1), 14)
+    this.start = this.card.bottomButton("StartButton", "Start")
   }
 
   /** Subscribe from OnStartEvent. */

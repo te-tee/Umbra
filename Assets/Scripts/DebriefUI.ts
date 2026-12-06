@@ -7,12 +7,13 @@
  *   two rings      Your dose (% of standing at the bed) · Comforted between runs (s) with
  *                  "Hand during beam: 0 s ✓" under it (N3: comfort with the beam off, never during it)
  *   next line      "Fix: when they ask, comfort them between runs."
- *   buttons        Learn again · Assess · Sources · Finish (ends the session: summary card)
+ *   buttons        Learn again · Assess · Finish: equal size, equal gaps and edge insets (Polish 1);
+ *                  Sources is a small "Sources ⓘ" chip in the top-right corner
  * R3b Assess debrief: headline = Pass / Try again naming what is missing (assessResult), and one line per
  * cue ("RAO cine: out of direct scatter in 1.8 s") in place of the next line.
  * Must not: compute dose or debrief maths (takes a ready DebriefView from Debrief.ts).
  */
-import { AMBER_TEXT, Card, CardButton, RIM, RingStat, TEXT, TEXT_DIM, TYPE } from "./CardUI"
+import { AMBER_TEXT, BTN_HH, CARD_INSET, Card, CardButton, RIM, RingStat, TEXT, TEXT_DIM, TYPE } from "./CardUI"
 import { AssessResult, COMFORT_MIN_S, CueResponse, LOW_SHARE, Verdict } from "./Debrief"
 import { Gear } from "./GearRack"
 import { AMBER, MAGENTA, lerpColor } from "./MeshKit"
@@ -91,7 +92,7 @@ export function verdictText(v: Verdict): string {
     case "comforted":
       return "You comforted them between\nruns, then shielded up."
     case "comfortedExposed":
-      return "You comforted them, then\nstayed in the scatter."
+      return "You comforted them, but\nnot from behind the shield."
     case "handInBeam":
       return "You held their hand\nwith the beam on."
     case "aloneLow":
@@ -127,6 +128,15 @@ export function comfortNumber(comfortSeconds: number, minSeconds: number): strin
   return Math.round(comfortSeconds) + " s" + (comfortSeconds >= minSeconds ? " ✓" : "")
 }
 
+/** Card half-size; button row and Sources chip layout (Polish 1). */
+const CARD_HW = 34
+const CARD_HH = 30
+const BTN_INSET = CARD_INSET
+/** (2 * CARD_HW - 4 * BTN_INSET) / 3 buttons / 2 = equal thirds between the insets. */
+const BTN_HW = (2 * CARD_HW - 4 * BTN_INSET) / 6
+const CHIP_HW = 6.5
+const CHIP_HH = 2.4
+
 export class DebriefUI {
   readonly card: Card
   private label: Text
@@ -156,18 +166,22 @@ export class DebriefUI {
     this.onRetry = onRetry
     this.onSources = onSources
     this.onFinish = onFinish
-    this.card = new Card(parent, "Debrief", material, 34, 30)
+    this.card = new Card(parent, "Debrief", material, CARD_HW, CARD_HH)
     const m = this.card.material
     this.label = this.card.text("DebriefLabel", TYPE.label, new vec3(0, 25.5, 1), "", TEXT_DIM)
-    this.headline = this.card.text("DebriefVerdict", TYPE.title - 8, new vec3(0, 18.5, 1))
-    this.gearText = this.card.text("DebriefGear", TYPE.label + 2, new vec3(0, 11, 1), "", AMBER_TEXT)
-    this.ringDose = new RingStat(this.card.node, m, "RingDose", new vec3(-13, 0, 1))
-    this.ringHand = new RingStat(this.card.node, m, "RingHand", new vec3(13, 0, 1))
-    this.next = this.card.text("DebriefNext", TYPE.chip, new vec3(0, -16.5, 1))
-    this.retryButton = this.card.button("RetryButton", "Learn again", new vec3(-22.5, -24.5, 1), 10.5, 4, false)
-    this.assessButton = this.card.button("AssessButton", "Assess", new vec3(-4, -24.5, 1), 7.5)
-    this.sourcesButton = this.card.button("SourcesButton", "Sources", new vec3(12, -24.5, 1), 7, 3.2, false)
-    this.finishButton = this.card.button("FinishButton", "Finish", new vec3(26.5, -24.5, 1), 6.5, 3.2, false)
+    this.headline = this.card.text("DebriefVerdict", TYPE.headline, new vec3(0, 18.5, 1))
+    this.gearText = this.card.text("DebriefGear", TYPE.small, new vec3(0, 11, 1), "", AMBER_TEXT)
+    this.ringDose = new RingStat(this.card.node, m, "RingDose", new vec3(-13, 1.5, 1))
+    this.ringHand = new RingStat(this.card.node, m, "RingHand", new vec3(13, 1.5, 1))
+    this.next = this.card.text("DebriefNext", TYPE.chip, new vec3(0, -15, 1))
+    // Three equal buttons: the card edge inset (from the bottom too) equals the gap between buttons.
+    const bx = (i: number) => -CARD_HW + BTN_INSET + BTN_HW + i * (2 * BTN_HW + BTN_INSET)
+    const by = -CARD_HH + BTN_INSET + BTN_HH
+    this.retryButton = this.card.button("RetryButton", "Learn again", new vec3(bx(0), by, 1), BTN_HW, BTN_HH, false)
+    this.assessButton = this.card.button("AssessButton", "Assess", new vec3(bx(1), by, 1), BTN_HW, BTN_HH)
+    this.finishButton = this.card.button("FinishButton", "Finish", new vec3(bx(2), by, 1), BTN_HW, BTN_HH, false)
+    // Sources: a small chip in the top-right corner, same inset as the buttons (name kept for LEAF).
+    this.sourcesButton = this.card.button("SourcesButton", "Sources ⓘ", new vec3(CARD_HW - BTN_INSET - CHIP_HW, CARD_HH - BTN_INSET - CHIP_HH, 1), CHIP_HW, CHIP_HH, false, TYPE.label)
   }
 
   /** Subscribe from OnStartEvent, then hide. */
@@ -221,8 +235,8 @@ export class DebriefUI {
     this.lastNextText = nextText(v.verdict)
     this.lastCueTexts = assess ? v.cues.map(cueText) : []
     this.next.text = assess ? this.lastCueTexts.join("\n") : this.lastNextText
-    this.next.size = assess ? TYPE.label + 2 : TYPE.chip
-    this.next.getSceneObject().getTransform().setLocalPosition(new vec3(0, assess ? -15 : -16.5, 1)) // 3 cue lines need more room above the buttons
+    this.next.size = assess ? TYPE.small : TYPE.chip
+    this.next.getSceneObject().getTransform().setLocalPosition(new vec3(0, assess ? -13.5 : -15, 1)) // 3 cue lines need more room above the buttons
     this.card.showInFront(userWorld, userForward)
   }
 
