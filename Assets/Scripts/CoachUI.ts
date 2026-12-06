@@ -6,17 +6,19 @@
  *   coach    title + one instruction, only when the coach has something to say
  * Turns magenta and pulses (2 Hz) for the exposure warning. Hidden before Start,
  * after the case and while a floating card is open. Wording lives here.
+ * N1: the run notes strip (NotesUI.RunNotesStrip) is a child of this card, above its top edge.
  */
 import { CoachAdvice, CoachId } from "./Coach"
 import { CLEAR, Chip, GLASS_RAISED, RIM, RIM_SOFT, RIM_W, StepDots, TEXT, TEXT_SCALE, glassSlab, panelMaterial, setOrder } from "./CardUI"
 import { YouChip } from "./Dose"
 import { AMBER, ColorMesh, MAGENTA, RGBA, lerpColor } from "./MeshKit"
 
-export const PHASES = ["Prep", "Fluoro", "LAO cine", "RAO cine", "Debrief"]
+/** The case steps the coach card can show (it is hidden at the debrief, so no Debrief dot). */
+export const PHASES = ["Prep", "Fluoro", "LAO cine", "RAO cine"]
 export type BeamChip = "off" | "fluoro" | "cine" | "countdown"
 
 export interface StatusView {
-  /** 0..4 into PHASES. */
+  /** 0..3 into PHASES. */
   phase: number
   beam: BeamChip
   countdownLeft: number
@@ -46,9 +48,9 @@ const CHIPS_Y = -11
 const TITLE_Y = -18.6
 const BODY_Y = -23.2
 /** Camera-frame offset (cm) of the card's top centre: top-left corner, ~75 cm out (play-test: smaller and further into the corner). */
-const OFFSET = new vec3(-13, 18, -75)
-/** Whole card scale: ~16 cm wide in the world. */
-const PANEL_SCALE = 0.42
+const OFFSET = new vec3(-13, 12, -75)
+/** Whole card scale: ~12 cm wide in the world (N1: smaller and lower, the notes strip opens above it). */
+const PANEL_SCALE = 0.32
 const FOLLOW = 0.12
 const WARN_FILL: RGBA = [MAGENTA[0] * 0.7, MAGENTA[1] * 0.7, MAGENTA[2] * 0.7, 0.95]
 const ORDER = 90
@@ -112,7 +114,7 @@ export class CoachUI {
     this.divider = div.build(this.root, "CoachDivider", mat)
     setOrder(this.divider, ORDER + 2)
 
-    this.steps = new StepDots(this.root, mat, "CoachSteps", new vec3(0, STEPS_Y, 0), PHASES, 5.5, false)
+    this.steps = new StepDots(this.root, mat, "CoachSteps", new vec3(0, STEPS_Y, 0), PHASES, 6.5, false)
     this.beamChip = new Chip(this.root, mat, "CoachBeamChip", new vec3(-9, CHIPS_Y, 0), 8, true)
     this.youChip = new Chip(this.root, mat, "CoachYouChip", new vec3(9, CHIPS_Y, 0), 8.5)
     this.title = this.text("CoachTitle", 26, new vec3(0, TITLE_Y, 0.3))

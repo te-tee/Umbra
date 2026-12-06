@@ -40,7 +40,7 @@ I press the pedal and an uneven scatter field spreads across the floor, hot on t
 - **Rolling shield:** pinch to grab, then drag it across the floor. It stays upright and only slides; I don't carry it.
 - **Debrief:** one big Retry button that resets the case. A small Sources button opens the sources card.
 - Targets are big and highlight when aimed at.
-- Voice: none.
+- Voice: none during the case. N1 (2026-12-06): at the debrief I can optionally speak a short reflection note (Specs speech-to-text) or tap a quick note; notes sit in a collapsed strip on the debrief card and the latest shows as "Your plan" on the coach card next run.
 
 ## When things show
 - **Intro card:** shows at start with the one-line story and a Start button; hides when I press Start.

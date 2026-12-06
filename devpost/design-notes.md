@@ -83,3 +83,14 @@
 - Coach wording kept as built (decision in `DECISIONS.md`): the Learn coach may name the answer; Assess has no coach.
 - **Patient voice** (Phyo): now Kokoro TTS `bm_lewis` (a different man from the doctor's `am_michael`). Sources card: "Voices: Kokoro TTS." (shortened so the line stays on the card).
 - **Patient asked too late** (Phyo): "Can you stay with me?" played at the LAO beam start. Now it plays the moment Fluoro ends, before the doctor's "Going LAO" (4 s gap, no overlap); the hand circle opens then too. hand_take_release now checks the hand is active between Fluoro and LAO. LEAF 22/22.
+
+## 2026-12-06 — N1 reflection notes (Phyo's play-test)
+
+- **Voice works in the preview** (spike): Specs ASR transcribes in the visible Preview 1 panel once logged in to My Lenses with the macOS mic permission on; the hidden headless preview gets no audio, so LEAF injects transcripts.
+- **Notes only at the end of a round, optional**: a collapsed strip on the debrief card (Notes · Add a note? · Speak a note); the panel drops down with the newest 3 notes (each with Delete) and 3 quick notes. No typing.
+- **"Your plan" line cut off mid-sentence** (Phyo). Replaced by a collapsed "Notes" capsule above the coach card; pinch → newest 2 notes in full (max 3 lines each). It opens upward so it never covers the coach card; a coach warning collapses it.
+- **Strip corners looked half round, half sharp** (Phyo): corner radius was larger than the strip's half-height. Glass corners now clamp to the shape size.
+- **Coach card**: smaller (0.42 → 0.32) and lower; stepper shows 4 steps (Prep, Fluoro, LAO cine, RAO cine) — the Debrief dot could never light (the card hides at the debrief).
+- **Teaching label too big during the run** (Phyo): smaller while the case runs (2.6 → 1.6), full size under cards.
+- **Note count** removed from both strips (Phyo: just "Notes").
+- Open (next branch): Assess "Try again" at 9 s held — the 10 s bar equals the LAO beam, so it silently required holding during RAO; and a Finish button to end the session.
