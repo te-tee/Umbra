@@ -42,6 +42,17 @@ export interface TrailSample {
   holding: boolean
   /** The nurse stood in a shield's shadow. */
   shadowed: boolean
+  /** R4 replay: the rolling shield's floor position and the nurse's facing (radians, 0 = +z). Absent in synthetic test runs. */
+  shieldX?: number
+  shieldZ?: number
+  yaw?: number
+}
+
+/** R4: what the replay needs beyond the position (shield pose and facing). */
+export interface PoseExtra {
+  shieldX: number
+  shieldZ: number
+  yaw: number
 }
 
 export type Zone = "at the table edge" | "near the table" | "back from the table"
@@ -53,9 +64,15 @@ export function zoneOf(x: number, z: number): Zone {
   return "back from the table"
 }
 
-export function sampleAt(x: number, z: number, state: DoseState, holding: boolean = false): TrailSample {
+export function sampleAt(x: number, z: number, state: DoseState, holding: boolean = false, extra: PoseExtra | null = null): TrailSample {
   const shadowed = inShadow(x, z, state.shields)
-  return { x, z, dose: dose(x, z, state), beamOn: state.beamOn, mode: state.mode, tubeAngleDeg: state.tubeAngleDeg, holding, shadowed }
+  const s: TrailSample = { x, z, dose: dose(x, z, state), beamOn: state.beamOn, mode: state.mode, tubeAngleDeg: state.tubeAngleDeg, holding, shadowed }
+  if (extra) {
+    s.shieldX = extra.shieldX
+    s.shieldZ = extra.shieldZ
+    s.yaw = extra.yaw
+  }
+  return s
 }
 
 export interface CostGroup {
@@ -270,14 +287,14 @@ export class TrailRecorder {
   }
 
   /** Call every frame with the user's floor position (world-root frame). */
-  tick(dt: number, x: number, z: number, state: DoseState, holding: boolean = false): void {
+  tick(dt: number, x: number, z: number, state: DoseState, holding: boolean = false, extra: PoseExtra | null = null): void {
     if (!this.recording) return
     const run = this.current
     if (!run) return
     this.acc += dt
     while (this.acc >= SAMPLE_DT) {
       this.acc -= SAMPLE_DT
-      if (run.length < MAX_SAMPLES) run.push(sampleAt(x, z, state, holding))
+      if (run.length < MAX_SAMPLES) run.push(sampleAt(x, z, state, holding, extra))
     }
   }
 }

@@ -148,6 +148,9 @@ export class DebriefUI {
   private retryButton: CardButton
   private assessButton: CardButton
   private sourcesButton: CardButton
+  /** R4: replay the last run (top-left chip, mirrors Sources). */
+  private replayButton: CardButton
+  private onReplay: () => void
   private finishButton: CardButton
   private onRetry: (mode: RunMode) => void
   private onSources: () => void
@@ -162,15 +165,16 @@ export class DebriefUI {
   /** Ring numbers + sub-lines shown: [dose, hand] (for tests). */
   lastStats: { number: string; sub: string }[] = []
 
-  constructor(parent: SceneObject, material: Material, onRetry: (mode: RunMode) => void, onSources: () => void, onFinish: () => void) {
+  constructor(parent: SceneObject, material: Material, onRetry: (mode: RunMode) => void, onSources: () => void, onFinish: () => void, onReplay: () => void = () => {}) {
     this.onRetry = onRetry
     this.onSources = onSources
     this.onFinish = onFinish
+    this.onReplay = onReplay
     this.card = new Card(parent, "Debrief", material, CARD_HW, CARD_HH)
     const m = this.card.material
     this.label = this.card.text("DebriefLabel", TYPE.label, new vec3(0, 25.5, 1), "", TEXT_DIM)
-    this.headline = this.card.text("DebriefVerdict", TYPE.headline, new vec3(0, 18.5, 1))
-    this.gearText = this.card.text("DebriefGear", TYPE.small, new vec3(0, 11, 1), "", AMBER_TEXT)
+    this.headline = this.card.text("DebriefVerdict", TYPE.headline, new vec3(0, 16.5, 1))
+    this.gearText = this.card.text("DebriefGear", TYPE.small, new vec3(0, 9.5, 1), "", AMBER_TEXT)
     this.ringDose = new RingStat(this.card.node, m, "RingDose", new vec3(-13, 1.5, 1))
     this.ringHand = new RingStat(this.card.node, m, "RingHand", new vec3(13, 1.5, 1))
     this.next = this.card.text("DebriefNext", TYPE.chip, new vec3(0, -15, 1))
@@ -182,6 +186,7 @@ export class DebriefUI {
     this.finishButton = this.card.button("FinishButton", "Finish", new vec3(bx(2), by, 1), BTN_HW, BTN_HH, false)
     // Sources: a small chip in the top-right corner, same inset as the buttons (name kept for LEAF).
     this.sourcesButton = this.card.button("SourcesButton", "Sources ⓘ", new vec3(CARD_HW - BTN_INSET - CHIP_HW, CARD_HH - BTN_INSET - CHIP_HH, 1), CHIP_HW, CHIP_HH, false, TYPE.label)
+    this.replayButton = this.card.button("ReplayButton", "Replay", new vec3(-CARD_HW + BTN_INSET + CHIP_HW, CARD_HH - BTN_INSET - CHIP_HH, 1), CHIP_HW, CHIP_HH, false, TYPE.label)
   }
 
   /** Subscribe from OnStartEvent, then hide. */
@@ -191,6 +196,9 @@ export class DebriefUI {
     })
     this.assessButton.bind(() => {
       if (this.visible) this.onRetry("assess")
+    })
+    this.replayButton.bind(() => {
+      if (this.visible) this.onReplay()
     })
     this.sourcesButton.bind(() => {
       if (this.visible) this.onSources()

@@ -39,6 +39,7 @@
     floorY: false
     ivModel: false
     labShellOnDevice: false
+    nurseModel: false
     operatorModel: false
     patientModel: false
     tableModel: false
@@ -62,6 +63,7 @@
       tableModel: !<reference.ObjectPrefab> 00000000-0000-0000-0000-000000000000
       patientModel: !<reference.ObjectPrefab> 00000000-0000-0000-0000-000000000000
       operatorModel: !<reference.ObjectPrefab> 00000000-0000-0000-0000-000000000000
+      nurseModel: !<reference.ObjectPrefab> 00000000-0000-0000-0000-000000000000
       cArmModel: !<reference.ObjectPrefab> 00000000-0000-0000-0000-000000000000
       cArmCollarModel: !<reference.ObjectPrefab> 00000000-0000-0000-0000-000000000000
       ceilingMonitorsModel: !<reference.ObjectPrefab> 00000000-0000-0000-0000-000000000000
@@ -82,6 +84,7 @@
     - // @input Asset.ObjectPrefab tableModel
     - // @input Asset.ObjectPrefab patientModel
     - // @input Asset.ObjectPrefab operatorModel
+    - // @input Asset.ObjectPrefab nurseModel
     - '// @input Asset.ObjectPrefab cArmModel {"hint":"Moving C-arm arc (carm_arc.glb)"}'
     - '// @input Asset.ObjectPrefab cArmCollarModel {"hint":"Static C-arm collar (carm_collar.glb)"}'
     - // @input Asset.ObjectPrefab ceilingMonitorsModel

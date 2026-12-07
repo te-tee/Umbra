@@ -17,7 +17,7 @@ const LINES = "Floor lines: 2× and 4× the fluoro rate 1 m side-on.\nWhite edge
 
 /** CC BY 4.0 requires attribution (Sketchfab authors); doctor voice local Kokoro TTS, patient voice ElevenLabs. */
 export const CREDITS =
-  "3D models, CC BY 4.0 (Sketchfab): Box Games, Elite engineer,\nlaurentiubodisteanu, kareem.elgayyar, demagdev, Somar52,\nMikpultro. Voices: Kokoro, ElevenLabs."
+  "3D models, CC BY 4.0 (Sketchfab): Box Games, Elite engineer,\nlaurentiubodisteanu, kareem.elgayyar, demagdev, Somar52,\nMikpultro, bachelorgkv. Voices: Kokoro, ElevenLabs."
 
 export class SourcesUI {
   readonly card: Card

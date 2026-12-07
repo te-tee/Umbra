@@ -119,6 +119,12 @@ export class Shield {
     this.segment.bz = p.z + rz * HALF_W
   }
 
+  /** R4 replay: put the shield at a recorded floor position (update() then re-aims it and the footprint). */
+  moveTo(x: number, z: number): void {
+    const t = this.sceneObject.getTransform()
+    t.setLocalPosition(new vec3(x, t.getLocalPosition().y, z))
+  }
+
   /** Floor position (world-root frame). */
   get position(): vec3 {
     return this.sceneObject.getTransform().getLocalPosition()

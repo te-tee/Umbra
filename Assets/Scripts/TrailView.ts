@@ -44,6 +44,14 @@ export class TrailView {
     this.root.enabled = true
   }
 
+  /** R4 replay: one full-strength trail of `samples` up to (not including) index `upTo`. */
+  showProgress(samples: TrailSample[], upTo: number): void {
+    this.clear()
+    if (upTo < 1) return
+    this.trails.push(this.build(samples.slice(0, upTo), 1, LATEST_HALF, "TrailReplay", 2.5))
+    this.root.enabled = true
+  }
+
   hide(): void {
     this.root.enabled = false
   }
