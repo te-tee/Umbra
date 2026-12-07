@@ -6,7 +6,9 @@
 
 A Snap Spectacles Lens that teaches new cath-lab nurses where to stand. A virtual cardiologist runs a coronary angiogram while the scatter blooms on your real floor, at real scale.
 
-**Demo video:** _coming soon_ · **Design brief:** [`devpost/design-brief.md`](devpost/design-brief.md) · Built for **Learn AR with SPECS** in Lens Studio 5.25.1
+[![Watch the Umbra demo on YouTube](docs/story/demo-thumbnail.jpg)](https://youtu.be/BUvIndKWQ-k)
+
+**▶ Demo video:** [youtu.be/BUvIndKWQ-k](https://youtu.be/BUvIndKWQ-k) · **Design brief:** [`devpost/design-brief.md`](devpost/design-brief.md) · Built for **Learn AR with SPECS** in Lens Studio 5.25.1
 
 > ⚠️ **Teaching model, not a dosimeter.** Relative scatter only, simplified from published data. Not a medical device. Fictional case.
 
@@ -40,6 +42,10 @@ And the danger moves: when the C-arm swings LAO → RAO, the hot side swings ont
 
 **Assess pass:** comfort ≥ 3 s with the beam off · 0 s of hand in the beam · ≥ 70% of beam time in the shadow.
 
+![One Learn run: comfort the patient in the pause, let go on the countdown, stand in the shield's shadow during the beam](docs/story/timeline.png)
+
+![The training loop: Learn, Debrief, Replay, Note, Learn again, Assess, Finish](docs/story/loop.png)
+
 ### Why glasses, not a phone
 On a screen, scatter is a heat map you look down at. On glasses you're **standing in it**, and where you put your feet *is* the lesson. Existing trainers are VR headsets, iPad maps or simulator add-ons; none puts the field on the floor you're walking on.
 
@@ -52,6 +58,12 @@ One pure function, [`dose(x, z, state)`](Assets/Scripts/Dose.ts), drives the flo
 | Tube side is up to ~10× hotter, and the lobe follows the tube | Asymmetric field that swings with the C-arm | `Rule1TubeSideHotter`, `LobeFollowsTube` |
 | Inverse square beyond ~1 m; cine ≫ fluoro | 2× distance ≈ ¼ dose | `Rule2InverseSquare`, `ToastOnce` |
 | Shields only work in their shadow | ≥ 80% cut inside, ~0% outside; white shadow edge | `Rule3ShieldShadow`, `ShieldDragCastsShadow`, `M6ShadowEdge` |
+
+Both figures are computed from `dose()` itself, not drawn by hand:
+
+![Top-down floor map from dose(): in LAO cine the hot lobe is on the doctor's side; in RAO it swings onto the nurse's side. The shield's shadow stays empty](docs/story/floor-map.png)
+
+![Inverse square from dose(): 1 m = 1.00, 2 m = 0.25; cine is 4x fluoro; cine in the shield's shadow is below fluoro in the open](docs/story/inverse-square.png)
 
 **Relative units only, never µSv.** The numbers change from lab to lab. The rules don't.
 
