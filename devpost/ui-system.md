@@ -48,7 +48,9 @@ Readability floor: nothing under size 18 on a panel ≥ 1 m away. Body lines ≤
 
 ### Shape and space (cm, panel-local at scale 1)
 - Panel corner radius 5, rim 0.35. Chips: capsule, half-height 2.2. Buttons: capsule, half-height 4 (≥ 8 cm targets, which pinch reliably).
-- Card buttons (Polish 3): `BTN_HH = 4`; a single bottom button has half-width `BTN_HW = 12` and sits `CARD_INSET = 3` above the card's bottom edge (`Card.bottomButton`). Rows of buttons use the same inset at the sides and between buttons. The only smaller pressable on a card is the Sources ⓘ corner chip (same inset).
+- Card buttons (Polish 3): `BTN_HH = 4`; a single bottom button has half-width `BTN_HW = 12` and sits `CARD_INSET = 3` above the card's bottom edge (`Card.bottomButton`). Rows of buttons use the same inset at the sides and between buttons. The only smaller pressables on a card are the corner chips: Sources ⓘ top-right and Replay top-left (R4), same inset.
+- Floating cards show at `CARD_SCALE = 0.85` (play-test 2026-12-07: full size filled the view).
+- Replay strip (R4, `ReplayUI.ts`): follows your head at the top-left like the coach card (same offset and 0.32 scale; the coach is hidden while replaying); label (TEXT_DIM 18), RIM progress bar (not cyan: not pressable), two equal buttons Speed 1×/2× · Stop. The replayed nurse is the nurse model (fallback: a soft white glass figure, never cyan or amber).
 - Spacing steps: 1.5 · 3 · 5 · 8. Panel padding is 4 and the gap between blocks is 3.
 - Render order: room 0 < field/ring < panel 100 < chip/tile 104 < button face 110 < text 120 < head label 200. Panels use `panelMaterial` (normal blend, depth test off).
 

@@ -114,5 +114,6 @@ TypeScript components extending `BaseScriptComponent`, using the Spectacles Inte
 | [ECG Monitor](https://sketchfab.com/3d-models/ecg-monitor-47e72cd57f45414aa82e41342b299b5b) | demagdev |
 | [IV Stand and Bag](https://sketchfab.com/3d-models/iv-stand-and-bag-a93a8e70ecd2459c99e7812c6e09b88c) | Somar52 |
 | [Pediatric Code Cart](https://sketchfab.com/3d-models/pediatric-code-cart-e55eb8ea1d6c47f1a4880e5532983850) | Mikpultro |
+| [Nurse Surgical Rigged](https://sketchfab.com/3d-models/nurse-surgical-rigged-0abc982946cf445fa6c0b68a20e1514f) (replay) | bachelorgkv |
 
 Doctor voice: [Kokoro TTS](https://github.com/hexgrad/kokoro) (Apache 2.0), generated locally. Patient voice: [ElevenLabs](https://elevenlabs.io) v3 ("George", with emotion tags for pain and fear). Sound effects: generated with CLAD's local synthesis.

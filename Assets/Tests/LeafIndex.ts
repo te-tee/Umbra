@@ -28,6 +28,7 @@ import { N3ComfortScenario } from "./N3ComfortScenario"
 import { P1DebriefLayoutScenario } from "./P1DebriefLayoutScenario"
 import { P2FieldSignatureScenario } from "./P2FieldSignatureScenario"
 import { P3DesignSystemScenario } from "./P3DesignSystemScenario"
+import { R4ReplayScenario } from "./R4ReplayScenario"
 
 @component
 export class LeafIndex extends BaseScriptComponent {
@@ -61,5 +62,6 @@ export class LeafIndex extends BaseScriptComponent {
     { id: "p1_debrief_layout", typename: P1DebriefLayoutScenario.getTypeName() },
     { id: "p2_field_signature", typename: P2FieldSignatureScenario.getTypeName() },
     { id: "p3_design_system", typename: P3DesignSystemScenario.getTypeName() },
+    { id: "r4_replay", typename: R4ReplayScenario.getTypeName() },
   ]
 }

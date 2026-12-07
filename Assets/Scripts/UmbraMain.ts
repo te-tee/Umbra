@@ -40,7 +40,10 @@ import { IsodoseLines } from "./IsodoseLines"
 import { LabShell } from "./LabShell"
 import { ShadowEdge } from "./ShadowEdge"
 import { SourcesUI } from "./SourcesUI"
-import { ISO_X, ISO_Z, YouChip, doseLevel, inShadow, youChip } from "./Dose"
+import { DoseState, ISO_X, ISO_Z, YouChip, doseLevel, inShadow, youChip } from "./Dose"
+import { GhostNurse } from "./GhostNurse"
+import { ReplayPlayer, ReplayPose, clockText, poseState } from "./Replay"
+import { ReplayUI } from "./ReplayUI"
 import { FloorField } from "./FloorField"
 import { FloorSpecks } from "./FloorSpecks"
 import { Gear, GearId, GearRack } from "./GearRack"
@@ -53,6 +56,12 @@ import { TrailView } from "./TrailView"
 import { DoctorLine, UmbraAudio } from "./UmbraAudio"
 import { UmbraHudUI } from "./UmbraHudUI"
 
+/**
+ * R4 replay view (world-root frame, cm): Phyo's pick from the preview (2026-12-07): far out on the nurse's side,
+ * diagonal from the foot end (~9 m), looking back past the shield at the table and the walked trail.
+ */
+export const REPLAY_VIEW = new vec3(693, 0, 474)
+const REPLAY_LOOK_AT = new vec3(ISO_X - 73, 0, ISO_Z + 109)
 const PATIENT_ASKS_AT_STEP = 1 // asks when Fluoro ends, as LAO becomes next
 const TOAST_TEXT = "2× the distance ≈ ¼ the dose"
 /** Seconds from Start to the first beam: the time-out line (~9 s) plays first. */
@@ -115,6 +124,11 @@ export class UmbraMain extends BaseScriptComponent {
   @allowUndefined
   operatorModel!: ObjectPrefab
 
+  /** R4 replay: "Nurse Surgical Rigged" (bachelorgkv, CC BY 4.0). Unset = a simple glass figure. */
+  @input
+  @allowUndefined
+  nurseModel!: ObjectPrefab
+
   @input
   @allowUndefined
   @hint("Moving C-arm arc (carm_arc.glb)")
@@ -170,6 +184,16 @@ export class UmbraMain extends BaseScriptComponent {
   audio!: UmbraAudio
   readonly recorder: TrailRecorder = new TrailRecorder()
   trails!: TrailView
+  /** R4 replay: the hologram of you, the dose ring under it, the strip, and the player (null = not replaying). */
+  ghost!: GhostNurse
+  ghostRing!: FootRing
+  replayUI!: ReplayUI
+  replay: ReplayPlayer | null = null
+  private replaySaved: { shieldX: number; shieldZ: number; angle: number } | null = null
+  /** Where the world root was before the replay view; restored when the next run starts (or Finish). */
+  private viewSaved: { rootPos: vec3; rootRot: quat } | null = null
+  private replayTrailIndex: number = -1
+  private replayEndHold: number = 0
   debrief!: DebriefUI
   /** N1: the nurse's reflection notes (session only) and the strip on the debrief card. */
   readonly notes: Notes = new Notes()
@@ -275,7 +299,11 @@ export class UmbraMain extends BaseScriptComponent {
     this.hud.labelShield(this.shield.panel, LEAD_TOP)
     if (this.labShell) this.hud.placeSign("XraySign", "X-RAY IN USE", this.labShell.signPos, this.labShell.signYawDeg)
     this.trails = new TrailView(this.worldRoot, additive, f)
-    this.debrief = new DebriefUI(this.worldRoot, mat, (mode) => this.retry(mode), () => this.openSources(), () => this.finishSession())
+    this.debrief = new DebriefUI(this.worldRoot, mat, (mode) => this.retry(mode), () => this.openSources(), () => this.finishSession(), () => this.startReplay())
+    this.ghost = new GhostNurse(this.worldRoot, mat, f, this.nurseModel || null)
+    this.ghostRing = new FootRing(this.worldRoot, mat, f)
+    this.ghostRing.sceneObject.enabled = false
+    this.replayUI = new ReplayUI(this.worldRoot, mat, () => this.toggleReplaySpeed(), () => this.stopReplay())
     this.finish = new FinishUI(this.worldRoot, mat, () => this.startOver())
     this.notesUI = new NotesUI(this.debrief.card.root, this.debrief.card.material, this.notes, () => this.runNumber)
     this.sources = new SourcesUI(this.worldRoot, mat, () => this.closeSources())
@@ -303,6 +331,7 @@ export class UmbraMain extends BaseScriptComponent {
     this.debrief.bind()
     this.sources.bind()
     this.finish.bind()
+    this.replayUI.bind()
     this.intro.bind()
     this.rack.bind()
     this.placeIntro()
@@ -482,6 +511,14 @@ export class UmbraMain extends BaseScriptComponent {
     if (!this.ready) return
     const dt = getDeltaTime()
     const ev = this.state.tick(dt)
+    // R4: while replaying, the floor shows the recording, not the (finished) live case.
+    let vis: DoseState = this.state
+    let visElapsed = this.state.beamElapsed
+    if (this.replay) {
+      const p = this.updateReplay(dt)
+      vis = poseState(p, this.state.shields)
+      visElapsed = p.sinceBeamStart
+    }
     if (ev === "beamStart") this.onBeamStart()
     if (ev === "beamEnd") {
       this.audio.playChime()
@@ -495,23 +532,25 @@ export class UmbraMain extends BaseScriptComponent {
     }
     this.updateDoctor(dt)
     this.hud.setMonitor(this.monitorText(), this.state.beamOn || this.state.phase === "countdown")
-    if (this.labShell) this.labShell.setXray(this.state.beamOn)
+    if (this.labShell) this.labShell.setXray(vis.beamOn)
 
     this.room.update(dt)
     this.shield.update()
     this.shield.setWindowGrabbable(!this.hand.active)
     const user = this.userLocalPosition()
-    this.hand.takeable = this.state.phase === "ready" // N3: only between runs
+    this.hand.takeable = this.state.phase === "ready" && !this.replay // N3: only between runs
     this.hand.update(user, dt)
     this.edgeWarn.update(dt)
-    this.recorder.tick(dt, user.x, user.z, this.state, this.hand.holding)
-    this.field.update(dt, this.state, this.state.beamElapsed)
-    this.specks.update(dt, this.state)
-    this.isodose.update(dt, this.state, this.state.beamElapsed)
-    this.shadowEdge.update(dt, this.state, this.state.beamElapsed)
+    const sp = this.shield.position
+    this.recorder.tick(dt, user.x, user.z, this.state, this.hand.holding, { shieldX: sp.x, shieldZ: sp.z, yaw: this.userYaw() })
+    this.field.update(dt, vis, visElapsed)
+    this.specks.update(dt, vis)
+    this.isodose.update(dt, vis, visElapsed)
+    this.shadowEdge.update(dt, vis, visElapsed)
     for (let i = 0; i < 2; i++) this.hud.setIsodoseLabel(i, this.assess ? null : this.isodose.labelPoint(i))
     this.ring.update(user, this.state)
-    if (this.assess) {
+    if (this.replay) this.ghostRing.update(this.ghost.position, vis)
+    if (this.assess && !this.replay) {
       // Assess: only the doctor's voice and the patient remain.
       this.field.sceneObject.enabled = false
       this.specks.sceneObject.enabled = false
@@ -521,21 +560,25 @@ export class UmbraMain extends BaseScriptComponent {
     } else {
       this.field.sceneObject.enabled = true
       this.specks.sceneObject.enabled = true
-      this.ring.sceneObject.enabled = true
+      this.ring.sceneObject.enabled = !this.replay // the ghost's ring replaces yours in a replay
     }
-    this.audio.setDoseLevel(doseLevel(this.ring.currentDose), this.state.beamOn && !this.assess)
+    if (this.replay) this.audio.setDoseLevel(doseLevel(this.ghostRing.currentDose), vis.beamOn)
+    else this.audio.setDoseLevel(doseLevel(this.ring.currentDose), this.state.beamOn && !this.assess)
 
     const counting = this.state.phase === "countdown"
     this.hud.setCountdown(counting && !this.assess ? this.state.countdownLeft : 0, this.state.step.label)
-    this.arrow.update((counting || this.room.isSwinging) && !this.assess, this.cameraObject, this.room.cArmPivot.getTransform().getWorldPosition())
-    if (!this.assess) this.updateToast(user)
+    this.arrow.update((counting || this.room.isSwinging) && !this.assess && !this.replay, this.cameraObject, this.room.cArmPivot.getTransform().getWorldPosition())
+    if (!this.assess && !this.replay) this.updateToast(user)
 
     const ct = this.cameraObject.getTransform()
     this.hud.update(ct.getWorldPosition(), ct.getWorldRotation().multiplyVec3(new vec3(0, 0, -1)))
-    for (const c of [this.intro.card, this.debrief.card, this.sources.card, this.finish.card]) c.tick(dt)
+    const cards = [this.intro.card, this.debrief.card, this.sources.card, this.finish.card]
+    for (const c of cards) c.tick(dt)
+    this.replayUI.card.tick(dt)
+    if (this.replay) this.replayUI.follow(ct.getWorldPosition(), ct.getWorldRotation())
     this.notesUI.tick(dt)
-    const card = [this.intro.card, this.debrief.card, this.sources.card, this.finish.card].find((c) => c.visible)
-    this.updateCoach(user, dt, card !== undefined, ct)
+    const card = cards.find((c) => c.visible)
+    this.updateCoach(user, dt, card !== undefined || this.replay !== null, ct)
     this.hud.followHead(ct.getWorldPosition(), ct.getWorldRotation(), card ? card.root : null, card ? card.halfH : 0, this.started && this.state.phase !== "done")
 
     // The head pose settles just after start: re-place the intro once.
@@ -628,6 +671,7 @@ export class UmbraMain extends BaseScriptComponent {
     const ref = { x: this.hand.spotX, z: this.hand.spotZ }
     const sums = runs.map((r) => summarize(r, ref))
     const modes = runs.map((_, i) => this.runModes[i] || "learn")
+    this.restoreView()
     this.debrief.hide()
     this.sources.card.hide()
     this.trails.hide()
@@ -645,6 +689,7 @@ export class UmbraMain extends BaseScriptComponent {
 
   /** Retry: back to step 1; past runs are kept for the next debrief. mode: Learn (coached, field) or Assess. */
   retry(mode: RunMode = "learn", gownUp: boolean = true): void {
+    this.restoreView()
     this.debrief.hide()
     this.sources.card.hide()
     this.trails.hide()
@@ -665,8 +710,115 @@ export class UmbraMain extends BaseScriptComponent {
     }
   }
 
+  /** Facing in the world-root frame (radians, 0 = +z), from the camera's forward. */
+  userYaw(): number {
+    const ct = this.cameraObject.getTransform()
+    const fw = this.worldRoot.getTransform().getInvertedWorldTransform().multiplyDirection(ct.getWorldRotation().multiplyVec3(new vec3(0, 0, -1)))
+    return Math.atan2(fw.x, fw.z)
+  }
+
+  /** R4: Replay on the debrief — play the last run back with the hologram. */
+  startReplay(): void {
+    const runs = this.recorder.runs
+    if (this.replay || runs.length === 0 || runs[runs.length - 1].length < 2) return
+    this.replay = new ReplayPlayer(runs[runs.length - 1])
+    const sp = this.shield.position
+    const rt = this.worldRoot.getTransform()
+    this.replaySaved = { shieldX: sp.x, shieldZ: sp.z, angle: this.state.tubeAngleDeg }
+    if (!this.viewSaved) this.viewSaved = { rootPos: rt.getWorldPosition(), rootRot: rt.getWorldRotation() }
+    this.moveToReplayView()
+    this.replayTrailIndex = -1
+    this.replayEndHold = 0
+    this.debrief.hide()
+    this.sources.card.hide()
+    this.trails.clear()
+    this.ghost.show(true)
+    this.ghostRing.sceneObject.enabled = true
+    const ct = this.cameraObject.getTransform()
+    this.replayUI.open(ct.getWorldPosition(), ct.getWorldRotation())
+    this.updateReplay(0)
+  }
+
+  toggleReplaySpeed(): void {
+    if (this.replay) this.replay.toggleSpeed()
+  }
+
+  /**
+   * Stop (or the end): put the shield and C-arm back, redraw the trails and open the debrief in front of you.
+   * You stay at the replay view (Phyo: the debrief in front of my replay view); the world goes back when
+   * the next run starts or at Finish (restoreView), so the next case starts from where you really stand.
+   */
+  stopReplay(): void {
+    if (!this.replay) return
+    this.replay = null
+    this.ghost.show(false)
+    this.ghostRing.sceneObject.enabled = false
+    this.replayUI.hide()
+    if (this.replaySaved) {
+      this.shield.moveTo(this.replaySaved.shieldX, this.replaySaved.shieldZ)
+      this.room.swingTo(this.replaySaved.angle)
+    }
+    this.trails.show(this.recorder.runs)
+    const ct = this.cameraObject.getTransform()
+    this.debrief.card.showInFront(ct.getWorldPosition(), ct.getWorldRotation().multiplyVec3(new vec3(0, 0, -1)))
+  }
+
+  /** Back from the replay view to where you stood (the camera never moved; only the world root did). */
+  restoreView(): void {
+    if (!this.viewSaved) return
+    const rt = this.worldRoot.getTransform()
+    rt.setWorldRotation(this.viewSaved.rootRot)
+    rt.setWorldPosition(this.viewSaved.rootPos)
+    this.viewSaved = null
+  }
+
+  /** One replay frame: advance the clock, pose the ghost, shield, C-arm and trail. */
+  private updateReplay(dt: number): ReplayPose {
+    const r = this.replay as ReplayPlayer
+    r.tick(dt)
+    const p = r.pose()
+    this.ghost.setPose(p.x, p.z, p.yaw)
+    this.ghost.setReach(p.holding ? this.hand.handObject.getTransform().getWorldPosition() : null)
+    if (p.shieldX !== null && p.shieldZ !== null) this.shield.moveTo(p.shieldX, p.shieldZ)
+    this.room.swingTo(p.tubeAngleDeg)
+    if (p.index !== this.replayTrailIndex) {
+      this.replayTrailIndex = p.index
+      this.trails.showProgress(r.samples, p.index + 1)
+    }
+    this.replayUI.set("Replay · your last run · " + clockText(r.t, r.duration), r.progress, r.speed)
+    if (r.done) {
+      this.replayEndHold += dt
+      if (this.replayEndHold >= 1) this.stopReplay()
+    }
+    return p
+  }
+
+  /**
+   * Replay view: move the world root (never the camera) so you stand at REPLAY_VIEW, looking at
+   * the nurse's side of the table. The nurse can't walk into you or behind you.
+   */
+  private moveToReplayView(): void {
+    const ct = this.cameraObject.getTransform()
+    const cam = ct.getWorldPosition()
+    const f = ct.getWorldRotation().multiplyVec3(new vec3(0, 0, -1))
+    const rt = this.worldRoot.getTransform()
+    const d = REPLAY_LOOK_AT.sub(REPLAY_VIEW)
+    const yaw = Math.atan2(f.x, f.z) - Math.atan2(d.x, d.z)
+    rt.setWorldRotation(quat.angleAxis(yaw, vec3.up()))
+    const at = rt.getWorldTransform().multiplyPoint(new vec3(REPLAY_VIEW.x, this.floorY, REPLAY_VIEW.z))
+    const p = rt.getWorldPosition()
+    rt.setWorldPosition(new vec3(p.x + cam.x - at.x, p.y, p.z + cam.z - at.z))
+  }
+
+  /** True while you stand at the replay view (during and right after a replay; for tests). */
+  get atReplayView(): boolean {
+    const u = this.userLocalPosition()
+    return Math.abs(u.x - REPLAY_VIEW.x) < 1 && Math.abs(u.z - REPLAY_VIEW.z) < 1
+  }
+
   /** Forget all runs (LEAF hygiene). */
   resetSession(): void {
+    if (this.replay) this.stopReplay()
     this.endPrep()
     this.rack.reset()
     this.recorder.clear()

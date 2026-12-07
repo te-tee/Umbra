@@ -55,6 +55,8 @@ export const CARD_INSET = 3
 const DISTANCE = 140
 const MIN_DISTANCE = 60
 const BELOW_EYE = 16
+/** Play-test 2026-12-07: full-size cards filled the view; every floating card shows at 85 %. */
+export const CARD_SCALE = 0.85
 /**
  * Room footprint (world-root frame, cm): the far half of the table, the operator and the screens.
  * A card never sits inside it. Cards draw on top (depth test off), so they may float over the
@@ -389,7 +391,7 @@ export class Card {
       }
     }
     const t = this.root.getTransform()
-    const k = dist / DISTANCE // closer card -> smaller card: same angular size
+    const k = (CARD_SCALE * dist) / DISTANCE // closer card -> smaller card: same angular size
     t.setLocalScale(new vec3(k, k, k))
     t.setWorldPosition(at(dist))
     t.setWorldRotation(quat.angleAxis(Math.atan2(-dir.x, -dir.z), vec3.up())) // front (+z) faces the user
